@@ -34,7 +34,7 @@ export async function generateMetadata({
     description: product.seoDescription || product.shortDescription || product.description,
     path: `/products/${product.slug}`,
     ogImagePath: `/products/${product.slug}/opengraph-image`,
-    ogImageAlt: `${product.name} — Custom 3D Print`,
+    ogImageAlt: `${product.name} | Custom 3D Print`,
     noindex: Boolean(text.trim()),
   });
 }
@@ -177,7 +177,7 @@ export default async function ProductDetailPage({
             href={product.isCultural ? "/cultural" : "/products"}
             className="hover:text-[var(--ink)]"
           >
-            {product.isCultural ? "Cultural" : "Catalog"}
+            {product.isCultural ? "Cultural" : "Shop"}
           </Link>
           <span>/</span>
           <span className="text-[var(--ink)] font-medium truncate">

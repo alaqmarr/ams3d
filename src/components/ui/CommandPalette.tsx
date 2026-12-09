@@ -1,34 +1,39 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconArrowRight, IconSearch } from "./Icons";
 
 const ADMIN_COMMANDS = [
-  { label: "Dashboard Overview", href: "/admin", section: "Operations" },
-  { label: "Orders & Dispatch Queue", href: "/admin/orders", section: "Operations" },
-  { label: "Custom Print Inquiries", href: "/admin/inquiries", section: "Operations" },
-  { label: "All Products & Customizers", href: "/admin/products", section: "Catalog" },
-  { label: "Add New 3D Product", href: "/admin/products/new", section: "Catalog" },
+  { label: "Overview", href: "/admin", section: "Operations" },
+  { label: "Inbuilt Analytics", href: "/admin/analytics", section: "Insights" },
+  { label: "Orders & Map Pins", href: "/admin/orders", section: "Operations" },
+  { label: "Custom Print Requests", href: "/admin/inquiries", section: "Operations" },
+  { label: "Products & Customizers", href: "/admin/products", section: "Catalog" },
+  { label: "Add New Product", href: "/admin/products/new", section: "Catalog" },
+  { label: "Hero Product Domains", href: "/admin/microsites", section: "Domains" },
   { label: "Categories", href: "/admin/categories", section: "Catalog" },
-  { label: "Filament Colors & Finishes", href: "/admin/colors", section: "Catalog" },
-  { label: "Announcement Banners & Coupons", href: "/admin/promotions", section: "Promotions" },
-  { label: "Shipping Methods & Pin Codes", href: "/admin/shipping", section: "Logistics" },
-  { label: "Media Library (R2 / Local)", href: "/admin/media", section: "Assets" },
-  { label: "Site Settings, Contact & R2 Keys", href: "/admin/settings", section: "System" },
-  { label: "View Live Storefront", href: "/", section: "Public" },
+  { label: "Filament Colors", href: "/admin/colors", section: "Catalog" },
+  { label: "Banners & Coupons", href: "/admin/promotions", section: "Promotions" },
+  { label: "Shipping & PIN Codes", href: "/admin/shipping", section: "Logistics" },
+  { label: "Meta & Instagram Hub", href: "/admin/meta", section: "Marketing" },
+  { label: "Media Library", href: "/admin/media", section: "Assets" },
+  { label: "Settings & R2 Keys", href: "/admin/settings", section: "System" },
+  { label: "Open Storefront", href: "/", section: "Public" },
 ];
 
 export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((v) => !v);
+        setActiveIdx(0);
       } else if (e.key === "Escape") {
         setOpen(false);
       }
@@ -37,13 +42,26 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return ADMIN_COMMANDS;
+    return ADMIN_COMMANDS.filter(
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        c.section.toLowerCase().includes(q)
+    );
+  }, [query]);
+
   if (!open) return null;
 
-  const filtered = ADMIN_COMMANDS.filter(
-    (c) =>
-      c.label.toLowerCase().includes(query.trim().toLowerCase()) ||
-      c.section.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const safeIdx = Math.min(activeIdx, Math.max(0, filtered.length - 1));
+
+  const go = (href: string) => {
+    setOpen(false);
+    setQuery("");
+    setActiveIdx(0);
+    router.push(href);
+  };
 
   return (
     <div
@@ -63,8 +81,23 @@ export function CommandPalette() {
             autoFocus
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to admin screen…"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIdx(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" && filtered.length > 0) {
+                e.preventDefault();
+                setActiveIdx((i) => (i + 1) % filtered.length);
+              } else if (e.key === "ArrowUp" && filtered.length > 0) {
+                e.preventDefault();
+                setActiveIdx((i) => (i - 1 + filtered.length) % filtered.length);
+              } else if (e.key === "Enter" && filtered[safeIdx]) {
+                e.preventDefault();
+                go(filtered[safeIdx].href);
+              }
+            }}
+            placeholder="Jump to admin screen..."
             className="w-full min-h-[48px] bg-transparent text-base text-[var(--ink)] outline-none"
           />
           <kbd className="text-xs font-mono text-[var(--ink-muted)] px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)]">
@@ -78,28 +111,30 @@ export function CommandPalette() {
               No matching admin page.
             </div>
           ) : (
-            filtered.map((item) => (
-              <button
-                key={item.href}
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  setQuery("");
-                  router.push(item.href);
-                }}
-                className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-subtle)] cursor-pointer"
-              >
-                <div>
-                  <div className="text-sm font-medium text-[var(--ink)]">
-                    {item.label}
+            filtered.map((item, idx) => {
+              const selected = idx === safeIdx;
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => go(item.href)}
+                  className={`w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer ${
+                    selected ? "bg-[var(--surface-subtle)]" : "hover:bg-[var(--bg)]"
+                  }`}
+                >
+                  <div>
+                    <div className="text-sm font-medium text-[var(--ink)]">
+                      {item.label}
+                    </div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {item.section}
+                    </div>
                   </div>
-                  <div className="text-xs text-[var(--ink-muted)]">
-                    {item.section}
-                  </div>
-                </div>
-                <IconArrowRight size={15} className="text-[var(--ink-muted)]" />
-              </button>
-            ))
+                  <IconArrowRight size={15} className="text-[var(--ink-muted)]" />
+                </button>
+              );
+            })
           )}
         </div>
       </div>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Fields";
 import { MapPinPicker } from "@/components/ui/MapPinPicker";
 import { Badge } from "@/components/ui/Primitives";
-import { IconExternalLink } from "@/components/ui/Icons";
+import { IconExternalLink, IconWhatsApp } from "@/components/ui/Icons";
 import { formatMoney } from "@/lib/format";
 
 interface OrderDetail {
@@ -31,6 +31,8 @@ interface OrderDetail {
   shippingCostPaise: number;
   couponCode?: string;
   discountPaise?: number;
+  micrositeId?: string;
+  sourceHost?: string;
   subtotalPaise: number;
   totalPaise: number;
   paymentMethod: string;
@@ -119,18 +121,59 @@ export default function AdminOrderDetailPage() {
   if (!order) {
     return (
       <div className="p-8 text-sm text-[var(--ink-muted)]">
-        Loading order specification…
+        Loading order details...
       </div>
     );
   }
 
+  const cleanDigits = (order.customerPhone || "").replace(/[^\d]/g, "");
+  const waDigits =
+    cleanDigits.length === 10
+      ? `91${cleanDigits}`
+      : cleanDigits.length >= 8
+      ? cleanDigits
+      : "";
+  const statusLabelMap: Record<OrderDetail["status"], string> = {
+    new: "Order Placed",
+    design_review: "Design Check",
+    printing: "Printing",
+    quality_check: "Quality Check",
+    shipped: "Shipped",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  };
+  const trackUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/track-order?order=${encodeURIComponent(order.orderNumber)}`
+      : `/track-order?order=${encodeURIComponent(order.orderNumber)}`;
+  const customerWaMsg = [
+    `Hi ${order.customerName}, update on your order ${order.orderNumber}:`,
+    `Status: ${statusLabelMap[status] || status}`,
+    trackingNumber ? `Courier tracking number: ${trackingNumber}` : "",
+    trackingUrl ? `Courier link: ${trackingUrl}` : "",
+    `Track anytime here: ${trackUrl}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const customerWaHref = waDigits
+    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(customerWaMsg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(customerWaMsg)}`;
+
   return (
     <div className="flex flex-col gap-8">
+      {/* Print-only Packing Slip Header */}
+      <div className="hidden print:block border-b border-black pb-3 mb-2">
+        <div className="font-bold text-lg">AMS 3D Printing · Packing &amp; Print Slip</div>
+        <div className="text-xs font-mono">
+          Order {order.orderNumber} · {order.shippingMethodName} · Payment: {order.paymentMethod.toUpperCase()} ({paymentStatus})
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
             href="/admin/orders"
-            className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            className="no-print text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
           >
             &larr; Back to orders
           </Link>
@@ -138,11 +181,38 @@ export default function AdminOrderDetailPage() {
             <h1 className="font-mono font-bold text-2xl sm:text-3xl text-[var(--ink)]">
               {order.orderNumber}
             </h1>
-            <Badge tone="accent">{order.status.replace(/_/g, " ")}</Badge>
+            <Badge tone="accent">{statusLabelMap[order.status] || order.status}</Badge>
+            {order.sourceHost &&
+              !order.sourceHost.startsWith("127.") &&
+              !order.sourceHost.startsWith("localhost") && (
+                <Badge tone="info">{order.sourceHost}</Badge>
+              )}
           </div>
         </div>
-        <div className="font-mono font-bold text-2xl tabular-nums text-[var(--ink)]">
-          {formatMoney(order.totalPaise)}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={customerWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="no-print"
+          >
+            <Button variant="whatsapp" size="sm">
+              <IconWhatsApp size={15} />
+              <span>Send Update on WhatsApp</span>
+            </Button>
+          </a>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => window.print()}
+            className="no-print"
+          >
+            Print Packing Slip
+          </Button>
+          <div className="font-mono font-bold text-2xl tabular-nums text-[var(--ink)] pl-1">
+            {formatMoney(order.totalPaise)}
+          </div>
         </div>
       </div>
 
@@ -293,22 +363,22 @@ export default function AdminOrderDetailPage() {
         {/* Right: Workflow Update Form */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 lg:sticky lg:top-6"
+          className="no-print lg:col-span-5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 lg:sticky lg:top-6"
         >
           <h2 className="font-display font-semibold text-lg text-[var(--ink)]">
-            Update production &amp; dispatch
+            Update order &amp; shipping
           </h2>
 
           <Select
-            label="Production status"
+            label="Order stage"
             value={status}
             onChange={(e) => setStatus(e.target.value as OrderDetail["status"])}
           >
-            <option value="new">New order</option>
-            <option value="design_review">Design review &amp; slicing</option>
-            <option value="printing">3D Printing in progress</option>
-            <option value="quality_check">Quality inspection</option>
-            <option value="shipped">Dispatched / Shipped</option>
+            <option value="new">Order placed</option>
+            <option value="design_review">Design check</option>
+            <option value="printing">3D printing</option>
+            <option value="quality_check">Quality check</option>
+            <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
             <option value="cancelled">Cancelled</option>
           </Select>

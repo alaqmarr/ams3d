@@ -111,6 +111,7 @@ export async function generateViewport(): Promise<Viewport> {
     themeColor: config.theme.bg || "#F6F4EF",
     width: "device-width",
     initialScale: 1,
+    viewportFit: "cover",
   };
 }
 

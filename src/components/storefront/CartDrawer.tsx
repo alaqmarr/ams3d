@@ -20,10 +20,12 @@ export function CartDrawer({
   currencySymbol = "₹",
   contact,
   businessName = "AMS 3D Printing",
+  freeShippingAbovePaise = 0,
 }: {
   currencySymbol?: string;
   contact?: SiteConfig["contact"];
   businessName?: string;
+  freeShippingAbovePaise?: number;
 }) {
   const {
     items,
@@ -115,6 +117,50 @@ export function CartDrawer({
         </div>
       ) : (
         <div className="flex flex-col gap-4">
+          {freeShippingAbovePaise > 0 && (
+            <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                {subtotalPaise >= freeShippingAbovePaise ? (
+                  <span className="font-semibold text-[var(--ok)]">
+                    You unlocked free standard shipping!
+                  </span>
+                ) : (
+                  <span className="text-[var(--ink)]">
+                    Add{" "}
+                    <strong className="font-mono">
+                      {formatMoney(
+                        freeShippingAbovePaise - subtotalPaise,
+                        currencySymbol
+                      )}
+                    </strong>{" "}
+                    more for free standard shipping
+                  </span>
+                )}
+                <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
+                  {Math.min(
+                    100,
+                    Math.round((subtotalPaise / freeShippingAbovePaise) * 100)
+                  )}
+                  %
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((subtotalPaise / freeShippingAbovePaise) * 100)
+                    )}%`,
+                    backgroundColor:
+                      subtotalPaise >= freeShippingAbovePaise
+                        ? "var(--ok)"
+                        : "var(--accent)",
+                  }}
+                />
+              </div>
+            </div>
+          )}
           {items.map((item) => (
             <div
               key={item.cartItemId}

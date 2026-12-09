@@ -138,7 +138,8 @@ function DeltaPill({ pct, show }: { pct: number; show: boolean }) {
 export default function AdminAnalyticsPage() {
   const [range, setRange] = useState("7d");
   const [scope, setScope] = useState("");
-  const [chartMode, setChartMode] = useState<"traffic" | "sales">("traffic");
+  const [chartMode, setChartMode] = useState<"traffic" | "sales" | "whatsapp">("traffic");
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [microsites, setMicrosites] = useState<MicrositeOption[]>([]);
@@ -180,14 +181,21 @@ export default function AdminAnalyticsPage() {
 
   const kpis = data?.kpis;
   const series = data?.series || [];
-  const maxChartVal = Math.max(
-    1,
-    ...series.map((s) =>
-      chartMode === "traffic"
-        ? Math.max(s.pageViews, s.visitors)
-        : Math.max(s.revenuePaise / 100, s.orders)
-    )
-  );
+  const getPrimaryVal = (s: SeriesPoint) =>
+    chartMode === "traffic"
+      ? s.pageViews
+      : chartMode === "sales"
+      ? Math.round(s.revenuePaise / 100)
+      : s.whatsappClicks;
+  const maxChartVal = Math.max(1, ...series.map(getPrimaryVal));
+  const chartStroke =
+    chartMode === "sales"
+      ? "#EA5B0C"
+      : chartMode === "whatsapp"
+      ? "#147A42"
+      : "#161513";
+  const hoveredPoint =
+    hoverIdx !== null && series[hoverIdx] ? series[hoverIdx] : null;
 
   const formatDuration = (ms: number) => {
     if (!ms || ms < 1000) return "0s";
@@ -338,10 +346,16 @@ export default function AdminAnalyticsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display font-semibold text-lg text-[var(--ink)]">
-                    {chartMode === "traffic" ? "Traffic Trend" : "Revenue & Orders Trend"}
+                    {chartMode === "traffic"
+                      ? "Traffic Trend"
+                      : chartMode === "sales"
+                      ? "Revenue & Orders Trend"
+                      : "WhatsApp Clicks Trend"}
                   </h2>
                   <p className="text-xs text-[var(--ink-muted)]">
-                    {series.length} {range === "24h" ? "hourly" : "daily"} buckets
+                    {hoveredPoint
+                      ? `${hoveredPoint.bucket}: ${hoveredPoint.pageViews} views · ${hoveredPoint.visitors} visitors · ${hoveredPoint.whatsappClicks} WhatsApp · ${hoveredPoint.orders} orders (${formatMoney(hoveredPoint.revenuePaise)})`
+                      : `${series.length} ${range === "24h" ? "hourly" : "daily"} buckets (hover a point for breakdown)`}
                   </p>
                 </div>
                 <div className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">
@@ -354,7 +368,7 @@ export default function AdminAnalyticsPage() {
                         : "text-[var(--ink-muted)]"
                     }`}
                   >
-                    Views &amp; Visitors
+                    Views
                   </button>
                   <button
                     type="button"
@@ -367,53 +381,138 @@ export default function AdminAnalyticsPage() {
                   >
                     Revenue
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartMode("whatsapp")}
+                    className={`px-3 py-1 rounded cursor-pointer ${
+                      chartMode === "whatsapp"
+                        ? "bg-[var(--surface-dark)] text-white"
+                        : "text-[var(--ink-muted)]"
+                    }`}
+                  >
+                    WhatsApp
+                  </button>
                 </div>
               </div>
 
               {series.length === 0 ? (
-                <div className="h-52 flex items-center justify-center text-sm text-[var(--ink-muted)]">
+                <div className="h-56 flex items-center justify-center text-sm text-[var(--ink-muted)]">
                   No events recorded in this period yet. Browse the storefront or a hero domain to see live numbers.
                 </div>
               ) : (
-                <div className="h-56 flex items-end gap-1.5 pt-4 overflow-x-auto">
-                  {series.map((pt) => {
-                    const primary =
-                      chartMode === "traffic" ? pt.pageViews : pt.revenuePaise / 100;
-                    const secondary =
-                      chartMode === "traffic" ? pt.visitors : pt.orders;
-                    const hPct = Math.max(6, Math.round((primary / maxChartVal) * 100));
-                    return (
-                      <div
-                        key={pt.bucket}
-                        className="flex-1 min-w-[22px] h-full flex flex-col justify-end items-center gap-1.5 group"
-                        title={
-                          chartMode === "traffic"
-                            ? `${pt.bucket}: ${pt.pageViews} views, ${pt.visitors} visitors, ${pt.whatsappClicks} WhatsApp`
-                            : `${pt.bucket}: ${formatMoney(pt.revenuePaise)} (${pt.orders} orders)`
-                        }
-                      >
-                        <span className="text-[10px] font-mono text-[var(--ink-muted)] opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
-                          {chartMode === "traffic" ? pt.pageViews : pt.orders}
-                        </span>
-                        <div className="w-full max-w-[34px] flex-1 flex items-end justify-center">
-                          <div
-                            className="w-full rounded-t-[var(--radius-sm)] transition-all duration-200"
-                            style={{
-                              height: `${hPct}%`,
-                              backgroundColor:
-                                chartMode === "traffic"
-                                  ? "var(--surface-dark)"
-                                  : "var(--accent)",
-                            }}
-                          />
-                        </div>
-                        <span className="text-[10px] font-mono text-[var(--ink-muted)] truncate max-w-full">
-                          {pt.label}
-                        </span>
-                        <span className="sr-only">{secondary}</span>
-                      </div>
-                    );
-                  })}
+                <div className="space-y-2">
+                  <div className="relative h-56 w-full">
+                    <svg
+                      viewBox="0 0 640 200"
+                      preserveAspectRatio="none"
+                      className="w-full h-full overflow-visible"
+                      role="img"
+                      aria-label="Analytics trend chart"
+                    >
+                      <defs>
+                        <linearGradient id="amsChartGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={chartStroke} stopOpacity="0.24" />
+                          <stop offset="100%" stopColor={chartStroke} stopOpacity="0.01" />
+                        </linearGradient>
+                      </defs>
+
+                      {[0.25, 0.5, 0.75, 1].map((t) => {
+                        const y = 180 - t * 156;
+                        return (
+                          <g key={t}>
+                            <line
+                              x1="0"
+                              y1={y}
+                              x2="640"
+                              y2={y}
+                              stroke="#DCD6CA"
+                              strokeDasharray="4 4"
+                              strokeWidth="1"
+                            />
+                            <text
+                              x="4"
+                              y={y - 4}
+                              fill="#5C5850"
+                              fontSize="10"
+                              fontFamily="monospace"
+                            >
+                              {chartMode === "sales"
+                                ? `₹${Math.round(maxChartVal * t)}`
+                                : Math.round(maxChartVal * t)}
+                            </text>
+                          </g>
+                        );
+                      })}
+
+                      {(() => {
+                        const pts = series.map((pt, i) => {
+                          const x =
+                            series.length === 1
+                              ? 320
+                              : Math.round((i / (series.length - 1)) * 620) + 10;
+                          const val = getPrimaryVal(pt);
+                          const y = 180 - Math.round((val / maxChartVal) * 156);
+                          return { x, y, pt };
+                        });
+                        const lineD = pts
+                          .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
+                          .join(" ");
+                        const areaD =
+                          pts.length === 1
+                            ? `M ${pts[0].x - 20} 180 L ${pts[0].x - 20} ${pts[0].y} L ${pts[0].x + 20} ${pts[0].y} L ${pts[0].x + 20} 180 Z`
+                            : `${lineD} L ${pts[pts.length - 1].x} 180 L ${pts[0].x} 180 Z`;
+                        return (
+                          <>
+                            <path d={areaD} fill="url(#amsChartGrad)" />
+                            {pts.length > 1 && (
+                              <path
+                                d={lineD}
+                                fill="none"
+                                stroke={chartStroke}
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            )}
+                            {pts.map((p, i) => (
+                              <circle
+                                key={p.pt.bucket}
+                                cx={p.x}
+                                cy={p.y}
+                                r={hoverIdx === i ? 5.5 : 3.5}
+                                fill={hoverIdx === i ? chartStroke : "#FFFFFF"}
+                                stroke={chartStroke}
+                                strokeWidth="2"
+                              />
+                            ))}
+                          </>
+                        );
+                      })()}
+                    </svg>
+
+                    {/* Transparent interactive hover columns */}
+                    <div className="absolute inset-0 flex">
+                      {series.map((pt, i) => (
+                        <button
+                          key={pt.bucket}
+                          type="button"
+                          aria-label={`${pt.bucket}: ${pt.pageViews} views`}
+                          onMouseEnter={() => setHoverIdx(i)}
+                          onMouseLeave={() => setHoverIdx(null)}
+                          onFocus={() => setHoverIdx(i)}
+                          className="flex-1 h-full bg-transparent cursor-crosshair focus:outline-none"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[var(--ink-muted)] px-1">
+                    <span>{series[0]?.label}</span>
+                    {series.length > 2 && (
+                      <span>{series[Math.floor(series.length / 2)]?.label}</span>
+                    )}
+                    <span>{series[series.length - 1]?.label}</span>
+                  </div>
                 </div>
               )}
             </div>

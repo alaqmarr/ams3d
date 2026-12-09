@@ -35,6 +35,15 @@ export function ProductCard({
     product.variants[0]?.dimensionsMm ||
     (product.weightGrams ? `${product.weightGrams} g` : product.sku);
 
+  const discountPct =
+    product.compareAtPricePaise &&
+    product.compareAtPricePaise > product.basePricePaise
+      ? Math.round(
+          ((product.compareAtPricePaise - product.basePricePaise) * 100) /
+            product.compareAtPricePaise
+        )
+      : 0;
+
   const directWaUrl = buildWhatsAppUrl(
     contact,
     buildProductEnquiryMessage({
@@ -56,6 +65,8 @@ export function ProductCard({
             <img
               src={colorMatchedImage.url}
               alt={colorMatchedImage.alt || product.name}
+              loading="lazy"
+              decoding="async"
               className="img-zoom w-full h-full object-cover"
             />
           ) : product.show3dPreview ? (
@@ -87,6 +98,12 @@ export function ProductCard({
             </div>
           )}
         </Link>
+
+        {discountPct > 0 && (
+          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white text-[11px] font-mono font-bold shadow-sm">
+            Save {discountPct}%
+          </span>
+        )}
 
         {product.instagramPostUrl && (
           <a
@@ -171,7 +188,7 @@ export function ProductCard({
               href={`/products/${product.slug}`}
               className="btn-press min-h-[40px] px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--surface-dark)] hover:text-white hover:border-[var(--surface-dark)] text-xs font-semibold text-[var(--ink)] flex items-center justify-center transition-colors duration-150"
             >
-              Configure &amp; Buy
+              Customize
             </Link>
             <a
               href={directWaUrl}

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb, getSqliteHealth } from "@/db";
 import {
+  analyticsEvents,
   categories,
   customInquiries,
   filamentColors,
   orders,
+  productMicrosites,
   products,
   serviceablePincodes,
 } from "@/db/schema";
@@ -57,6 +59,37 @@ export default async function AdminOverviewPage() {
       .select({ c: sql<number>`count(*)` })
       .from(customInquiries)
       .where(eq(customInquiries.status, "new"))
+      .get()?.c || 0;
+
+  const views7d =
+    db
+      .select({ c: sql<number>`count(*)` })
+      .from(analyticsEvents)
+      .where(
+        sql`${analyticsEvents.eventType} = 'page_view' AND ${analyticsEvents.createdAt} >= (unixepoch() - 604800)`
+      )
+      .get()?.c || 0;
+  const visitors7d =
+    db
+      .select({ c: sql<number>`count(distinct ${analyticsEvents.visitorHash})` })
+      .from(analyticsEvents)
+      .where(
+        sql`${analyticsEvents.eventType} = 'page_view' AND ${analyticsEvents.createdAt} >= (unixepoch() - 604800)`
+      )
+      .get()?.c || 0;
+  const whatsapp7d =
+    db
+      .select({ c: sql<number>`count(*)` })
+      .from(analyticsEvents)
+      .where(
+        sql`${analyticsEvents.eventType} = 'whatsapp_click' AND ${analyticsEvents.createdAt} >= (unixepoch() - 604800)`
+      )
+      .get()?.c || 0;
+  const activeDomainsCount =
+    db
+      .select({ c: sql<number>`count(*)` })
+      .from(productMicrosites)
+      .where(eq(productMicrosites.active, true))
       .get()?.c || 0;
 
   const recentOrders = db
@@ -148,6 +181,45 @@ export default async function AdminOverviewPage() {
             {totalPincodes} active PIN rules
           </div>
         </div>
+      </div>
+
+      {/* 7-Day Traffic & Hero Domains Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Link
+          href="/admin/analytics"
+          className="card-interactive rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 flex items-center justify-between gap-4"
+        >
+          <div>
+            <div className="text-xs text-[var(--ink-muted)]">Traffic last 7 days</div>
+            <div className="mt-1 font-display font-bold text-2xl tabular-nums text-[var(--ink)]">
+              {views7d.toLocaleString("en-IN")} views
+            </div>
+            <div className="mt-1 text-xs text-[var(--ink-muted)] font-mono">
+              {visitors7d} visitors · {whatsapp7d} WhatsApp clicks
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-[var(--accent)] shrink-0">
+            Open Analytics &rarr;
+          </span>
+        </Link>
+
+        <Link
+          href="/admin/microsites"
+          className="card-interactive rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5 flex items-center justify-between gap-4"
+        >
+          <div>
+            <div className="text-xs text-[var(--ink-muted)]">Hero product domains</div>
+            <div className="mt-1 font-display font-bold text-2xl tabular-nums text-[var(--ink)]">
+              {activeDomainsCount} active
+            </div>
+            <div className="mt-1 text-xs text-[var(--ink-muted)]">
+              Check live DNS, SSL certificates, and subdomain promos
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-[var(--accent)] shrink-0">
+            Manage Domains &rarr;
+          </span>
+        </Link>
       </div>
 
       {/* System Infrastructure Telemetry */}

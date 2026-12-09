@@ -27,6 +27,8 @@ type OrderRow struct {
 	ShippingCostPaise   int      `json:"shippingCostPaise"`
 	CouponCode          string   `json:"couponCode"`
 	DiscountPaise       int      `json:"discountPaise"`
+	MicrositeID         string   `json:"micrositeId"`
+	SourceHost          string   `json:"sourceHost"`
 	SubtotalPaise       int      `json:"subtotalPaise"`
 	TotalPaise          int      `json:"totalPaise"`
 	PaymentMethod       string   `json:"paymentMethod"`
@@ -44,7 +46,7 @@ const SelectOrderColumns = `
 	id, order_number, customer_name, customer_email, customer_phone,
 	address_line1, address_line2, landmark, city, state, pincode, country,
 	lat, lng, formatted_map_address, shipping_method_id, shipping_method_name,
-	shipping_cost_paise, coupon_code, discount_paise, subtotal_paise, total_paise, payment_method, payment_status,
+	shipping_cost_paise, coupon_code, discount_paise, microsite_id, source_host, subtotal_paise, total_paise, payment_method, payment_status,
 	status, tracking_number, tracking_url, customer_notes, admin_notes,
 	created_at, updated_at
 `
@@ -58,7 +60,7 @@ func ScanOrder(scanner interface{ Scan(...any) error }) (OrderRow, error) {
 		&o.ID, &o.OrderNumber, &o.CustomerName, &o.CustomerEmail, &o.CustomerPhone,
 		&o.AddressLine1, &o.AddressLine2, &o.Landmark, &o.City, &o.State, &o.Pincode, &o.Country,
 		&lat, &lng, &o.FormattedMapAddress, &shipID, &o.ShippingMethodName,
-		&o.ShippingCostPaise, &o.CouponCode, &o.DiscountPaise, &o.SubtotalPaise, &o.TotalPaise, &o.PaymentMethod, &o.PaymentStatus,
+		&o.ShippingCostPaise, &o.CouponCode, &o.DiscountPaise, &o.MicrositeID, &o.SourceHost, &o.SubtotalPaise, &o.TotalPaise, &o.PaymentMethod, &o.PaymentStatus,
 		&o.Status, &o.TrackingNumber, &o.TrackingUrl, &o.CustomerNotes, &o.AdminNotes,
 		&cSec, &uSec,
 	)

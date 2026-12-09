@@ -21,6 +21,8 @@ interface OrderRow {
   lat: number | null;
   lng: number | null;
   shippingMethodName: string;
+  sourceHost?: string;
+  micrositeId?: string;
   totalPaise: number;
   status: string;
   paymentStatus: string;
@@ -284,6 +286,15 @@ export default function AdminOrdersPage() {
                         <div className="text-xs text-[var(--ink-muted)]">
                           {o.itemCount} items · {o.shippingMethodName}
                         </div>
+                        {o.sourceHost &&
+                          !o.sourceHost.startsWith("127.") &&
+                          !o.sourceHost.startsWith("localhost") &&
+                          o.sourceHost !== "ams4printing.com" &&
+                          o.sourceHost !== "www.ams4printing.com" && (
+                            <div className="mt-1">
+                              <Badge tone="info">{o.sourceHost}</Badge>
+                            </div>
+                          )}
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-[var(--ink)]">

@@ -17,6 +17,7 @@ import {
   IconArrowRight,
   IconCart,
   IconCheck,
+  IconCopy,
   IconInstagram,
   IconMinus,
   IconPlus,
@@ -96,6 +97,34 @@ export function ProductCustomizerClient({
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyMobileBar(window.scrollY > 420);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    if (!url) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, url });
+        return;
+      }
+    } catch {
+      // fall through to copy
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      sileo.success({ title: "Link copied", description: "Ready to share." });
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     trackMetaPixel("ViewContent", {
@@ -442,9 +471,20 @@ export function ProductCustomizerClient({
             </span>
           </div>
 
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)] tracking-tight leading-tight">
-            {product.name}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)] tracking-tight leading-tight min-w-0">
+              {product.name}
+            </h1>
+            <button
+              type="button"
+              onClick={() => void handleShare()}
+              aria-label="Share product link"
+              title="Copy or share link"
+              className="btn-press shrink-0 mt-1 w-9 h-9 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center justify-center cursor-pointer"
+            >
+              <IconCopy size={15} />
+            </button>
+          </div>
 
           <p className="mt-3 text-base text-[var(--ink-muted)] leading-relaxed">
             {product.shortDescription || product.description}
@@ -891,6 +931,21 @@ export function ProductCustomizerClient({
           <p className="text-xs text-[var(--ink-muted)]">
             Need a custom size, logo, or bulk order? Your chosen color, size, and text are included in the message automatically.
           </p>
+
+          <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-1">
+              <IconCheck size={13} className="text-[var(--ok)]" />
+              Multi-color, never painted
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <IconCheck size={13} className="text-[var(--ok)]" />
+              Packed safely in foam
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <IconCheck size={13} className="text-[var(--ok)]" />
+              Ships in 2 to 4 days
+            </span>
+          </div>
         </div>
 
         {/* Inline PIN Code Checker */}
@@ -922,19 +977,67 @@ export function ProductCustomizerClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Studio turnaround</dt>
+              <dt className="text-xs text-[var(--ink-muted)]">Print time</dt>
               <dd className="font-medium text-[var(--ink)] inline-flex items-center gap-1">
                 <IconCheck size={14} className="text-[var(--ok)]" />
                 {product.leadTimeDays} working days
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Extrusion tolerance</dt>
-              <dd className="font-mono font-medium text-[var(--ink)]">±0.20 mm</dd>
+              <dt className="text-xs text-[var(--ink-muted)]">Finish detail</dt>
+              <dd className="font-mono font-medium text-[var(--ink)]">0.12 to 0.20 mm</dd>
             </div>
           </dl>
         </div>
       </div>
+
+      {/* Mobile Sticky Bottom Buy Bar */}
+      {showStickyMobileBar && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md px-4 pt-2.5 pb-safe shadow-[var(--shadow-lg)] flex items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <div className="text-[11px] text-[var(--ink-muted)] truncate">
+              {product.name}
+            </div>
+            <div className="font-display font-bold text-base text-[var(--ink)] tabular-nums">
+              {formatMoney(pricing.totalPricePaise, currencySymbol)}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={buildWhatsAppUrl(
+                contact,
+                buildProductEnquiryMessage({
+                  businessName,
+                  productName: product.name,
+                  sku: selectedVariant?.sku || product.sku,
+                  variantName: selectedVariant?.name,
+                  colorName: selectedColor?.name,
+                  quantity,
+                  totalFormatted: formatMoney(pricing.totalPricePaise, currencySymbol),
+                  note: whatsappPrefill || undefined,
+                  customizations: pricing.breakdown.map((b) => ({
+                    label: b.label,
+                    displayValue: b.displayValue,
+                  })),
+                })
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Order on WhatsApp"
+              className="btn-press w-11 h-11 rounded-[var(--radius-md)] bg-[var(--wa)] text-white inline-flex items-center justify-center"
+            >
+              <IconWhatsApp size={18} />
+            </a>
+            <Button
+              variant="accent"
+              size="md"
+              onClick={() => (micrositeId ? validateAndAdd(true) : handleAddToCart())}
+            >
+              {micrositeId ? "Buy Now" : "Add to cart"}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

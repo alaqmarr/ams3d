@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Drawer } from "@/components/ui/Drawer";
-import { IconCart, IconMenu, IconWhatsApp } from "@/components/ui/Icons";
+import { IconCart, IconMenu, IconSearch, IconWhatsApp } from "@/components/ui/Icons";
 import { ScrollProgressBar } from "@/components/ui/MotionPrimitives";
 import { TopAnnouncementBar } from "./AnnouncementBar";
+import { SearchOverlay } from "./SearchOverlay";
 import { useCart } from "@/lib/cart-context";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { PublicBanner } from "@/lib/promotions";
@@ -24,6 +25,7 @@ export function Navbar({
   const pathname = usePathname();
   const { totalCount, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const navLinks = [
     { href: "/products", label: "Shop" },
@@ -44,7 +46,8 @@ export function Navbar({
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md">
       <TopAnnouncementBar
         banners={topBanners}
         fallbackText={config.homepage.announcementBar}
@@ -94,7 +97,19 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search products"
+            className="btn-press min-h-[40px] px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-2 cursor-pointer"
+          >
+            <IconSearch size={16} />
+            <span className="hidden lg:inline text-xs font-mono border border-[var(--border)] rounded px-1.5 py-0.5 bg-[var(--bg)]">
+              /
+            </span>
+          </button>
+
           <a
             href={directWaUrl}
             target="_blank"
@@ -136,6 +151,16 @@ export function Navbar({
       </div>
 
       <ScrollProgressBar />
+    </header>
+
+      <SearchOverlay
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onOpen={() => setSearchOpen(true)}
+        currencySymbol={config.brand.currencySymbol}
+        contact={config.contact}
+        businessName={config.brand.businessName}
+      />
 
       <Drawer
         open={mobileOpen}
@@ -176,6 +201,6 @@ export function Navbar({
           </Link>
         </div>
       </Drawer>
-    </header>
+    </>
   );
 }

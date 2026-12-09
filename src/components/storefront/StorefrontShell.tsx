@@ -6,6 +6,7 @@ import { WhatsAppFloat } from "./WhatsAppFloat";
 import { MetaPixel } from "./MetaPixel";
 import { PageTransition } from "@/components/ui/MotionPrimitives";
 import { PromoStripBanner } from "./AnnouncementBar";
+import { getActiveShippingMethods } from "@/lib/catalog";
 import { getPublicMetaPixelId } from "@/lib/meta";
 import { getActiveBanners } from "@/lib/promotions";
 import type { SiteConfig } from "@/lib/settings";
@@ -17,11 +18,25 @@ export async function StorefrontShell({
   config: SiteConfig;
   children: React.ReactNode;
 }) {
-  const [pixelId, topBanners, heroStripBanners] = await Promise.all([
-    getPublicMetaPixelId(),
-    getActiveBanners("top_bar"),
-    getActiveBanners("hero_strip"),
-  ]);
+  const [pixelId, topBanners, heroStripBanners, shippingMethods] =
+    await Promise.all([
+      getPublicMetaPixelId(),
+      getActiveBanners("top_bar"),
+      getActiveBanners("hero_strip"),
+      getActiveShippingMethods(),
+    ]);
+
+  const freeThresholds = shippingMethods
+    .filter(
+      (m) =>
+        !m.isPickup &&
+        m.ratePaise > 0 &&
+        m.freeAbovePaise !== null &&
+        m.freeAbovePaise > 0
+    )
+    .map((m) => Number(m.freeAbovePaise));
+  const freeShippingAbovePaise =
+    freeThresholds.length > 0 ? Math.min(...freeThresholds) : 0;
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -40,6 +55,7 @@ export async function StorefrontShell({
         currencySymbol={config.brand.currencySymbol}
         contact={config.contact}
         businessName={config.brand.businessName}
+        freeShippingAbovePaise={freeShippingAbovePaise}
       />
       <WhatsAppFloat config={config} />
     </div>
