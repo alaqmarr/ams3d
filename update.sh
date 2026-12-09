@@ -12,6 +12,7 @@ set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVICE_NAME="ams3d"
+PM2_NAME="${PM2_NAME:-$SERVICE_NAME}"
 PORT="${PORT:-12222}"
 SKIP_GIT=0
 FORCE_INSTALL=0
@@ -146,10 +147,17 @@ echo "==> [4/6] Building Next.js production bundle (live service stays up during
 npm run build
 
 echo "==> [5/6] Restarting ${SERVICE_NAME} and clearing app Redis cache..."
-if systemctl list-unit-files | grep -q "^${SERVICE_NAME}\.service"; then
+RESTART_MODE="manual"
+if command -v pm2 >/dev/null 2>&1 && pm2 describe "$PM2_NAME" >/dev/null 2>&1; then
+  pm2 restart "$PM2_NAME" --update-env
+  RESTART_MODE="pm2"
+  echo "    Restarted PM2 process '${PM2_NAME}' (--update-env)."
+elif systemctl is-active --quiet "${SERVICE_NAME}.service" 2>/dev/null || systemctl is-enabled --quiet "${SERVICE_NAME}.service" 2>/dev/null; then
   sudo systemctl restart "$SERVICE_NAME"
+  RESTART_MODE="systemd"
+  echo "    Restarted systemd service '${SERVICE_NAME}'."
 else
-  echo "    Note: systemd service '${SERVICE_NAME}' not found. Restart your Node process manually."
+  echo "    Note: Neither PM2 app '${PM2_NAME}' nor active systemd service '${SERVICE_NAME}' found. Restart your Node process manually."
 fi
 
 if command -v redis-cli >/dev/null 2>&1 && redis-cli PING >/dev/null 2>&1; then
@@ -171,10 +179,18 @@ done
 
 if [[ "$HEALTH_OK" -ne 1 ]]; then
   echo "ERROR: Service health check failed after restart! Recent logs:"
-  sudo journalctl -u "${SERVICE_NAME}" -n 40 --no-pager || true
+  if [[ "$RESTART_MODE" == "pm2" ]]; then
+    pm2 logs "${PM2_NAME}" --lines 40 --nostream || true
+  else
+    sudo journalctl -u "${SERVICE_NAME}" -n 40 --no-pager || true
+  fi
   if [[ -n "$BACKUP_FILE" ]]; then
     echo "To restore your pre-update DB snapshot if needed:"
-    echo "  sudo systemctl stop ${SERVICE_NAME} && cp '$BACKUP_FILE' '$DB_FILE' && sudo systemctl start ${SERVICE_NAME}"
+    if [[ "$RESTART_MODE" == "pm2" ]]; then
+      echo "  pm2 stop ${PM2_NAME} && cp '$BACKUP_FILE' '$DB_FILE' && pm2 start ${PM2_NAME}"
+    else
+      echo "  sudo systemctl stop ${SERVICE_NAME} && cp '$BACKUP_FILE' '$DB_FILE' && sudo systemctl start ${SERVICE_NAME}"
+    fi
   fi
   exit 1
 fi
