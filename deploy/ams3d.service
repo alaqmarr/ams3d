@@ -1,0 +1,18 @@
+[Unit]
+Description=AMS 3D Printing Next.js Application (Port 12222)
+After=network.target redis-server.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/var/www/ams3d
+Environment=NODE_ENV=production
+Environment=PORT=12222
+EnvironmentFile=/var/www/ams3d/.env
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

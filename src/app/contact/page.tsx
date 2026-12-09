@@ -1,0 +1,147 @@
+import React from "react";
+import type { Metadata } from "next";
+import { StorefrontShell } from "@/components/storefront/StorefrontShell";
+import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
+import { MapPinPicker } from "@/components/ui/MapPinPicker";
+import { getActiveColors } from "@/lib/catalog";
+import { getSiteConfig } from "@/lib/settings";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Contact Studio & Location",
+  description:
+    "Reach our custom 3D printing studio, view studio hours, and check pickup coordinates.",
+};
+
+export default async function ContactPage() {
+  const [config, colors] = await Promise.all([
+    getSiteConfig(),
+    getActiveColors(),
+  ]);
+  const { contact, brand } = config;
+
+  return (
+    <StorefrontShell config={config}>
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+        <div className="max-w-2xl mb-10">
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
+            Contact {brand.businessName}
+          </h1>
+          <p className="mt-2.5 text-base text-[var(--ink-muted)]">
+            Every contact number, studio address, and pickup coordinate below is managed live from our studio system.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4">
+              <h2 className="font-display font-semibold text-xl text-[var(--ink)]">
+                Studio details
+              </h2>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <div className="text-xs text-[var(--ink-muted)]">Email</div>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="font-medium text-[var(--ink)] hover:text-[var(--accent)] break-all"
+                  >
+                    {contact.email}
+                  </a>
+                </div>
+                <div>
+                  <div className="text-xs text-[var(--ink-muted)]">Phone</div>
+                  <a
+                    href={`tel:${contact.phone.replace(/\s+/g, "")}`}
+                    className="font-mono font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                  >
+                    {contact.phone}
+                  </a>
+                </div>
+                {contact.whatsappNumber && (
+                  <div>
+                    <div className="text-xs text-[var(--ink-muted)]">WhatsApp</div>
+                    <a
+                      href={`https://wa.me/${contact.whatsappNumber.replace(/[^\d]/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--accent)] hover:underline"
+                    >
+                      Chat on WhatsApp
+                    </a>
+                  </div>
+                )}
+                <div>
+                  <div className="text-xs text-[var(--ink-muted)]">Studio address</div>
+                  <p className="text-[var(--ink)]">
+                    {[
+                      contact.addressLine,
+                      contact.city,
+                      contact.state,
+                      contact.pincode,
+                      contact.country,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                </div>
+                <div>
+                  <div className="text-xs text-[var(--ink-muted)]">Working hours</div>
+                  <p className="text-[var(--ink)]">{contact.hoursWeekday}</p>
+                  {contact.hoursWeekend && (
+                    <p className="text-[var(--ink-muted)]">{contact.hoursWeekend}</p>
+                  )}
+                </div>
+                {contact.instagramHandles?.length > 0 && (
+                  <div>
+                    <div className="text-xs text-[var(--ink-muted)]">Instagram</div>
+                    <div className="flex flex-wrap gap-3 mt-1">
+                      {contact.instagramHandles.map((handle) => {
+                        const clean = handle.replace(/^@/, "");
+                        return (
+                          <a
+                            key={clean}
+                            href={`https://instagram.com/${clean}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-[var(--ink)] hover:text-[var(--accent)] underline"
+                          >
+                            @{clean}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <MapPinPicker
+              lat={contact.studioLat || 12.9716}
+              lng={contact.studioLng || 77.5946}
+              formattedAddress={[
+                contact.addressLine,
+                contact.city,
+                contact.state,
+                contact.pincode,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              readOnly
+              heightClass="h-[260px]"
+              title={`${brand.businessName} Studio Location`}
+            />
+          </div>
+
+          <div className="lg:col-span-7 min-w-0">
+            <CustomOrderClient
+              colors={colors}
+              contact={config.contact}
+              businessName={brand.businessName}
+            />
+          </div>
+        </div>
+      </section>
+    </StorefrontShell>
+  );
+}

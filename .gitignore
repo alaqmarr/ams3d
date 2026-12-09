@@ -1,0 +1,12 @@
+node_modules
+.next
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/.secret.key
+data/uploads
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
