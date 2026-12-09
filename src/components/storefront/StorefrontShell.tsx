@@ -4,6 +4,7 @@ import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { WhatsAppFloat } from "./WhatsAppFloat";
 import { MetaPixel } from "./MetaPixel";
+import { PageTransition } from "@/components/ui/MotionPrimitives";
 import { getPublicMetaPixelId } from "@/lib/meta";
 import type { SiteConfig } from "@/lib/settings";
 
@@ -21,7 +22,7 @@ export async function StorefrontShell({
       <MetaPixel pixelId={pixelId} />
       <Navbar config={config} />
       <main id="main-content" className="flex-1">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       <Footer config={config} />
       <CartDrawer

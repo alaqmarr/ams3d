@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { ProductCard } from "./ProductCard";
+import { StaggerItem } from "@/components/ui/MotionPrimitives";
 import { EmptyState } from "@/components/ui/Primitives";
 import { IconCube, IconSearch, IconWhatsApp } from "@/components/ui/Icons";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -138,14 +139,15 @@ export function CulturalCatalogClient({
         </div>
       ) : (
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
-          {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              currencySymbol={currencySymbol}
-              contact={contact}
-              businessName={businessName}
-            />
+          {filtered.map((product, idx) => (
+            <StaggerItem key={product.id} index={idx}>
+              <ProductCard
+                product={product}
+                currencySymbol={currencySymbol}
+                contact={contact}
+                businessName={businessName}
+              />
+            </StaggerItem>
           ))}
         </div>
       )}

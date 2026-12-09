@@ -174,6 +174,12 @@ h1, h2, h3, h4, .font-display {
   .img-zoom {
     transition: transform 360ms var(--ease-out);
   }
+  .arrow-nudge {
+    transition: transform 200ms var(--ease-out);
+  }
+  .group:hover .arrow-nudge {
+    transform: translateX(3px);
+  }
 }
 
 .hero-scrim {
@@ -279,7 +285,8 @@ h1, h2, h3, h4, .font-display {
   .card-hover,
   .card-interactive,
   .card-media-zoom,
-  .img-zoom {
+  .img-zoom,
+  .arrow-nudge {
     transition-duration: 0.01ms !important;
     transform: none !important;
   }

@@ -40,7 +40,7 @@ export default async function ProductsPage({
     <StorefrontShell config={config}>
       <section className="w-full">
         <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-10 lg:py-14 bg-[var(--surface-dark)] text-[var(--ink-on-dark)] flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10">
-          <div>
+          <div className="hero-enter">
             <h1 className="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight">
               Custom 3D print catalog
             </h1>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
 import { MapPinPicker } from "@/components/ui/MapPinPicker";
+import { Reveal } from "@/components/ui/MotionPrimitives";
 import { getActiveColors } from "@/lib/catalog";
 import { getSiteConfig } from "@/lib/settings";
 
@@ -24,7 +25,7 @@ export default async function ContactPage() {
   return (
     <StorefrontShell config={config}>
       <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
-        <div className="max-w-2xl mb-10">
+        <div className="max-w-2xl mb-10 hero-enter">
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
             Contact {brand.businessName}
           </h1>
@@ -34,7 +35,7 @@ export default async function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
+          <Reveal className="lg:col-span-5 flex flex-col gap-6 min-w-0">
             <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4">
               <h2 className="font-display font-semibold text-xl text-[var(--ink)]">
                 Studio details
@@ -131,15 +132,15 @@ export default async function ContactPage() {
               heightClass="h-[260px]"
               title={`${brand.businessName} Studio Location`}
             />
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-7 min-w-0">
+          <Reveal delay={0.08} className="lg:col-span-7 min-w-0">
             <CustomOrderClient
               colors={colors}
               contact={config.contact}
               businessName={brand.businessName}
             />
-          </div>
+          </Reveal>
         </div>
       </section>
     </StorefrontShell>

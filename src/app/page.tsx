@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
 import { PincodeChecker } from "@/components/ui/PincodeChecker";
+import { Reveal, StaggerItem } from "@/components/ui/MotionPrimitives";
 import { IconArrowRight, IconWhatsApp } from "@/components/ui/Icons";
 import {
   getActiveCategories,
@@ -152,7 +153,8 @@ export default async function HomePage() {
         <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-14 lg:py-20">
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             {spotlightProduct && (
-              <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] grid grid-cols-1 md:grid-cols-12 min-w-0">
+              <Reveal className="lg:col-span-7 min-w-0 flex">
+                <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] grid grid-cols-1 md:grid-cols-12 min-w-0">
                 <Link
                   href={`/products/${spotlightProduct.slug}`}
                   className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[400px] overflow-hidden bg-[var(--surface-subtle)] block"
@@ -227,11 +229,13 @@ export default async function HomePage() {
                     </div>
                   </div>
                 </div>
-              </div>
+                </div>
+              </Reveal>
             )}
 
             {categories.length > 0 && (
-              <div className="lg:col-span-5 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] flex flex-col divide-y divide-[var(--border)] min-w-0">
+              <Reveal delay={0.07} className="lg:col-span-5 min-w-0 flex">
+                <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] flex flex-col divide-y divide-[var(--border)] min-w-0">
                 <div className="px-6 py-5 bg-[var(--bg)] flex items-center justify-between gap-2">
                   <span className="font-display font-semibold text-base text-[var(--ink)]">
                     Explore by studio line
@@ -265,11 +269,12 @@ export default async function HomePage() {
                     </div>
                     <IconArrowRight
                       size={16}
-                      className="shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                      className="arrow-nudge shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
                     />
                   </Link>
                 ))}
-              </div>
+                </div>
+              </Reveal>
             )}
           </div>
         </section>
@@ -277,40 +282,44 @@ export default async function HomePage() {
 
       {/* 3. Spacious 4-Column Featured Gallery Grid */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-10 lg:py-16">
-        <div className="w-full mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
-              {config.homepage.featuredHeading}
-            </h2>
-            <p className="mt-2.5 text-base text-[var(--ink-muted)]">
-              {config.homepage.featuredSubheading}
-            </p>
+        <Reveal>
+          <div className="w-full mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
+                {config.homepage.featuredHeading}
+              </h2>
+              <p className="mt-2.5 text-base text-[var(--ink-muted)]">
+                {config.homepage.featuredSubheading}
+              </p>
+            </div>
+            <Link
+              href="/products"
+              className="group text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] inline-flex items-center gap-1.5"
+            >
+              <span>Open full catalog ({allProducts.length})</span>
+              <IconArrowRight size={15} className="arrow-nudge" />
+            </Link>
           </div>
-          <Link
-            href="/products"
-            className="text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] inline-flex items-center gap-1.5"
-          >
-            <span>Open full catalog ({allProducts.length})</span>
-            <IconArrowRight size={15} />
-          </Link>
-        </div>
+        </Reveal>
 
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
-          {showcaseProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              currencySymbol={config.brand.currencySymbol}
-              contact={config.contact}
-              businessName={config.brand.businessName}
-            />
+          {showcaseProducts.map((product, idx) => (
+            <StaggerItem key={product.id} index={idx}>
+              <ProductCard
+                product={product}
+                currencySymbol={config.brand.currencySymbol}
+                contact={config.contact}
+                businessName={config.brand.businessName}
+              />
+            </StaggerItem>
           ))}
         </div>
       </section>
 
       {/* 4. Framed Cultural Editions Showcase Pavilion */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
-        <div className="w-full rounded-[var(--radius-lg)] bg-[#141210] text-white p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center shadow-[var(--shadow-md)]">
+        <Reveal>
+          <div className="w-full rounded-[var(--radius-lg)] bg-[#141210] text-white p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center shadow-[var(--shadow-md)]">
           <div className="lg:col-span-5 flex flex-col justify-between gap-7 min-w-0">
             <div>
               <span className="font-mono text-xs text-[var(--accent)]">
@@ -395,7 +404,8 @@ export default async function HomePage() {
               </div>
             </Link>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* 5. Interactive Dark Filament Specification Bench (Separated Card) */}
@@ -412,7 +422,8 @@ export default async function HomePage() {
       {/* 6. Direct WhatsApp Custom Desk + Live PIN Serviceability */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div className="lg:col-span-6 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 flex flex-col justify-center gap-6 shadow-[var(--shadow-sm)] min-w-0">
+          <Reveal className="lg:col-span-6 min-w-0 flex">
+            <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 flex flex-col justify-center gap-6 shadow-[var(--shadow-sm)] min-w-0">
             <div>
               <span className="font-mono text-xs text-[var(--wa)]">
                 Direct WhatsApp Quote Desk
@@ -444,43 +455,45 @@ export default async function HomePage() {
                 </Button>
               </Link>
             </div>
-          </div>
+            </div>
+          </Reveal>
 
-          <div className="lg:col-span-6 flex items-stretch min-w-0">
+          <Reveal delay={0.07} className="lg:col-span-6 flex items-stretch min-w-0">
             <div className="w-full">
               <PincodeChecker currencySymbol={config.brand.currencySymbol} />
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 7. 4-Column Architectural Process Cards */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
-        <div className="w-full mb-10 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-display font-bold text-3xl text-[var(--ink)]">
-            {config.homepage.processHeading}
-          </h2>
-          <span className="font-mono text-xs text-[var(--ink-muted)]">
-            Online checkout &amp; WhatsApp studio desk
-          </span>
-        </div>
+        <Reveal>
+          <div className="w-full mb-10 flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-display font-bold text-3xl text-[var(--ink)]">
+              {config.homepage.processHeading}
+            </h2>
+            <span className="font-mono text-xs text-[var(--ink-muted)]">
+              Online checkout &amp; WhatsApp studio desk
+            </span>
+          </div>
+        </Reveal>
 
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
           {config.homepage.processSteps.map((step, index) => (
-            <div
-              key={index}
-              className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 flex flex-col gap-3 shadow-[var(--shadow-sm)]"
-            >
-              <span className="font-mono text-2xl font-bold text-[var(--accent)] tabular-nums">
-                0{index + 1}
-              </span>
-              <h3 className="font-display font-semibold text-xl text-[var(--ink)]">
-                {step.title}
-              </h3>
-              <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                {step.description}
-              </p>
-            </div>
+            <StaggerItem key={index} index={index}>
+              <div className="h-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 flex flex-col gap-3 shadow-[var(--shadow-sm)] card-hover">
+                <span className="font-mono text-2xl font-bold text-[var(--accent)] tabular-nums">
+                  0{index + 1}
+                </span>
+                <h3 className="font-display font-semibold text-xl text-[var(--ink)]">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            </StaggerItem>
           ))}
         </div>
       </section>
@@ -488,17 +501,17 @@ export default async function HomePage() {
       {/* 8. Spacious Editorial FAQs */}
       {config.homepage.faqs.length > 0 && (
         <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-          <div className="lg:col-span-4">
+          <Reveal className="lg:col-span-4">
             <h2 className="font-display font-bold text-3xl text-[var(--ink)]">
               Frequently asked questions
             </h2>
             <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
               Clear answers on lead times, filament options, delivery pins, and bulk orders.
             </p>
-          </div>
-          <div className="lg:col-span-8">
+          </Reveal>
+          <Reveal delay={0.07} className="lg:col-span-8">
             <Accordion items={config.homepage.faqs} />
-          </div>
+          </Reveal>
         </section>
       )}
     </StorefrontShell>

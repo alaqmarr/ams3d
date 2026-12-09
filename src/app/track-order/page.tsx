@@ -25,7 +25,7 @@ export default async function TrackOrderPage({
   return (
     <StorefrontShell config={config}>
       <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
-        <div className="mb-8">
+        <div className="mb-8 hero-enter">
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
             Track your 3D print order
           </h1>

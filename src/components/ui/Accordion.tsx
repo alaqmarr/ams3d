@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IconChevronDown } from "./Icons";
+
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 export interface AccordionItem {
   question: string;
@@ -9,6 +12,7 @@ export interface AccordionItem {
 }
 
 export function Accordion({ items }: { items: AccordionItem[] }) {
+  const reduce = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -34,11 +38,21 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
                 <IconChevronDown size={16} />
               </span>
             </button>
-            {isOpen && (
-              <div className="pb-5 pr-10 text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed max-w-[70ch]">
-                {item.answer}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: reduce ? 0.12 : 0.24, ease: EASE_OUT }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-5 pr-10 text-sm sm:text-[15px] text-[var(--ink-muted)] leading-relaxed max-w-[70ch]">
+                    {item.answer}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}

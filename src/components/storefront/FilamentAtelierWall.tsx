@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { IconArrowRight, IconWhatsApp } from "@/components/ui/Icons";
+import { Reveal } from "@/components/ui/MotionPrimitives";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { HydratedColor } from "@/lib/catalog";
 import type { SiteConfig } from "@/lib/settings";
@@ -43,6 +45,7 @@ export function FilamentAtelierWall({
 }) {
   const [activeId, setActiveId] = useState(colors[0]?.id || "");
   const activeColor = colors.find((c) => c.id === activeId) || colors[0];
+  const reduce = useReducedMotion();
 
   if (!activeColor) return null;
 
@@ -56,8 +59,9 @@ export function FilamentAtelierWall({
 
   return (
     <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
-      <div className="w-full rounded-[var(--radius-lg)] bg-[var(--surface-dark)] text-[var(--ink-on-dark)] p-6 sm:p-10 lg:p-12 space-y-8 shadow-[var(--shadow-md)]">
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/10">
+      <Reveal>
+        <div className="w-full rounded-[var(--radius-lg)] bg-[var(--surface-dark)] text-[var(--ink-on-dark)] p-6 sm:p-10 lg:p-12 space-y-8 shadow-[var(--shadow-md)]">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-white/10">
           <div className="max-w-2xl">
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-white">
               {heading}
@@ -123,29 +127,38 @@ export function FilamentAtelierWall({
 
           {/* Active Spool Specification Bench */}
           <div className="lg:col-span-4 rounded-[var(--radius-md)] border border-white/10 bg-white/[0.04] p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <span
-                  className={`w-16 h-16 shrink-0 rounded-[var(--radius-md)] border border-white/20 ${
-                    FINISH_CLASS[activeColor.finish] || ""
-                  }`}
-                  style={{ backgroundColor: activeColor.hex }}
-                />
-                <div className="min-w-0">
-                  <h3 className="font-display font-bold text-2xl text-white">
-                    {activeColor.name}
-                  </h3>
-                  <p className="font-mono text-xs text-[var(--ink-on-dark-muted)] mt-1">
-                    {activeColor.materialType} · {activeColor.finish} finish ·{" "}
-                    {activeColor.hex.toUpperCase()}
-                  </p>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={activeColor.id}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                className="space-y-4"
+              >
+                <div className="flex items-center gap-4">
+                  <span
+                    className={`w-16 h-16 shrink-0 rounded-[var(--radius-md)] border border-white/20 ${
+                      FINISH_CLASS[activeColor.finish] || ""
+                    }`}
+                    style={{ backgroundColor: activeColor.hex }}
+                  />
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-2xl text-white">
+                      {activeColor.name}
+                    </h3>
+                    <p className="font-mono text-xs text-[var(--ink-on-dark-muted)] mt-1">
+                      {activeColor.materialType} · {activeColor.finish} finish ·{" "}
+                      {activeColor.hex.toUpperCase()}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
-                {getMaterialNote(activeColor.materialType, activeColor.finish)}
-              </p>
-            </div>
+                <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
+                  {getMaterialNote(activeColor.materialType, activeColor.finish)}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             <div className="flex flex-col gap-3 pt-5 border-t border-white/10">
               <a
@@ -173,7 +186,8 @@ export function FilamentAtelierWall({
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

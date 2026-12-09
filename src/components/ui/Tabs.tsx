@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
+import { motion } from "motion/react";
 
 export interface TabOption {
   id: string;
@@ -19,6 +20,8 @@ export function Tabs({
   onChange: (id: string) => void;
   className?: string;
 }) {
+  const layoutGroup = useId();
+
   return (
     <div
       role="tablist"
@@ -33,16 +36,23 @@ export function Tabs({
             type="button"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`btn-press min-h-[38px] px-3.5 rounded-[var(--radius-sm)] text-sm font-medium inline-flex items-center gap-2 cursor-pointer transition-colors duration-150 ${
+            className={`btn-press relative min-h-[38px] px-3.5 rounded-[var(--radius-sm)] text-sm font-medium inline-flex items-center gap-2 cursor-pointer transition-colors duration-150 ${
               active
-                ? "bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-sm)]"
+                ? "text-[var(--ink)]"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
             }`}
           >
-            <span>{tab.label}</span>
+            {active && (
+              <motion.span
+                layoutId={`tab-pill-${layoutGroup}`}
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                className="absolute inset-0 rounded-[var(--radius-sm)] bg-[var(--surface)] shadow-[var(--shadow-sm)]"
+              />
+            )}
+            <span className="relative z-10">{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className={`px-1.5 py-0.5 text-[11px] rounded-full tabular-nums ${
+                className={`relative z-10 px-1.5 py-0.5 text-[11px] rounded-full tabular-nums transition-colors duration-150 ${
                   active
                     ? "bg-[var(--accent-soft)] text-[var(--accent-hover)]"
                     : "bg-[var(--bg)] text-[var(--ink-muted)]"

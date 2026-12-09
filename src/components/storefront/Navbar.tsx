@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Drawer } from "@/components/ui/Drawer";
 import { IconCart, IconMenu, IconWhatsApp } from "@/components/ui/Icons";
+import { ScrollProgressBar } from "@/components/ui/MotionPrimitives";
 import { useCart } from "@/lib/cart-context";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { SiteConfig } from "@/lib/settings";
@@ -68,13 +70,20 @@ export function Navbar({ config }: { config: SiteConfig }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`h-full px-0.5 inline-flex items-center text-[15px] font-medium border-b-2 transition-colors duration-150 ${
+                className={`relative h-full px-0.5 inline-flex items-center text-[15px] font-medium transition-colors duration-150 ${
                   active
-                    ? "border-[var(--accent)] text-[var(--ink)]"
-                    : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {link.label}
+                <span>{link.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="navbar-active-link"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
+                  />
+                )}
               </Link>
             );
           })}
@@ -98,9 +107,15 @@ export function Navbar({ config }: { config: SiteConfig }) {
             className="btn-press relative min-h-[40px] min-w-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center gap-2 hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             <IconCart size={17} />
-            <span className="text-sm font-mono font-semibold tabular-nums">
+            <motion.span
+              key={totalCount}
+              initial={{ scale: 1.18 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              className="text-sm font-mono font-semibold tabular-nums"
+            >
               {totalCount}
-            </span>
+            </motion.span>
           </button>
 
           <button
@@ -114,6 +129,8 @@ export function Navbar({ config }: { config: SiteConfig }) {
           </button>
         </div>
       </div>
+
+      <ScrollProgressBar />
 
       <Drawer
         open={mobileOpen}
