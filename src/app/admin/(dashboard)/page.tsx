@@ -84,6 +84,16 @@ export default async function AdminOverviewPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
+          <Link href="/admin/analytics">
+            <Button variant="secondary" size="sm">
+              Site analytics
+            </Button>
+          </Link>
+          <Link href="/admin/microsites">
+            <Button variant="secondary" size="sm">
+              Hero domains
+            </Button>
+          </Link>
           <Link href="/admin/products/new">
             <Button variant="accent" size="sm">
               New 3D product

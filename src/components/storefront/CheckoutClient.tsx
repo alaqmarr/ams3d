@@ -19,6 +19,10 @@ import {
 import { PromoStripBanner } from "./AnnouncementBar";
 import { useCart } from "@/lib/cart-context";
 import { formatMoney } from "@/lib/format";
+import {
+  getActiveMicrositeContext,
+  trackAnalyticsEvent,
+} from "@/lib/analytics-client";
 import { buildCartEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { PincodeValidationResult } from "@/lib/pincode";
 import type { PublicBanner } from "@/lib/promotions";
@@ -104,10 +108,25 @@ export function CheckoutClient({
 
   // Dynamic Coupons State
   const [availableOffers, setAvailableOffers] = useState<PublicCouponOffer[]>([]);
-  const [couponInput, setCouponInput] = useState("");
+  const [couponInput, setCouponInput] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const q = new URLSearchParams(window.location.search).get("coupon") || "";
+    if (q) return q.trim().toUpperCase();
+    return getActiveMicrositeContext().couponCode.toUpperCase();
+  });
+  const [micrositeId] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const q = new URLSearchParams(window.location.search).get("microsite") || "";
+    if (q) return q.trim();
+    return getActiveMicrositeContext().micrositeId;
+  });
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponState | null>(null);
   const [couponError, setCouponError] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  useEffect(() => {
+    trackAnalyticsEvent({ eventType: "checkout_start", micrositeId });
+  }, [micrositeId]);
   const [manualRemovedCoupon, setManualRemovedCoupon] = useState(false);
 
   const validatePin = async (code: string) => {
@@ -245,6 +264,7 @@ export function CheckoutClient({
       });
       setCouponInput(data.coupon?.code || code);
       setCouponError("");
+      trackAnalyticsEvent({ eventType: "coupon_apply", micrositeId });
       if (!silent) {
         sileo.success({ title: data.message });
       }
@@ -280,7 +300,11 @@ export function CheckoutClient({
     const autoCandidate = !appliedCoupon && !manualRemovedCoupon
       ? availableOffers.find((o) => o.autoApply)
       : null;
-    const targetCode = appliedCoupon?.code || autoCandidate?.code || "";
+    const targetCode =
+      appliedCoupon?.code ||
+      (!manualRemovedCoupon ? couponInput.trim().toUpperCase() : "") ||
+      autoCandidate?.code ||
+      "";
     if (!targetCode) return;
 
     let cancelled = false;
@@ -376,6 +400,8 @@ export function CheckoutClient({
         shippingMethodId: selectedMethod.id,
         paymentMethod,
         couponCode: appliedCoupon?.code || "",
+        micrositeId,
+        sourceHost: typeof window !== "undefined" ? window.location.hostname : "",
         customerNotes,
         items: items.map((item) => ({
           productId: item.productId,

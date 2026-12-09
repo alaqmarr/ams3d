@@ -238,6 +238,8 @@ export const orders = sqliteTable(
     shippingCostPaise: integer("shipping_cost_paise").notNull().default(0),
     couponCode: text("coupon_code").notNull().default(""),
     discountPaise: integer("discount_paise").notNull().default(0),
+    micrositeId: text("microsite_id").notNull().default(""),
+    sourceHost: text("source_host").notNull().default(""),
     subtotalPaise: integer("subtotal_paise").notNull(),
     totalPaise: integer("total_paise").notNull(),
     paymentMethod: text("payment_method", { enum: ["cod", "upi_manual"] })
@@ -498,5 +500,86 @@ export const couponRedemptions = sqliteTable(
     index("idx_coupon_redemptions_coupon").on(table.couponId),
     index("idx_coupon_redemptions_email").on(table.couponId, table.customerEmail),
     index("idx_coupon_redemptions_phone").on(table.couponId, table.customerPhone),
+  ]
+);
+
+export const productMicrosites = sqliteTable(
+  "product_microsites",
+  {
+    id: text("id").primaryKey(),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    subdomain: text("subdomain").notNull().unique(),
+    customDomain: text("custom_domain").notNull().default(""),
+    title: text("title").notNull().default(""),
+    eyebrow: text("eyebrow").notNull().default(""),
+    heroHeadline: text("hero_headline").notNull().default(""),
+    heroSubheadline: text("hero_subheadline").notNull().default(""),
+    heroImageUrl: text("hero_image_url").notNull().default(""),
+    storyHeading: text("story_heading").notNull().default(""),
+    storyBody: text("story_body").notNull().default(""),
+    highlightsJson: text("highlights_json").notNull().default("[]"),
+    testimonialsJson: text("testimonials_json").notNull().default("[]"),
+    faqsJson: text("faqs_json").notNull().default("[]"),
+    themeAccent: text("theme_accent").notNull().default("#EA5B0C"),
+    themeBg: text("theme_bg").notNull().default("#F6F4EF"),
+    themeSurfaceDark: text("theme_surface_dark").notNull().default("#141413"),
+    promoBannerText: text("promo_banner_text").notNull().default(""),
+    promoBadge: text("promo_badge").notNull().default(""),
+    promoCouponCode: text("promo_coupon_code").notNull().default(""),
+    promoEndsAt: integer("promo_ends_at", { mode: "timestamp" }),
+    whatsappPrefill: text("whatsapp_prefill").notNull().default(""),
+    showMainStoreLink: integer("show_main_store_link", { mode: "boolean" })
+      .notNull()
+      .default(true),
+    seoTitle: text("seo_title").notNull().default(""),
+    seoDescription: text("seo_description").notNull().default(""),
+    lastDomainCheckJson: text("last_domain_check_json").notNull().default(""),
+    lastDomainCheckedAt: integer("last_domain_checked_at", { mode: "timestamp" }),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("idx_microsites_subdomain").on(table.subdomain),
+    index("idx_microsites_custom_domain").on(table.customDomain),
+    index("idx_microsites_product").on(table.productId),
+  ]
+);
+
+export const analyticsEvents = sqliteTable(
+  "analytics_events",
+  {
+    id: text("id").primaryKey(),
+    eventType: text("event_type").notNull(),
+    host: text("host").notNull().default(""),
+    micrositeId: text("microsite_id").notNull().default(""),
+    path: text("path").notNull(),
+    productId: text("product_id").notNull().default(""),
+    orderId: text("order_id").notNull().default(""),
+    revenuePaise: integer("revenue_paise").notNull().default(0),
+    sessionId: text("session_id").notNull().default(""),
+    visitorHash: text("visitor_hash").notNull().default(""),
+    referrerDomain: text("referrer_domain").notNull().default(""),
+    utmSource: text("utm_source").notNull().default(""),
+    utmMedium: text("utm_medium").notNull().default(""),
+    utmCampaign: text("utm_campaign").notNull().default(""),
+    deviceType: text("device_type").notNull().default("desktop"),
+    browser: text("browser").notNull().default(""),
+    os: text("os").notNull().default(""),
+    durationMs: integer("duration_ms").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("idx_analytics_created").on(table.createdAt),
+    index("idx_analytics_type_created").on(table.eventType, table.createdAt),
+    index("idx_analytics_host_created").on(table.host, table.createdAt),
+    index("idx_analytics_microsite_created").on(
+      table.micrositeId,
+      table.createdAt
+    ),
+    index("idx_analytics_product_created").on(table.productId, table.createdAt),
+    index("idx_analytics_session_created").on(table.sessionId, table.createdAt),
   ]
 );

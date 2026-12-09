@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Fields";
@@ -8,6 +9,10 @@ import { Live3DPreview } from "@/components/ui/Live3DPreview";
 import { MediaUploader } from "@/components/ui/MediaUploader";
 import { PincodeChecker } from "@/components/ui/PincodeChecker";
 import { trackMetaPixel } from "@/components/storefront/MetaPixel";
+import {
+  setActiveMicrositeContext,
+  trackAnalyticsEvent,
+} from "@/lib/analytics-client";
 import {
   IconArrowRight,
   IconCart,
@@ -29,13 +34,20 @@ export function ProductCustomizerClient({
   initialText = "",
   contact,
   businessName = "AMS 3D Printing",
+  micrositeId = "",
+  promoCouponCode = "",
+  whatsappPrefill = "",
 }: {
   product: HydratedProduct;
   currencySymbol?: string;
   initialText?: string;
   contact?: SiteConfig["contact"];
   businessName?: string;
+  micrositeId?: string;
+  promoCouponCode?: string;
+  whatsappPrefill?: string;
 }) {
+  const router = useRouter();
   const { addItem, openCart } = useCart();
 
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
@@ -93,7 +105,12 @@ export function ProductCustomizerClient({
       value: Number((product.basePricePaise / 100).toFixed(2)),
       currency: "INR",
     });
-  }, [product.id, product.name, product.sku, product.basePricePaise]);
+    trackAnalyticsEvent({
+      eventType: "product_view",
+      productId: product.id,
+      micrositeId,
+    });
+  }, [product.id, product.name, product.sku, product.basePricePaise, micrositeId]);
 
   const selectedVariant =
     product.variants.find((v) => v.id === selectedVariantId) || null;
@@ -195,7 +212,7 @@ export function ProductCustomizerClient({
   const previewFont =
     (fontOpt ? customValues[fontOpt.fieldKey] : "grotesk") || "grotesk";
 
-  const handleAddToCart = () => {
+  const validateAndAdd = (redirectToCheckout = false) => {
     const nextErrors: Record<string, string> = {};
     for (const opt of product.customOptions) {
       const val = (customValues[opt.fieldKey] || "").trim();
@@ -218,6 +235,9 @@ export function ProductCustomizerClient({
     }
 
     setErrors({});
+    if (micrositeId) {
+      setActiveMicrositeContext(micrositeId, promoCouponCode);
+    }
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -233,6 +253,29 @@ export function ProductCustomizerClient({
       customizations: pricing.breakdown,
     });
 
+    trackMetaPixel("AddToCart", {
+      content_name: product.name,
+      content_ids: [product.sku || product.id],
+      content_type: "product",
+      value: Number((pricing.totalPricePaise / 100).toFixed(2)),
+      currency: "INR",
+    });
+    trackAnalyticsEvent({
+      eventType: "add_to_cart",
+      productId: product.id,
+      micrositeId,
+      revenuePaise: pricing.totalPricePaise,
+    });
+
+    if (redirectToCheckout) {
+      const q = new URLSearchParams();
+      if (promoCouponCode) q.set("coupon", promoCouponCode);
+      if (micrositeId) q.set("microsite", micrositeId);
+      const qs = q.toString();
+      router.push(qs ? `/checkout?${qs}` : "/checkout");
+      return;
+    }
+
     sileo.success({
       title: "Added to cart",
       description: `${quantity}× ${product.name}`,
@@ -241,15 +284,10 @@ export function ProductCustomizerClient({
         onClick: openCart,
       },
     });
-    trackMetaPixel("AddToCart", {
-      content_name: product.name,
-      content_ids: [product.sku || product.id],
-      content_type: "product",
-      value: Number((pricing.totalPricePaise / 100).toFixed(2)),
-      currency: "INR",
-    });
     openCart();
   };
+
+  const handleAddToCart = () => validateAndAdd(false);
 
   return (
     <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -750,8 +788,19 @@ export function ProductCustomizerClient({
           </div>
         )}
 
-        {/* Quantity + Add to Cart + Direct WhatsApp Custom Enquiry */}
+        {/* Quantity + Buy Now + Add to Cart + Direct WhatsApp */}
         <div className="flex flex-col gap-3">
+          {promoCouponCode && (
+            <div className="rounded-[var(--radius-md)] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--ink)] font-medium">
+                Offer code ready for this item:
+              </span>
+              <span className="font-mono font-bold text-[var(--accent)] px-2 py-0.5 rounded bg-[var(--surface)] border border-[var(--accent)]/30">
+                {promoCouponCode}
+              </span>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="inline-flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] px-1">
               <button
@@ -775,17 +824,41 @@ export function ProductCustomizerClient({
               </button>
             </div>
 
-            <Button
-              variant="accent"
-              size="lg"
-              onClick={handleAddToCart}
-              className="flex-1"
-            >
-              <IconCart size={18} />
-              <span>
-                Add to cart · {formatMoney(pricing.totalPricePaise, currencySymbol)}
-              </span>
-            </Button>
+            {micrositeId ? (
+              <>
+                <Button
+                  variant="accent"
+                  size="lg"
+                  onClick={() => validateAndAdd(true)}
+                  className="flex-1"
+                >
+                  <span>
+                    Buy Now · {formatMoney(pricing.totalPricePaise, currencySymbol)}
+                  </span>
+                  <IconArrowRight size={17} />
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={handleAddToCart}
+                >
+                  <IconCart size={18} />
+                  <span>Add to cart</span>
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="accent"
+                size="lg"
+                onClick={handleAddToCart}
+                className="flex-1"
+              >
+                <IconCart size={18} />
+                <span>
+                  Add to cart · {formatMoney(pricing.totalPricePaise, currencySymbol)}
+                </span>
+              </Button>
+            )}
           </div>
 
           <a
@@ -799,6 +872,7 @@ export function ProductCustomizerClient({
                 colorName: selectedColor?.name,
                 quantity,
                 totalFormatted: formatMoney(pricing.totalPricePaise, currencySymbol),
+                note: whatsappPrefill || undefined,
                 customizations: pricing.breakdown.map((b) => ({
                   label: b.label,
                   displayValue: b.displayValue,

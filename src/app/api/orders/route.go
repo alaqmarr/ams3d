@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"ams3d/internal/analytics"
 	"ams3d/internal/catalog"
 	"ams3d/internal/crypto"
 	"ams3d/internal/db"
@@ -47,6 +48,8 @@ type createOrderReq struct {
 	ShippingMethodID    string         `json:"shippingMethodId"`
 	PaymentMethod       string         `json:"paymentMethod"`
 	CouponCode          string         `json:"couponCode"`
+	MicrositeID         string         `json:"micrositeId"`
+	SourceHost          string         `json:"sourceHost"`
 	CustomerNotes       string         `json:"customerNotes"`
 	Items               []orderItemReq `json:"items"`
 }
@@ -336,22 +339,37 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		state = siteCfg.Contact.State
 	}
 
+	sourceHost := strings.TrimSpace(input.SourceHost)
+	if sourceHost == "" {
+		sourceHost = strings.TrimSpace(r.Header.Get("x-ams3d-host"))
+	}
+	if sourceHost == "" {
+		sourceHost = strings.TrimSpace(r.Header.Get("X-Forwarded-Host"))
+	}
+	if sourceHost == "" {
+		sourceHost = r.Host
+	}
+	micrositeID := strings.TrimSpace(input.MicrositeID)
+	if micrositeID == "" {
+		micrositeID = strings.TrimSpace(r.Header.Get("x-ams3d-microsite-id"))
+	}
+
 	_, err = tx.Exec(`
 		INSERT INTO orders (
 			id, order_number, customer_name, customer_email, customer_phone,
 			address_line1, address_line2, landmark, city, state, pincode, country,
 			lat, lng, formatted_map_address,
 			shipping_method_id, shipping_method_name, shipping_cost_paise,
-			coupon_code, discount_paise,
+			coupon_code, discount_paise, microsite_id, source_host,
 			subtotal_paise, total_paise, payment_method, payment_status, status,
 			customer_notes, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, ?)
 	`,
 		orderID, orderNumber, input.CustomerName, input.CustomerEmail, input.CustomerPhone,
 		addr1, input.AddressLine2, input.Landmark, city, state, input.Pincode, input.Country,
 		input.Lat, input.Lng, input.FormattedMapAddress,
 		selectedMethod.ID, selectedMethod.Name, shippingCost,
-		appliedCouponCode, totalDiscountPaise,
+		appliedCouponCode, totalDiscountPaise, micrositeID, sourceHost,
 		subtotalPaise, totalPaise, input.PaymentMethod, input.CustomerNotes, now, now,
 	)
 	if err != nil {
@@ -393,6 +411,22 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		sourceURL = "https://ams4printing.com"
 	}
 	sourceURL += "/checkout"
+
+	firstProdID := ""
+	if len(productIDs) > 0 {
+		firstProdID = productIDs[0]
+	}
+	_ = analytics.RecordEvent(r.Context(), analytics.EventInput{
+		EventType:    "purchase",
+		Host:         sourceHost,
+		MicrositeID:  micrositeID,
+		Path:         "/checkout",
+		ProductID:    firstProdID,
+		OrderID:      orderID,
+		RevenuePaise: totalPaise,
+		ClientIP:     clientIP,
+		UserAgent:    userAgent,
+	})
 
 	go func() {
 		cctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

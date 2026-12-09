@@ -54,3 +54,15 @@ What `update.sh` does:
 1. Visit `/setup` (or `http://<server-ip>:12222/setup`) to create your `super_admin` account.
 2. Configure Cloudflare R2 & CARTO Maps keys inside `/admin/settings` → **Integrations**.
 3. Configure Meta App / Instagram Business / Ads / Catalog / Pixel inside `/admin/meta`.
+
+## 4. Hero Product Subdomains & Wildcard Auto-SSL (`*.ams4printing.com`)
+Create dedicated product landing pages like `fmb.ams4printing.com` inside `/admin/microsites`.
+
+1. **Wildcard DNS**: Add an `A` record `*` (and `@`) pointing to your Oracle VM public IP (`SERVER_PUBLIC_IP`).
+2. **One-Command Wildcard Auto-SSL** (with Cloudflare DNS):
+```bash
+cd ~/ams3d && chmod +x deploy/setup-wildcard-ssl.sh
+sudo ./deploy/setup-wildcard-ssl.sh --cloudflare
+```
+Or for any other DNS registrar (`--manual-dns`), or a single subdomain (`--subdomain fmb`).
+Once active, every new hero subdomain created in `/admin/microsites` works automatically with HTTPS and shows live DNS, SSL, and routing status in the admin dashboard.

@@ -8,8 +8,10 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { Drawer } from "@/components/ui/Drawer";
 import {
+  IconBarChart,
   IconCube,
   IconExternalLink,
+  IconGlobe,
   IconInstagram,
   IconLayers,
   IconMenu,
@@ -23,8 +25,10 @@ import {
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Overview", icon: IconSpark },
+  { href: "/admin/analytics", label: "Analytics", icon: IconBarChart },
   { href: "/admin/orders", label: "Orders & Map Pins", icon: IconPackage },
   { href: "/admin/products", label: "Products & Customizers", icon: IconCube },
+  { href: "/admin/microsites", label: "Hero Domains", icon: IconGlobe },
   { href: "/admin/categories", label: "Categories", icon: IconLayers },
   { href: "/admin/colors", label: "Filament Colors", icon: IconLayers },
   { href: "/admin/promotions", label: "Banners & Coupons", icon: IconTag },

@@ -411,6 +411,70 @@ func initializeTables(conn *sql.DB) error {
 		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_coupon ON coupon_redemptions(coupon_id);
 		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_email ON coupon_redemptions(coupon_id, customer_email);
 		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_phone ON coupon_redemptions(coupon_id, customer_phone);
+
+		CREATE TABLE IF NOT EXISTS product_microsites (
+			id TEXT PRIMARY KEY,
+			product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+			subdomain TEXT NOT NULL UNIQUE,
+			custom_domain TEXT NOT NULL DEFAULT '',
+			title TEXT NOT NULL DEFAULT '',
+			eyebrow TEXT NOT NULL DEFAULT '',
+			hero_headline TEXT NOT NULL DEFAULT '',
+			hero_subheadline TEXT NOT NULL DEFAULT '',
+			hero_image_url TEXT NOT NULL DEFAULT '',
+			story_heading TEXT NOT NULL DEFAULT '',
+			story_body TEXT NOT NULL DEFAULT '',
+			highlights_json TEXT NOT NULL DEFAULT '[]',
+			testimonials_json TEXT NOT NULL DEFAULT '[]',
+			faqs_json TEXT NOT NULL DEFAULT '[]',
+			theme_accent TEXT NOT NULL DEFAULT '#EA5B0C',
+			theme_bg TEXT NOT NULL DEFAULT '#F6F4EF',
+			theme_surface_dark TEXT NOT NULL DEFAULT '#141413',
+			promo_banner_text TEXT NOT NULL DEFAULT '',
+			promo_badge TEXT NOT NULL DEFAULT '',
+			promo_coupon_code TEXT NOT NULL DEFAULT '',
+			promo_ends_at INTEGER,
+			whatsapp_prefill TEXT NOT NULL DEFAULT '',
+			show_main_store_link INTEGER NOT NULL DEFAULT 1,
+			seo_title TEXT NOT NULL DEFAULT '',
+			seo_description TEXT NOT NULL DEFAULT '',
+			last_domain_check_json TEXT NOT NULL DEFAULT '',
+			last_domain_checked_at INTEGER,
+			active INTEGER NOT NULL DEFAULT 1,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		);
+		CREATE INDEX IF NOT EXISTS idx_microsites_subdomain ON product_microsites(subdomain);
+		CREATE INDEX IF NOT EXISTS idx_microsites_custom_domain ON product_microsites(custom_domain);
+		CREATE INDEX IF NOT EXISTS idx_microsites_product ON product_microsites(product_id);
+
+		CREATE TABLE IF NOT EXISTS analytics_events (
+			id TEXT PRIMARY KEY,
+			event_type TEXT NOT NULL,
+			host TEXT NOT NULL DEFAULT '',
+			microsite_id TEXT NOT NULL DEFAULT '',
+			path TEXT NOT NULL,
+			product_id TEXT NOT NULL DEFAULT '',
+			order_id TEXT NOT NULL DEFAULT '',
+			revenue_paise INTEGER NOT NULL DEFAULT 0,
+			session_id TEXT NOT NULL DEFAULT '',
+			visitor_hash TEXT NOT NULL DEFAULT '',
+			referrer_domain TEXT NOT NULL DEFAULT '',
+			utm_source TEXT NOT NULL DEFAULT '',
+			utm_medium TEXT NOT NULL DEFAULT '',
+			utm_campaign TEXT NOT NULL DEFAULT '',
+			device_type TEXT NOT NULL DEFAULT 'desktop',
+			browser TEXT NOT NULL DEFAULT '',
+			os TEXT NOT NULL DEFAULT '',
+			duration_ms INTEGER NOT NULL DEFAULT 0,
+			created_at INTEGER NOT NULL
+		);
+		CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events(created_at);
+		CREATE INDEX IF NOT EXISTS idx_analytics_type_created ON analytics_events(event_type, created_at);
+		CREATE INDEX IF NOT EXISTS idx_analytics_host_created ON analytics_events(host, created_at);
+		CREATE INDEX IF NOT EXISTS idx_analytics_microsite_created ON analytics_events(microsite_id, created_at);
+		CREATE INDEX IF NOT EXISTS idx_analytics_product_created ON analytics_events(product_id, created_at);
+		CREATE INDEX IF NOT EXISTS idx_analytics_session_created ON analytics_events(session_id, created_at);
 	`)
 	if err != nil {
 		return err
@@ -446,6 +510,8 @@ func migrateColumns(conn *sql.DB) error {
 		{"products", "cultural_tradition", "ALTER TABLE products ADD COLUMN cultural_tradition TEXT NOT NULL DEFAULT ''"},
 		{"orders", "coupon_code", "ALTER TABLE orders ADD COLUMN coupon_code TEXT NOT NULL DEFAULT ''"},
 		{"orders", "discount_paise", "ALTER TABLE orders ADD COLUMN discount_paise INTEGER NOT NULL DEFAULT 0"},
+		{"orders", "microsite_id", "ALTER TABLE orders ADD COLUMN microsite_id TEXT NOT NULL DEFAULT ''"},
+		{"orders", "source_host", "ALTER TABLE orders ADD COLUMN source_host TEXT NOT NULL DEFAULT ''"},
 	}
 	for _, m := range migrations {
 		if !columnExists(conn, m.table, m.col) {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"ams3d/internal/analytics"
 	"ams3d/internal/cache"
 	"ams3d/internal/db"
 	"ams3d/internal/httpx"
@@ -71,6 +72,14 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+
+	_ = analytics.RecordEvent(r.Context(), analytics.EventInput{
+		EventType: "custom_inquiry",
+		Host:      r.Host,
+		Path:      "/custom-order",
+		ClientIP:  ip,
+		UserAgent: r.Header.Get("User-Agent"),
+	})
 
 	httpx.WriteJSON(w, http.StatusCreated, map[string]any{"ok": true, "id": id})
 }

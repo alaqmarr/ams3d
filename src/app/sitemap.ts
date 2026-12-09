@@ -1,13 +1,19 @@
 import type { MetadataRoute } from "next";
 import { getActiveProducts } from "@/lib/catalog";
+import {
+  getActiveMicrosites,
+  getMicrositePrimaryUrl,
+  getRootDomainFromSiteUrl,
+} from "@/lib/microsites";
 import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [config, products] = await Promise.all([
+  const [config, products, microsites] = await Promise.all([
     getSiteConfig(),
     getActiveProducts(),
+    getActiveMicrosites(),
   ]);
 
   const baseUrl = (config.seo.siteUrl || "https://ams4printing.com").replace(
@@ -44,5 +50,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...staticRoutes, ...productRoutes];
+  const rootDomain = getRootDomainFromSiteUrl(config.seo.siteUrl);
+  const micrositeRoutes: MetadataRoute.Sitemap = microsites.map((ms) => ({
+    url: getMicrositePrimaryUrl(ms, rootDomain),
+    lastModified: now,
+    priority: 0.9,
+    changeFrequency: "weekly",
+  }));
+
+  return [...staticRoutes, ...productRoutes, ...micrositeRoutes];
 }
