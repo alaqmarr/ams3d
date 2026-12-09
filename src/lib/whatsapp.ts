@@ -51,22 +51,22 @@ export function buildProductEnquiryMessage(opts: {
   note?: string;
 }): string {
   const lines = [
-    `Hi ${opts.businessName} team, I'd like to enquire / order a custom 3D print:`,
-    `• Product: ${opts.productName}${opts.sku ? ` (${opts.sku})` : ""}`,
+    `Hi ${opts.businessName}, I'd like to order this custom 3D item:`,
+    `• Item: ${opts.productName}${opts.sku ? ` (${opts.sku})` : ""}`,
   ];
-  if (opts.variantName) lines.push(`• Edition / Size: ${opts.variantName}`);
-  if (opts.colorName) lines.push(`• Filament Color: ${opts.colorName}`);
+  if (opts.variantName) lines.push(`• Size / Option: ${opts.variantName}`);
+  if (opts.colorName) lines.push(`• Color: ${opts.colorName}`);
   if (opts.quantity) lines.push(`• Quantity: ${opts.quantity}`);
   if (opts.totalFormatted) lines.push(`• Estimated Total: ${opts.totalFormatted}`);
   if (opts.customizations && opts.customizations.length > 0) {
-    lines.push("• Custom Specifications:");
+    lines.push("• Custom Details:");
     for (const c of opts.customizations) {
       lines.push(`  - ${c.label}: ${c.displayValue}`);
     }
   }
-  if (opts.pageUrl) lines.push(`• Product Link: ${opts.pageUrl}`);
+  if (opts.pageUrl) lines.push(`• Link: ${opts.pageUrl}`);
   if (opts.note) lines.push(`• Note: ${opts.note}`);
-  lines.push("Please let me know print feasibility, custom artwork steps, and dispatch timeline.");
+  lines.push("Please confirm how soon it can be printed and delivered.");
   return lines.join("\n");
 }
 
@@ -84,7 +84,7 @@ export function buildCartEnquiryMessage(opts: {
   pincode?: string;
 }): string {
   const lines = [
-    `Hi ${opts.businessName} studio, I'd like to review and process my custom print build queue on WhatsApp:`,
+    `Hi ${opts.businessName}, here is my cart from your website:`,
   ];
   opts.items.forEach((item, idx) => {
     const meta = [item.variantName, item.colorName].filter(Boolean).join(" | ");
@@ -97,7 +97,7 @@ export function buildCartEnquiryMessage(opts: {
   });
   lines.push(`Estimated Subtotal: ${opts.subtotalFormatted}`);
   if (opts.pincode) lines.push(`Delivery PIN Code: ${opts.pincode}`);
-  lines.push("Please confirm print slots, customization details, and payment/dispatch options.");
+  lines.push("Please confirm print time and payment or delivery options.");
   return lines.join("\n");
 }
 
@@ -113,17 +113,17 @@ export function buildCustomBriefMessage(opts: {
   referenceId?: string;
 }): string {
   const lines = [
-    `Hi ${opts.businessName} print studio, I have a custom 3D print request:`,
+    `Hi ${opts.businessName}, I have a custom 3D print request:`,
   ];
-  if (opts.referenceId) lines.push(`• Web Quote Ref: ${opts.referenceId}`);
+  if (opts.referenceId) lines.push(`• Quote Ref: ${opts.referenceId}`);
   if (opts.name) lines.push(`• Name: ${opts.name}`);
-  if (opts.projectTitle) lines.push(`• Project: ${opts.projectTitle}`);
-  if (opts.material) lines.push(`• Preferred Material: ${opts.material}`);
-  if (opts.color) lines.push(`• Filament Color: ${opts.color}`);
+  if (opts.projectTitle) lines.push(`• Item / Idea: ${opts.projectTitle}`);
+  if (opts.material) lines.push(`• Material: ${opts.material}`);
+  if (opts.color) lines.push(`• Color: ${opts.color}`);
   if (opts.quantity) lines.push(`• Quantity: ${opts.quantity}`);
   if (opts.pincode) lines.push(`• Delivery PIN: ${opts.pincode}`);
   if (opts.description) lines.push(`• Details: ${opts.description}`);
-  lines.push("I can also share my STL / logo / reference image right here on WhatsApp.");
+  lines.push("I can share my 3D file, logo, or photo right here on WhatsApp.");
   return lines.join("\n");
 }
 
@@ -131,5 +131,5 @@ export function buildGeneralEnquiryMessage(
   businessName: string,
   topic: string
 ): string {
-  return `Hi ${businessName} team, I'd like to enquire about ${topic}. Please guide me on customization, filament options, pricing, and delivery timelines.`;
+  return `Hi ${businessName}, I'd like to ask about ${topic}. Could you share color options, price, and delivery time?`;
 }

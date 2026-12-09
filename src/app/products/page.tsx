@@ -25,7 +25,7 @@ export async function generateMetadata({
     config,
     title: "Custom 3D Print Catalog",
     description:
-      "Browse customizable 3D printed nameplates, studio accessories, cultural editions, lithophane lamps, and personalized gifts.",
+      "Shop customizable 3D printed nameplates, desk accessories, cultural pieces, photo lamps, and personalized gifts.",
     path: "/products",
     ogImagePath: "/products/opengraph-image",
     noindex: hasFilter,
@@ -92,10 +92,10 @@ export default async function ProductsPage({
         <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-10 lg:py-14 bg-[var(--surface-dark)] text-[var(--ink-on-dark)] flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10">
           <div className="hero-enter">
             <h1 className="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Custom 3D print catalog
+              Custom 3D print shop
             </h1>
             <p className="mt-2.5 text-base text-[var(--ink-on-dark-muted)] max-w-2xl">
-              Configure your text, filament colors, or size and buy online, or message our print desk on WhatsApp for custom changes.
+              Pick your text, colors, and size to order online, or message us on WhatsApp for custom changes.
             </p>
           </div>
           <a
@@ -106,7 +106,7 @@ export default async function ProductsPage({
           >
             <Button variant="whatsapp" size="md">
               <IconWhatsApp size={17} />
-              <span>WhatsApp Custom Enquiry</span>
+              <span>Order Custom on WhatsApp</span>
             </Button>
           </a>
         </div>

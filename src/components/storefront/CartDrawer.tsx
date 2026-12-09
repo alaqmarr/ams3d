@@ -61,8 +61,8 @@ export function CartDrawer({
     <Drawer
       open={isOpen}
       onClose={closeCart}
-      title={`Your Build Queue (${totalCount})`}
-      subtitle="Every custom text, color, and size specification stays saved here."
+      title={`Your Cart (${totalCount})`}
+      subtitle="All your custom text, colors, and sizes are saved here."
       footer={
         items.length > 0 ? (
           <div className="flex flex-col gap-2.5">
@@ -73,7 +73,7 @@ export function CartDrawer({
               </span>
             </div>
             <p className="text-xs text-[var(--ink-muted)]">
-              Order directly online with map-pin dispatch, or send this queue to our WhatsApp desk for custom changes.
+              Order online right here, or send your cart on WhatsApp if you want custom changes.
             </p>
             <Link href="/checkout" onClick={closeCart} className="w-full">
               <Button variant="accent" fullWidth size="lg">
@@ -89,7 +89,7 @@ export function CartDrawer({
             >
               <Button variant="whatsapp-outline" fullWidth size="md">
                 <IconWhatsApp size={17} />
-                <span>Send queue on WhatsApp</span>
+                <span>Send cart on WhatsApp</span>
               </Button>
             </a>
           </div>
@@ -102,14 +102,14 @@ export function CartDrawer({
             <IconCart size={22} />
           </div>
           <h3 className="font-display font-semibold text-lg text-[var(--ink)]">
-            Your print queue is empty
+            Your cart is empty
           </h3>
           <p className="text-sm text-[var(--ink-muted)] max-w-xs">
-            Pick a customizable nameplate, keychain, or studio piece and dial in your colors.
+            Pick a custom nameplate, gift, or cultural piece and choose your colors.
           </p>
           <Link href="/products" onClick={closeCart}>
             <Button variant="primary" size="md">
-              Browse custom catalog
+              Shop all items
             </Button>
           </Link>
         </div>

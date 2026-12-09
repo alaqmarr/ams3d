@@ -122,15 +122,15 @@ export async function seedStarterCatalog(): Promise<{
       name: "Custom Nameplates",
       slug: "custom-nameplates",
       description:
-        "Dual-color extruded desk nameplates, studio signs, and door plaques built around your lettering.",
+        "Two-color desk nameplates, studio signs, and door plaques printed around your lettering.",
       sortOrder: 1,
     },
     {
       id: "cat-desk-gear",
-      name: "Desk & Studio Gear",
+      name: "Desk & Home",
       slug: "desk-studio-gear",
       description:
-        "Modular organizers, headphone mounts, and controller stands tailored to your workspace.",
+        "Desk organizers, headphone stands, and controller holders made for your workspace.",
       sortOrder: 2,
     },
     {
@@ -143,18 +143,18 @@ export async function seedStarterCatalog(): Promise<{
     },
     {
       id: "cat-lamps",
-      name: "Lithophanes & Decor",
+      name: "Photo Lamps & Planters",
       slug: "lithophanes-decor",
       description:
-        "Backlit 3D photo cubes and architectural planters printed in fine 0.12mm layers.",
+        "3D photo lamps and textured planters printed with smooth detail.",
       sortOrder: 4,
     },
     {
       id: "cat-cultural",
-      name: "Cultural",
+      name: "Cultural & Faith",
       slug: "cultural",
       description:
-        "Sacred mandir murtis, festive lotus diya lanterns, heritage nameplates, and architectural temple miniatures.",
+        "Calligraphy plaques, festive lanterns, faith symbols, and family nameplates across all traditions.",
       sortOrder: 5,
     },
   ];
@@ -170,12 +170,12 @@ export async function seedStarterCatalog(): Promise<{
     {
       id: "prod-desk-nameplate",
       categoryId: "cat-nameplates",
-      name: "Dual-Layer Custom 3D Desk Nameplate",
+      name: "Two-Color Custom 3D Desk Nameplate",
       slug: "dual-layer-custom-desk-nameplate",
       shortDescription:
-        "Extruded dual-tone nameplate with raised typography and weighted studio base.",
+        "Custom two-color nameplate with raised lettering and a steady desk base.",
       description:
-        "Printed on multi-material calibrated extruders so your name and title fuse cleanly into a rigid desk block—never painted or stickered. Customize the lettering, typeface, secondary accent bar, and width.",
+        "Printed in multi-color so your name and title are fused right into the base, never painted or stickered. Choose your lettering, font style, accent color, and size.",
       basePricePaise: 69900,
       compareAtPricePaise: 89900,
       sku: "AMS-NP-01",
@@ -225,7 +225,7 @@ export async function seedStarterCatalog(): Promise<{
           fieldType: "text" as const,
           required: true,
           placeholder: "e.g. Aarav Mehta",
-          helpText: "Extruded in raised 3D lettering across the front face.",
+          helpText: "Raised 3D lettering across the front face.",
           maxLength: 24,
           priceDeltaPaise: 0,
           choices: [],
@@ -247,7 +247,7 @@ export async function seedStarterCatalog(): Promise<{
           fieldType: "font_picker" as const,
           required: true,
           placeholder: "",
-          helpText: "Engineered stroke widths for crisp nozzle extrusion.",
+          helpText: "Balanced fonts that print cleanly in 3D.",
           maxLength: null,
           priceDeltaPaise: 0,
           choices: [
@@ -262,7 +262,7 @@ export async function seedStarterCatalog(): Promise<{
           fieldType: "color_picker" as const,
           required: true,
           placeholder: "",
-          helpText: "Contrasting filament for the extruded text.",
+          helpText: "Second color for the raised lettering.",
           maxLength: null,
           priceDeltaPaise: 0,
           choices: [
@@ -754,7 +754,7 @@ export async function seedStarterCatalog(): Promise<{
           fieldType: "text" as const,
           required: true,
           placeholder: "e.g. The Kulkarni Residence",
-          helpText: "Extruded in contrasting silk gold or alabaster.",
+          helpText: "Raised 3D lettering in silk gold or matte white.",
           maxLength: 30,
           priceDeltaPaise: 0,
           choices: [],
@@ -982,9 +982,9 @@ export async function seedStarterCatalog(): Promise<{
       pattern: "560*",
       city: "Bengaluru",
       state: "Karnataka",
-      zone: "Studio Metro",
+      zone: "Metro Air",
       extraFeePaise: 0,
-      etaDaysOverride: 1,
+      etaDaysOverride: 2,
       codAvailable: true,
       active: true,
     },
@@ -1013,11 +1013,11 @@ export async function seedStarterCatalog(): Promise<{
     {
       id: "pin-hyd",
       pattern: "500*",
-      city: "Hyderabad",
+      city: "Secunderabad / Hyderabad",
       state: "Telangana",
-      zone: "South Express",
+      zone: "Home Metro",
       extraFeePaise: 0,
-      etaDaysOverride: 2,
+      etaDaysOverride: 1,
       codAvailable: true,
       active: true,
     },

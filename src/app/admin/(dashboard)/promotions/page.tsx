@@ -273,7 +273,7 @@ export default function AdminPromotionsPage() {
 
     if (preset === "first100") {
       setCCode("FIRST100");
-      setCTitle("First 100 Orders — 20% Off");
+      setCTitle("20% Off for First 100 Orders");
       setCDescription("Valid for the first 100 customers. One claim per person.");
       setCType("percent");
       setCValue("20");
@@ -302,7 +302,7 @@ export default function AdminPromotionsPage() {
       setCMinOrderRupees("799");
     } else if (preset === "cultural") {
       setCCode("HERITAGE15");
-      setCTitle("15% Off Cultural & Faith Editions");
+      setCTitle("15% Off Cultural & Faith Items");
       setCDescription("Applies to all items featured in the Cultural collection.");
       setCType("percent");
       setCValue("15");
@@ -719,7 +719,7 @@ export default function AdminPromotionsPage() {
                             {c.description ? (
                               <span className="text-[var(--ink-muted)] font-normal">
                                 {" "}
-                                — {c.description}
+                                · {c.description}
                               </span>
                             ) : null}
                           </div>
@@ -998,7 +998,7 @@ export default function AdminPromotionsPage() {
               required
               value={cTitle}
               onChange={(e) => setCTitle(e.target.value)}
-              placeholder="First 100 Orders — 20% Off"
+              placeholder="20% Off for First 100 Orders"
             />
           </div>
 

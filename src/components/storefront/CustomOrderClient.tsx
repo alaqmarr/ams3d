@@ -159,7 +159,7 @@ export function CustomOrderClient({
           label="Delivery PIN code"
           value={pincode}
           onChange={(e) => setPincode(e.target.value)}
-          placeholder="e.g. 560001"
+          placeholder="e.g. 500015"
         />
       </div>
 

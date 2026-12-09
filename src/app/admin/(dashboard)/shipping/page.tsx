@@ -511,7 +511,7 @@ export default function AdminShippingPage() {
                   required
                   value={pPattern}
                   onChange={(e) => setPPattern(e.target.value)}
-                  placeholder="560001 or 560* or *"
+                  placeholder="500015 or 500* or *"
                   className="font-mono"
                 />
                 <div className="grid grid-cols-2 gap-3">
@@ -563,7 +563,7 @@ export default function AdminShippingPage() {
                   rows={3}
                   value={bulkPatterns}
                   onChange={(e) => setBulkPatterns(e.target.value)}
-                  placeholder="560001, 560002, 560034, 400*"
+                  placeholder="500015, 500003, 500034, 400*"
                   className="font-mono text-sm"
                 />
                 <Button type="button" variant="secondary" onClick={handleBulkImport}>

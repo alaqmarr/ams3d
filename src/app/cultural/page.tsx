@@ -69,7 +69,7 @@ export default async function CulturalPage() {
     buildGeneralEnquiryMessage(
       config.brand.businessName,
       config.cultural.whatsappPrompt ||
-        "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting"
+        "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts"
     )
   );
 
@@ -108,21 +108,21 @@ export default async function CulturalPage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a href="#cultural-grid">
                 <Button variant="accent" size="lg">
-                  <span>View all {culturalProducts.length} editions</span>
+                  <span>See all {culturalProducts.length} items</span>
                   <IconArrowRight size={16} />
                 </Button>
               </a>
               <a href={culturalWaUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="whatsapp" size="lg">
                   <IconWhatsApp size={18} />
-                  <span>Enquire Custom Script / Faith Order</span>
+                  <span>Ask for a Custom Piece on WhatsApp</span>
                 </Button>
               </a>
               <Link
                 href="/custom-order"
                 className="text-sm font-medium text-white/90 hover:text-white underline underline-offset-4 px-2 py-2"
               >
-                Submit web quote form
+                Send quote request
               </Link>
             </div>
           </div>

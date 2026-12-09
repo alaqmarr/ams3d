@@ -234,7 +234,7 @@ export function ProductCustomizerClient({
     });
 
     sileo.success({
-      title: "Added to build queue",
+      title: "Added to cart",
       description: `${quantity}× ${product.name}`,
       button: {
         title: "Open cart",
@@ -783,7 +783,7 @@ export function ProductCustomizerClient({
             >
               <IconCart size={18} />
               <span>
-                Add to build queue · {formatMoney(pricing.totalPricePaise, currencySymbol)}
+                Add to cart · {formatMoney(pricing.totalPricePaise, currencySymbol)}
               </span>
             </Button>
           </div>
@@ -811,11 +811,11 @@ export function ProductCustomizerClient({
           >
             <Button variant="whatsapp" size="lg" fullWidth>
               <IconWhatsApp size={18} />
-              <span>Enquire / Order on WhatsApp with these specs</span>
+              <span>Order this on WhatsApp</span>
             </Button>
           </a>
           <p className="text-xs text-[var(--ink-muted)]">
-            Need custom sizing, logo engraving, or bulk pricing? Your selected color, variant, and text fields are included automatically in the WhatsApp message.
+            Need a custom size, logo, or bulk order? Your chosen color, size, and text are included in the message automatically.
           </p>
         </div>
 

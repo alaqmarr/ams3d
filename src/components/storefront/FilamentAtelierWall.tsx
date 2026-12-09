@@ -19,15 +19,18 @@ const FINISH_CLASS: Record<string, string> = {
 function getMaterialNote(materialType: string, finish: string): string {
   const mat = materialType.toUpperCase();
   if (mat.includes("PETG")) {
-    return "Heat-tolerant & impact-resistant extrusion suited for entrance plates, lamp diffusers, and studio hardware mounts.";
+    return "Extra strong and heat-resistant. Good for everyday stands, door plaques, and lamp shades.";
   }
   if (finish === "silk" || finish === "metallic") {
-    return "High-sheen concentric perimeter toolpath that catches warm side-lighting on Cultural murtis, trim borders, and raised lettering.";
+    return "Smooth glossy finish that catches the light. Great for calligraphy plaques, festive gifts, and accent lettering.";
   }
   if (mat.includes("WOOD")) {
-    return "Natural wood-fiber composite with warm grain tone suited for classical plaques and mandir interiors.";
+    return "Warm wood-blend matte feel. Looks great on wall frames, family nameplates, and cultural decor.";
   }
-  return "Calibrated dimensional tolerance with low-gloss architectural surface suited for crisp two-tone typography and desk gear.";
+  if (mat.includes("GLOW")) {
+    return "Charges in room light and glows softly in the dark. Popular for kids' rooms, keychains, and night decor.";
+  }
+  return "Clean matte finish with sharp edges. Ideal for two-tone nameplates, gifts, and desk items.";
 }
 
 export function FilamentAtelierWall({
@@ -71,7 +74,7 @@ export function FilamentAtelierWall({
             </p>
           </div>
           <span className="font-mono text-xs text-[var(--ink-on-dark-muted)]">
-            Click any spool to inspect finish · {colors.length} active studio colors
+            Click any color to preview · {colors.length} colors in stock
           </span>
         </div>
 

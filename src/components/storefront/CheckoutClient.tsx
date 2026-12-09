@@ -79,8 +79,8 @@ export function CheckoutClient({
     formattedAddress: string;
     pinned: boolean;
   }>({
-    lat: config.contact.studioLat || 12.9716,
-    lng: config.contact.studioLng || 77.5946,
+    lat: config.contact.studioLat || 17.4399,
+    lng: config.contact.studioLng || 78.4983,
     formattedAddress: "",
     pinned: false,
   });
@@ -437,7 +437,7 @@ export function CheckoutClient({
           Order confirmed
         </h1>
         <p className="text-base text-[var(--ink-muted)] max-w-md">
-          Thank you for ordering with {config.brand.businessName}. Our studio team will inspect your customization specs and begin slicing.
+          Thank you for ordering with {config.brand.businessName}. We will check your custom details and start printing your order soon.
         </p>
 
         <div className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-4 flex items-center justify-between gap-3">
@@ -497,7 +497,7 @@ export function CheckoutClient({
   if (!hydrated) {
     return (
       <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
-        Loading your build queue…
+        Loading your cart...
       </div>
     );
   }
@@ -506,13 +506,13 @@ export function CheckoutClient({
     return (
       <div className="max-w-xl mx-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center flex flex-col items-center gap-3">
         <h1 className="font-display font-bold text-2xl text-[var(--ink)]">
-          Your build queue is empty
+          Your cart is empty
         </h1>
         <p className="text-sm text-[var(--ink-muted)]">
-          Add a customized 3D printed item before checking out.
+          Add a custom 3D printed item before checking out.
         </p>
         <Link href="/products">
-          <Button variant="accent">Browse custom catalog</Button>
+          <Button variant="accent">Shop all items</Button>
         </Link>
       </div>
     );
@@ -591,7 +591,7 @@ export function CheckoutClient({
                 maxLength={10}
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
-                placeholder="e.g. 560001"
+                placeholder="e.g. 500015"
                 className="font-mono"
               />
             </div>
@@ -622,7 +622,7 @@ export function CheckoutClient({
             required={!selectedMethod?.isPickup}
             value={addressLine1}
             onChange={(e) => setAddressLine1(e.target.value)}
-            placeholder="Flat 402, Maker Residency, 12th Main"
+            placeholder="House / Flat number, Street name"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -630,13 +630,13 @@ export function CheckoutClient({
               label="Area / Locality (optional)"
               value={addressLine2}
               onChange={(e) => setAddressLine2(e.target.value)}
-              placeholder="Indiranagar"
+              placeholder="Secunderabad / Jubilee Hills"
             />
             <Input
               label="Landmark (optional)"
               value={landmark}
               onChange={(e) => setLandmark(e.target.value)}
-              placeholder="Near Metro Pillar 48"
+              placeholder="Near main road or park"
             />
           </div>
 
@@ -671,7 +671,7 @@ export function CheckoutClient({
             </p>
           ) : !pinValidation.serviceable ? (
             <p className="text-sm text-[var(--danger)]">
-              This PIN code is outside our automatic delivery zones. Contact studio support for manual dispatch.
+              We do not deliver automatically to this PIN code yet. Message us on WhatsApp or email for a manual delivery check.
             </p>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -1008,7 +1008,7 @@ export function CheckoutClient({
         >
           <Button type="button" variant="whatsapp-outline" size="md" fullWidth>
             <IconWhatsApp size={17} />
-            <span>Confirm or enquire cart on WhatsApp</span>
+            <span>Send this cart on WhatsApp</span>
           </Button>
         </a>
       </aside>

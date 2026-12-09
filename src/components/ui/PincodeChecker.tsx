@@ -64,7 +64,7 @@ export function PincodeChecker({
     >
       <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)] mb-2">
         <IconMapPin size={16} className="text-[var(--accent)] shrink-0" />
-        <span>Check PIN code serviceability &amp; delivery ETA</span>
+        <span>Check delivery to your PIN code</span>
       </div>
 
       <form onSubmit={checkPin} className="flex flex-col sm:flex-row gap-2">
@@ -74,7 +74,7 @@ export function PincodeChecker({
           maxLength={10}
           value={pincode}
           onChange={(e) => setPincode(e.target.value)}
-          placeholder="Enter PIN code (e.g. 560001)"
+          placeholder="Enter PIN code (e.g. 500015)"
           aria-label="Postal PIN code"
           className="flex-1 min-h-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)]/70"
         />

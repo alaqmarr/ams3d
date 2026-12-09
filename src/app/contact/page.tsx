@@ -167,8 +167,8 @@ export default async function ContactPage() {
             </div>
 
             <MapPinPicker
-              lat={contact.studioLat || 12.9716}
-              lng={contact.studioLng || 77.5946}
+              lat={contact.studioLat || 17.4399}
+              lng={contact.studioLng || 78.4983}
               formattedAddress={[
                 contact.addressLine,
                 contact.city,

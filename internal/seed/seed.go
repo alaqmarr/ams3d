@@ -54,11 +54,11 @@ func SeedStarterCatalog(ctx context.Context) (*StarterSummary, error) {
 		id, name, slug, desc string
 		sort                 int
 	}{
-		{"cat-nameplates", "Custom Nameplates", "custom-nameplates", "Dual-color desk nameplates, studio signs, and door plaques.", 1},
-		{"cat-desk-gear", "Desk & Studio Gear", "desk-studio-gear", "Modular organizers, headphone mounts, and controller stands.", 2},
-		{"cat-gifts", "Personalized Gifts", "personalized-gifts", "Raised-letter keychains, luggage tags, and custom keepsakes.", 3},
-		{"cat-lamps", "Lithophanes & Decor", "lithophanes-decor", "Backlit 3D photo cubes and architectural planters.", 4},
-		{"cat-cultural", "Cultural", "cultural", "Mandir murtis, festive lotus diya lanterns, and temple miniatures.", 5},
+		{"cat-nameplates", "Custom Nameplates", "custom-nameplates", "Two-color desk nameplates, studio signs, and door plaques.", 1},
+		{"cat-desk-gear", "Desk & Home", "desk-studio-gear", "Desk organizers, headphone stands, and controller holders.", 2},
+		{"cat-gifts", "Personalized Gifts", "personalized-gifts", "Custom name keychains, luggage tags, and keepsakes.", 3},
+		{"cat-lamps", "Photo Lamps & Planters", "lithophanes-decor", "3D photo lamps and textured planters.", 4},
+		{"cat-cultural", "Cultural & Faith", "cultural", "Calligraphy plaques, festive lanterns, faith symbols, and family signs.", 5},
 	}
 	for _, c := range cats {
 		_, _ = conn.Exec(`
@@ -76,8 +76,8 @@ func SeedStarterCatalog(ctx context.Context) (*StarterSummary, error) {
 	}{
 		{"ship-standard", "Standard Tracked Courier", "standard", "Insured surface & air courier in custom foam-lined box.", 7900, 199900, 3, 6, 0, 1},
 		{"ship-express", "Express Priority Print & Air Ship", "express", "Jumps print queue and dispatches via express air courier.", 19900, nil, 2, 3, 0, 2},
-		{"ship-hyperlocal", "Metro Hyperlocal Courier", "hyperlocal", "Same-day rider dispatch once your print finishes curing.", 12000, 249900, 1, 2, 0, 3},
-		{"ship-pickup", "Local Studio Pickup", "pickup", "Collect directly from our AMS 3D Printing studio counter.", 0, 0, 1, 2, 1, 4},
+		{"ship-hyperlocal", "Local Rider Delivery", "hyperlocal", "Same-day rider delivery in metro zones once your print is ready.", 12000, 249900, 1, 2, 0, 3},
+		{"ship-pickup", "Pickup at Workshop", "pickup", "Pick up your order directly from our AMS 3D Printing workshop.", 0, 0, 1, 2, 1, 4},
 	}
 	for _, s := range ships {
 		_, _ = conn.Exec(`
@@ -90,10 +90,10 @@ func SeedStarterCatalog(ctx context.Context) (*StarterSummary, error) {
 		id, pat, city, state, zone string
 		fee, eta                   int
 	}{
-		{"pin-blr", "560*", "Bengaluru", "Karnataka", "Studio Metro", 0, 1},
+		{"pin-blr", "560*", "Bengaluru", "Karnataka", "Metro Air", 0, 2},
 		{"pin-del", "110*", "New Delhi", "Delhi", "Metro Air", 0, 3},
 		{"pin-mum", "400*", "Mumbai", "Maharashtra", "Metro Air", 0, 3},
-		{"pin-hyd", "500*", "Hyderabad", "Telangana", "South Express", 0, 2},
+		{"pin-hyd", "500*", "Secunderabad / Hyderabad", "Telangana", "Home Metro", 0, 1},
 		{"pin-chn", "600*", "Chennai", "Tamil Nadu", "South Express", 0, 2},
 		{"pin-pun", "411*", "Pune", "Maharashtra", "West Corridor", 0, 3},
 		{"pin-kol", "700*", "Kolkata", "West Bengal", "East Air", 0, 4},
@@ -110,7 +110,7 @@ func SeedStarterCatalog(ctx context.Context) (*StarterSummary, error) {
 	// Starter product so fresh installs render immediately after /setup
 	_, _ = conn.Exec(`
 		INSERT OR IGNORE INTO products (id, category_id, name, slug, short_description, description, base_price_paise, compare_at_price_paise, sku, lead_time_days, weight_grams, is_customizable, show_3d_preview, is_cultural, preview_preset, featured, active, created_at, updated_at)
-		VALUES ('prod-desk-nameplate', 'cat-nameplates', 'Dual-Layer Custom 3D Desk Nameplate', 'dual-layer-custom-desk-nameplate', 'Extruded dual-tone nameplate with raised typography.', 'Multi-color printed desk nameplate with your lettering and weighted base.', 69900, 89900, 'AMS-NP-01', 2, 220, 1, 1, 0, 'nameplate', 1, 1, ?, ?)
+		VALUES ('prod-desk-nameplate', 'cat-nameplates', 'Two-Color Custom 3D Desk Nameplate', 'dual-layer-custom-desk-nameplate', 'Custom two-color desk nameplate with raised lettering.', 'Multi-color printed desk nameplate with your name, colors, and steady base.', 69900, 89900, 'AMS-NP-01', 2, 220, 1, 1, 0, 'nameplate', 1, 1, ?, ?)
 	`, now, now)
 	_, _ = conn.Exec(`INSERT OR IGNORE INTO product_images (id, product_id, url, alt, sort_order) VALUES ('img-np-1', 'prod-desk-nameplate', '/showcase/desk-nameplate.jpg', 'Dual-Layer Custom 3D Desk Nameplate', 0)`)
 	_, _ = conn.Exec(`INSERT OR IGNORE INTO product_colors (id, product_id, color_id) VALUES ('pc-np-1', 'prod-desk-nameplate', 'col-carbon'), ('pc-np-2', 'prod-desk-nameplate', 'col-terracotta')`)

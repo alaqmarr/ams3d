@@ -40,10 +40,10 @@ export function Footer({ config }: { config: SiteConfig }) {
 
         <div className="md:col-span-3 flex flex-col gap-3 text-sm">
           <div className="font-display font-semibold text-white mb-1">
-            Studio Navigation
+            Quick Links
           </div>
           <Link href="/products" className="text-[var(--ink-on-dark-muted)] hover:text-white">
-            Custom 3D Catalog
+            Shop All Items
           </Link>
           <Link href="/cultural" className="text-[var(--ink-on-dark-muted)] hover:text-white">
             Cultural Collection
@@ -52,13 +52,13 @@ export function Footer({ config }: { config: SiteConfig }) {
             Request Custom Print
           </Link>
           <Link href="/track-order" className="text-[var(--ink-on-dark-muted)] hover:text-white">
-            Track Existing Order
+            Track Order
           </Link>
           <Link href="/contact" className="text-[var(--ink-on-dark-muted)] hover:text-white">
-            Studio Contact &amp; Hours
+            Contact &amp; Hours
           </Link>
           <Link href="/admin" className="text-[var(--ink-on-dark-muted)] hover:text-white">
-            Admin Console
+            Admin Panel
           </Link>
         </div>
 

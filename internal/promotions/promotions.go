@@ -493,9 +493,9 @@ func EvaluateCoupon(
 			eligibleSubtotal += it.LineTotalPaise
 		}
 		if eligibleSubtotal <= 0 {
-			msg := fmt.Sprintf("None of the items in your build queue qualify for %s.", c.Code)
+			msg := fmt.Sprintf("None of the items in your cart qualify for %s.", c.Code)
 			if c.CulturalOnly && len(catSet) == 0 && len(prodSet) == 0 {
-				msg = fmt.Sprintf("%s applies only to Cultural & Faith editions.", c.Code)
+				msg = fmt.Sprintf("%s applies only to Cultural & Faith items.", c.Code)
 			}
 			return EvalResult{Valid: false, Message: msg}
 		}

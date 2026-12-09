@@ -74,6 +74,7 @@ export function MetaHubClient({
   instagramHandles,
   siteUrl,
   businessName,
+  studioCity = "India",
   currencySymbol,
   initialFeedUrl,
   initialProductId = "",
@@ -85,6 +86,7 @@ export function MetaHubClient({
   instagramHandles: string[];
   siteUrl: string;
   businessName: string;
+  studioCity?: string;
   currencySymbol: string;
   initialFeedUrl: string;
   initialProductId?: string;
@@ -137,16 +139,17 @@ export function MetaHubClient({
   const [pubImageUrl, setPubImageUrl] = useState(
     firstProd?.images[0]?.url || ""
   );
+  const cityTag = (studioCity || "India").replace(/[^A-Za-z0-9]/g, "") || "India";
   const [pubCaption, setPubCaption] = useState(
     firstProd
-      ? `${firstProd.name}, printed to order in Bengaluru by ${businessName} (${formatMoney(
+      ? `${firstProd.name}, printed to order in ${studioCity} by ${businessName} (${formatMoney(
           firstProd.basePricePaise,
           currencySymbol
-        )}).\n\nPersonalize colors & text or enquire on WhatsApp directly from our catalog (${firstProd.sku}).`
+        )}).\n\nPersonalize colors & text or order on WhatsApp directly from our shop (${firstProd.sku}).`
       : ""
   );
   const [pubHashtags, setPubHashtags] = useState(
-    "#AMS3DPrinting #Custom3DPrint #3DPrintingIndia #BengaluruMakers #MadeToOrder"
+    `#AMS3DPrinting #Custom3DPrint #3DPrintingIndia #${cityTag}Makers #MadeToOrder`
   );
   const [pubAutoLink, setPubAutoLink] = useState(true);
   const [pubAttachShoppingTag, setPubAttachShoppingTag] = useState(false);
@@ -196,10 +199,10 @@ export function MetaHubClient({
     if (p) {
       setPubImageUrl(p.images[0]?.url || "");
       setPubCaption(
-        `${p.name}, printed to order in Bengaluru by ${businessName} (${formatMoney(
+        `${p.name}, printed to order in ${studioCity} by ${businessName} (${formatMoney(
           p.basePricePaise,
           currencySymbol
-        )}).\n\nPersonalize colors & text or enquire on WhatsApp directly from our catalog (${p.sku}).`
+        )}).\n\nPersonalize colors & text or order on WhatsApp directly from our shop (${p.sku}).`
       );
     }
   };

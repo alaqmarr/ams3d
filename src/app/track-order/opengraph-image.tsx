@@ -20,12 +20,12 @@ export default async function TrackOrderOgImage() {
     (
       <BrandedOgCard
         businessName={config.brand.businessName}
-        eyebrow="Live Order Tracker"
+        eyebrow="Order Tracker"
         title="Track Your Custom 3D Print Order"
-        subtitle="Check live slicing, multi-color extrusion, quality inspection, and courier dispatch updates."
+        subtitle="Check order updates from design check and printing to delivery."
         domain={`${domain}/track-order`}
         logoDataUri={logoDataUri}
-        tags={["Queued -> Slicing", "Printing -> QC", "Courier Dispatch"]}
+        tags={["Order Placed", "Printing & Check", "Shipped"]}
         accentColor={config.theme.accent || "#EA5B0C"}
       />
     ),

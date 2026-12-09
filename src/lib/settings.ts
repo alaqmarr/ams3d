@@ -125,14 +125,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     phone: "+91 00000 00000",
     whatsappNumber: "910000000000",
     addressLine: "Studio 14, Makers Industrial Estate",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560001",
+    city: "Secunderabad",
+    state: "Telangana",
+    pincode: "500015",
     country: "India",
-    studioLat: 12.9716,
-    studioLng: 77.5946,
+    studioLat: 17.4399,
+    studioLng: 78.4983,
     hoursWeekday: "Mon to Sat: 9:30 AM to 7:00 PM",
-    hoursWeekend: "Sunday: Custom Print Queue Only",
+    hoursWeekend: "Sunday: Custom Orders Only",
     gstNumber: "",
     instagramUrl: "https://instagram.com/ams3d.in",
     instagramHandles: ["ams3d.in", "ams3d.store", "ams3d.shop"],
@@ -153,42 +153,42 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     announcementBar: "Custom 3D prints shipped across India in 2 to 4 working days",
     heroTitle: "Custom 3D prints made with your name",
     heroSubtitle:
-      "Multi-color desk nameplates, gifts, and studio stands printed to order in Bengaluru.",
-    heroPrimaryCta: "Explore catalog",
-    heroSecondaryCta: "Request custom print",
+      "Multi-color nameplates, custom gifts, and desk items printed to order in {city}.",
+    heroPrimaryCta: "Shop all items",
+    heroSecondaryCta: "Request a custom print",
     heroDefaultText: "Aarav Studio",
     featuredHeading: "Popular prints",
     featuredSubheading:
-      "Pick a model, choose your filament colors, and add your own text or artwork.",
-    filamentHeading: "Available filament colors",
+      "Pick an item, choose your colors, and add your own name or artwork.",
+    filamentHeading: "Colors you can pick",
     filamentSubheading:
-      "All spools stay in dry storage for clean walls and consistent color.",
-    processHeading: "How an order gets printed",
+      "Every color is kept dry so each print comes out clean and even.",
+    processHeading: "How we make your order",
     processSteps: [
       {
         title: "Pick colors & text",
         description:
-          "Enter your name, select dimensions, choose filament colors, or upload a logo on the product page.",
+          "Type your name, pick a size and colors, or upload your logo on the product page.",
       },
       {
-        title: "File check & slicing",
+        title: "Design & file check",
         description:
-          "We check wall thickness, layer height, and color swaps before queuing your print.",
+          "We check your text, thickness, and color layout before we start printing.",
       },
       {
-        title: "Print & inspection",
+        title: "Print & quality check",
         description:
-          "Each part prints on calibrated multi-color machines, gets checked by hand, and ships in protective foam.",
+          "We print your item in multi-color, inspect it by hand, and pack it safely in foam.",
       },
       {
-        title: "PIN & map delivery",
+        title: "PIN code & map delivery",
         description:
-          "Check your PIN code and drop a doorstep map pin at checkout for local delivery or courier dispatch.",
+          "Enter your PIN code and drop a map pin at checkout so delivery reaches your door.",
       },
     ],
-    customCtaHeading: "Need a custom part, logo, or bulk batch?",
+    customCtaHeading: "Need a custom design, logo, or bulk order?",
     customCtaBody:
-      "Send your STL file or sketch for material advice and an itemized quote.",
+      "Send your 3D file or a simple sketch and we will share material options and a clear price.",
     faqs: [
       {
         question: "How long does a custom 3D printed order take to ship?",
@@ -227,18 +227,18 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     eyebrow: "All Faiths & Cultural Heritage",
     heroTitle: "Cultural & faith-inspired 3D prints",
     heroSubtitle:
-      "Custom calligraphy frames, sacred symbols, festive lanterns, family entrance plaques, and keepsakes crafted across Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
+      "Custom calligraphy frames, sacred symbols, festive lanterns, family nameplates, and gifts for Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
     heroImageUrl: "/showcase/cultural-plaque.jpg",
     heroStripLeft:
-      "0.12 mm layer detail · Matte alabaster, walnut composite & silk gold",
+      "Smooth 0.12 mm finish · Matte white, walnut & silk gold",
     heroStripRight:
-      "Custom scripts, family names & festive bulk orders via WhatsApp",
+      "Custom scripts, family names & bulk festival gifts on WhatsApp",
     whatsappPrompt:
-      "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting",
+      "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts",
     homeHeading: "Cultural, faith & heritage 3D prints",
     homeBody:
-      "Custom calligraphy plaques, festive lanterns, sacred keepsakes, and family nameplates across all traditions—printed at 0.12 mm detail in alabaster, walnut composite, and silk gold.",
-    homeCtaLabel: "Explore Cultural Collection",
+      "Custom calligraphy plaques, festive lanterns, faith keepsakes, and family nameplates for all traditions, printed with crisp detail in matte white, walnut, and silk gold.",
+    homeCtaLabel: "Browse Cultural Collection",
     traditions: [
       {
         id: "islamic",
@@ -340,7 +340,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     ],
   },
   shipping: {
-    studioOriginPincode: "560001",
+    studioOriginPincode: "500015",
     defaultCountry: "India",
     allowCod: true,
     upiId: "",
@@ -348,40 +348,96 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   },
 };
 
-const SETTINGS_CACHE_KEY = "site_config:v1";
+const SETTINGS_CACHE_KEY = "site_config:v2";
+
+function resolveDynamicCopy(text: string, city: string): string {
+  if (!text) return text;
+  const trimmedCity = (city || "").trim();
+  const targetCity = trimmedCity || "India";
+  let out = text
+    .replace(/\{\{city\}\}/gi, targetCity)
+    .replace(/\{city\}/gi, targetCity);
+
+  if (
+    trimmedCity &&
+    !/^(bengaluru|bangalore)$/i.test(trimmedCity)
+  ) {
+    out = out.replace(/\bin\s+(Bengaluru|Bangalore)\b/gi, `in ${trimmedCity}`);
+  }
+
+  out = out
+    .replace(/precision studio gear extruded to order/gi, "desk items printed to order")
+    .replace(/extruded to order/gi, "printed to order")
+    .replace(/dispatched across India in 3[–-]5 working days/gi, "shipped across India in 2 to 4 working days")
+    .replace(/across all traditions\s*[—–]\s*printed/gi, "for all traditions, printed");
+
+  return out;
+}
 
 function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
+  const contact = {
+    ...DEFAULT_SITE_CONFIG.contact,
+    ...(stored.contact || {}),
+    instagramHandles:
+      stored.contact?.instagramHandles?.length
+        ? stored.contact.instagramHandles
+        : DEFAULT_SITE_CONFIG.contact.instagramHandles,
+  };
+  const city = contact.city || DEFAULT_SITE_CONFIG.contact.city;
+
+  const rawProcessSteps = stored.homepage?.processSteps?.length
+    ? stored.homepage.processSteps
+    : DEFAULT_SITE_CONFIG.homepage.processSteps;
+  const processSteps = rawProcessSteps.map((step) =>
+    step.title === "File check & slicing"
+      ? {
+          title: "Design & file check",
+          description:
+            "We check your text, thickness, and color layout before we start printing.",
+        }
+      : step
+  );
+
+  const homepageRaw = {
+    ...DEFAULT_SITE_CONFIG.homepage,
+    ...(stored.homepage || {}),
+    processSteps,
+    faqs: stored.homepage?.faqs?.length
+      ? stored.homepage.faqs
+      : DEFAULT_SITE_CONFIG.homepage.faqs,
+  };
+
+  const culturalRaw = {
+    ...DEFAULT_SITE_CONFIG.cultural,
+    ...(stored.cultural || {}),
+    traditions: stored.cultural?.traditions?.length
+      ? stored.cultural.traditions
+      : DEFAULT_SITE_CONFIG.cultural.traditions,
+  };
+
+  const seoRaw = {
+    ...DEFAULT_SITE_CONFIG.seo,
+    ...(stored.seo || {}),
+  };
+
   return {
     brand: { ...DEFAULT_SITE_CONFIG.brand, ...(stored.brand || {}) },
-    contact: {
-      ...DEFAULT_SITE_CONFIG.contact,
-      ...(stored.contact || {}),
-      instagramHandles:
-        stored.contact?.instagramHandles?.length
-          ? stored.contact.instagramHandles
-          : DEFAULT_SITE_CONFIG.contact.instagramHandles,
-    },
+    contact,
     theme: { ...DEFAULT_SITE_CONFIG.theme, ...(stored.theme || {}) },
     homepage: {
-      ...DEFAULT_SITE_CONFIG.homepage,
-      ...(stored.homepage || {}),
-      processSteps:
-        stored.homepage?.processSteps?.length
-          ? stored.homepage.processSteps
-          : DEFAULT_SITE_CONFIG.homepage.processSteps,
-      faqs:
-        stored.homepage?.faqs?.length
-          ? stored.homepage.faqs
-          : DEFAULT_SITE_CONFIG.homepage.faqs,
+      ...homepageRaw,
+      announcementBar: resolveDynamicCopy(homepageRaw.announcementBar, city),
+      heroSubtitle: resolveDynamicCopy(homepageRaw.heroSubtitle, city),
     },
-    seo: { ...DEFAULT_SITE_CONFIG.seo, ...(stored.seo || {}) },
+    seo: {
+      ...seoRaw,
+      metaDescription: resolveDynamicCopy(seoRaw.metaDescription, city),
+    },
     cultural: {
-      ...DEFAULT_SITE_CONFIG.cultural,
-      ...(stored.cultural || {}),
-      traditions:
-        stored.cultural?.traditions?.length
-          ? stored.cultural.traditions
-          : DEFAULT_SITE_CONFIG.cultural.traditions,
+      ...culturalRaw,
+      heroSubtitle: resolveDynamicCopy(culturalRaw.heroSubtitle, city),
+      homeBody: resolveDynamicCopy(culturalRaw.homeBody, city),
+      whatsappPrompt: resolveDynamicCopy(culturalRaw.whatsappPrompt, city),
     },
     shipping: { ...DEFAULT_SITE_CONFIG.shipping, ...(stored.shipping || {}) },
   };

@@ -12,22 +12,22 @@ const QUICK_TOPICS = [
   {
     label: "Custom Nameplate or Gift",
     topic: "custom multi-color nameplates or personalized 3D gifts",
-    hint: "Custom text, dual colors, corporate sets",
+    hint: "Custom text, two colors, bulk gift sets",
   },
   {
-    label: "Send STL / 3MF or Sketch",
-    topic: "printing my custom STL / 3MF model or logo sketch",
-    hint: "Fast pricing, wall-check & filament advice",
+    label: "Send 3D File or Sketch",
+    topic: "printing my custom 3D file or logo sketch",
+    hint: "Fast quote, size check & color advice",
   },
   {
     label: "Cultural & Festive Bulk Order",
-    topic: "Cultural editions, mandir murtis, or festive bulk gifting",
-    hint: "Mandir murtis, diya lanterns, entrance plaques",
+    topic: "cultural or faith items, calligraphy plaques, or festive bulk gifts",
+    hint: "Calligraphy plaques, lanterns, family gifts",
   },
   {
-    label: "Talk to Studio Engineer",
-    topic: "a custom 3D printing project",
-    hint: "Turnaround, sizing & bulk pricing",
+    label: "Talk to Us Directly",
+    topic: "a custom 3D printed order",
+    hint: "Pricing, delivery time & custom sizing",
   },
 ];
 
@@ -51,7 +51,7 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
           <motion.div
             key="wa-concierge-popover"
             role="dialog"
-            aria-label="Direct WhatsApp Custom Print Desk"
+            aria-label="Chat with us on WhatsApp"
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
@@ -66,10 +66,10 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
                 </span>
                 <div className="min-w-0">
                   <div className="font-display font-semibold text-sm text-white truncate">
-                    {config.brand.businessName} Desk
+                    {config.brand.businessName}
                   </div>
                   <div className="text-[11px] text-[var(--ink-on-dark-muted)] truncate">
-                    Direct WhatsApp custom requests
+                    Quick WhatsApp order help
                   </div>
                 </div>
               </div>
@@ -119,11 +119,11 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Direct WhatsApp Custom Print Enquiry"
+        aria-label="Chat with us on WhatsApp"
         className="btn-press min-h-[46px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-black/15 shadow-[var(--shadow-lg)] inline-flex items-center gap-2.5 cursor-pointer"
       >
         <IconWhatsApp size={19} />
-        <span className="text-sm font-semibold">WhatsApp Custom Desk</span>
+        <span className="text-sm font-semibold">Chat on WhatsApp</span>
       </button>
     </div>
   );

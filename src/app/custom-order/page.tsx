@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     config,
     title: "Request a Custom 3D Print",
     description:
-      "Upload STL, 3MF, logo artwork, or submit a custom batch 3D printing quote request.",
+      "Send a 3D file, logo artwork, or ask for a quote on bulk custom 3D prints.",
     path: "/custom-order",
     ogImagePath: "/custom-order/opengraph-image",
   });

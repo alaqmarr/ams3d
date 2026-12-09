@@ -131,7 +131,7 @@ func Validate(ctx context.Context, rawPin string, subtotalPaise int) (Validation
 		return ValidationResult{
 			Serviceable:     false,
 			Pincode:         pin,
-			Message:         "Enter a valid 6-digit postal PIN code (e.g. 560001).",
+			Message:         "Enter a valid 6-digit PIN code (e.g. 500015).",
 			ShippingMethods: emptyMethods,
 		}, nil
 	}
@@ -241,7 +241,7 @@ func Validate(ctx context.Context, rawPin string, subtotalPaise int) (Validation
 	}
 	placeLabel := strings.Join(placeParts, ", ")
 
-	etaText := "Serviceable for tracked delivery."
+	etaText := "Delivery available to this PIN code."
 	if best.etaDaysOverride != nil && *best.etaDaysOverride > 0 {
 		etaText = fmt.Sprintf("Estimated transit %d to %d days after printing.", *best.etaDaysOverride, *best.etaDaysOverride+1)
 	}

@@ -110,12 +110,12 @@ export default async function AdminOverviewPage() {
         </div>
 
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div className="text-xs text-[var(--ink-muted)]">Active print queue</div>
+          <div className="text-xs text-[var(--ink-muted)]">Active print orders</div>
           <div className="mt-1 font-display font-bold text-2xl tabular-nums text-[var(--accent)]">
             {activePrints}
           </div>
           <div className="mt-1 text-xs text-[var(--ink-muted)]">
-            Orders awaiting slicing or print
+            Orders waiting to be printed
           </div>
         </div>
 

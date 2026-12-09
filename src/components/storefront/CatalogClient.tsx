@@ -67,7 +67,7 @@ export function CatalogClient({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search nameplates, stands, cultural editions…"
+              placeholder="Search nameplates, gifts, cultural items..."
               aria-label="Search custom 3D catalog"
               className="w-full min-h-[44px] pl-10 pr-4 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] text-base text-[var(--ink)]"
             />

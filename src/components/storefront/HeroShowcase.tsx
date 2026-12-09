@@ -26,7 +26,7 @@ export function HeroShowcase({
   const [nameText, setNameText] = useState(
     config.homepage.heroDefaultText || "Aarav Studio"
   );
-  const [subtitleText, setSubtitleText] = useState("Custom 3D Edition");
+  const [subtitleText, setSubtitleText] = useState("Custom 3D Print");
 
   const defaultBase =
     colors.find((c) => c.hex.toLowerCase() === "#1b1a18") ||
@@ -129,14 +129,14 @@ export function HeroShowcase({
                 >
                   <Button variant="whatsapp" size="lg">
                     <IconWhatsApp size={18} />
-                    <span>Enquire Custom on WhatsApp</span>
+                    <span>Order on WhatsApp</span>
                   </Button>
                 </a>
                 <Link
                   href="/cultural"
                   className="text-sm font-medium text-white/90 hover:text-white underline underline-offset-4 px-2 py-2"
                 >
-                  Explore Cultural Editions
+                  Browse Cultural Collection
                 </Link>
               </div>
             </div>
@@ -146,10 +146,10 @@ export function HeroShowcase({
         <div className="relative z-10 w-full flex-1 px-4 sm:px-6 lg:px-10 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[var(--surface-dark)] text-[var(--ink-on-dark)]">
           <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
             <h1 className="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight leading-[1.02]">
-              Interactive nameplate studio
+              Try your name in 3D
             </h1>
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)] max-w-[44ch]">
-              Preview your custom text and multi-color filament contrast in real time, then check out online or send your specs directly on WhatsApp.
+              Type your name, pick your colors, and see how it looks right away. Then buy online or send it to us on WhatsApp.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -251,7 +251,7 @@ export function HeroShowcase({
               >
                 <Button variant="whatsapp" size="md">
                   <IconWhatsApp size={16} />
-                  <span>Enquire on WhatsApp</span>
+                  <span>Send on WhatsApp</span>
                 </Button>
               </a>
             </div>
@@ -272,20 +272,20 @@ export function HeroShowcase({
         </div>
       )}
 
-      {/* Bottom 100%-Width Architectural Bench Rail */}
+      {/* Bottom 100%-Width Architectural Rail */}
       <div className="relative z-10 w-full border-t border-white/15 bg-black/75 backdrop-blur-md px-4 sm:px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--ink-on-dark)]">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
           <div>
             <span className="font-mono font-semibold text-white">0.12 mm</span>{" "}
-            <span className="text-[var(--ink-on-dark-muted)]">layer detail</span>
+            <span className="text-[var(--ink-on-dark-muted)]">smooth print finish</span>
           </div>
           <div>
-            <span className="font-mono font-semibold text-white">Multi-color AMS</span>{" "}
-            <span className="text-[var(--ink-on-dark-muted)]">fused extrusion</span>
+            <span className="font-mono font-semibold text-white">Multi-color</span>{" "}
+            <span className="text-[var(--ink-on-dark-muted)]">colors fused in, never painted</span>
           </div>
           <div>
             <span className="font-mono font-semibold text-white">2 to 4 day print</span>{" "}
-            <span className="text-[var(--ink-on-dark-muted)]">map-pin dispatch</span>
+            <span className="text-[var(--ink-on-dark-muted)]">ships across India</span>
           </div>
         </div>
 
@@ -299,7 +299,7 @@ export function HeroShowcase({
                 : "text-white/75 hover:text-white"
             }`}
           >
-            Studio Photos
+            Photos
           </button>
           <button
             type="button"
@@ -310,7 +310,7 @@ export function HeroShowcase({
                 : "text-white/75 hover:text-white"
             }`}
           >
-            3D Nameplate Lab
+            3D Name Preview
           </button>
         </div>
       </div>

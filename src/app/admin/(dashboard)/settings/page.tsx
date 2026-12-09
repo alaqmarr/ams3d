@@ -530,7 +530,7 @@ export default function AdminSettingsPage() {
                 })
               }
               placeholder="e.g. 919876543210"
-              hint="Used by all Direct WhatsApp Custom Enquiry buttons across products, cart, checkout, and the floating WhatsApp desk."
+              hint="Used by all WhatsApp order and chat buttons across the site."
             />
           </div>
 
@@ -706,6 +706,7 @@ export default function AdminSettingsPage() {
                 homepage: { ...config.homepage, heroSubtitle: e.target.value },
               })
             }
+            hint="Tip: use {city} to insert your saved Contact city automatically."
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input
@@ -956,7 +957,7 @@ export default function AdminSettingsPage() {
 
           <div className="pt-4 border-t border-[var(--border)] space-y-4">
             <h3 className="font-display font-semibold text-base text-[var(--ink)]">
-              Homepage Cultural Pavilion Block
+              Homepage Cultural Section
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -1000,7 +1001,7 @@ export default function AdminSettingsPage() {
                   Religions &amp; Cultural Filter Tabs
                 </h3>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Products tagged with a matching tradition ID—or matching any keyword—appear under these filter tabs.
+                  Products tagged with a matching tradition ID, or matching any keyword, appear under these filter tabs.
                 </p>
               </div>
               <Button

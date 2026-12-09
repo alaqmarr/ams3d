@@ -95,7 +95,7 @@ export function AdminShell({
             />
           </Link>
           <div className="mt-2 text-xs text-[var(--ink-muted)] truncate">
-            Studio Operations Console
+            Admin Panel
           </div>
         </div>
 

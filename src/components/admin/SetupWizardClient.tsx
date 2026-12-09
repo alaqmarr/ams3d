@@ -25,9 +25,9 @@ export function SetupWizardClient() {
   const [contactPhone, setContactPhone] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [addressLine, setAddressLine] = useState("");
-  const [city, setCity] = useState("Bengaluru");
-  const [stateName, setStateName] = useState("Karnataka");
-  const [pincode, setPincode] = useState("560001");
+  const [city, setCity] = useState("Secunderabad");
+  const [stateName, setStateName] = useState("Telangana");
+  const [pincode, setPincode] = useState("500015");
 
   // Step 3: R2 & Seed
   const [configureR2, setConfigureR2] = useState(false);

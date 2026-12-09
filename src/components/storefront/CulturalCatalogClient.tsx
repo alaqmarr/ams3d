@@ -71,7 +71,7 @@ export function CulturalCatalogClient({
     buildGeneralEnquiryMessage(
       businessName,
       culturalConfig.whatsappPrompt ||
-        "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting"
+        "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts"
     )
   );
 
@@ -146,7 +146,7 @@ export function CulturalCatalogClient({
             title={
               activeTradition && filter !== "all"
                 ? `Custom ${activeTradition.label} pieces made to order`
-                : "No matching cultural editions"
+                : "No matching items found"
             }
             description="Reset the filter above, or message us directly on WhatsApp with your calligraphy, emblem, script, or family plaque design."
           />

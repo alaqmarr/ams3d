@@ -26,13 +26,13 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { href: "/products", label: "Catalog" },
+    { href: "/products", label: "Shop" },
     ...(config.cultural.enabled
       ? [{ href: "/cultural", label: config.cultural.navLabel || "Cultural" }]
       : []),
-    { href: "/custom-order", label: "Custom Request" },
+    { href: "/custom-order", label: "Custom Order" },
     { href: "/track-order", label: "Track Order" },
-    { href: "/contact", label: "Studio" },
+    { href: "/contact", label: "Contact" },
   ];
 
   const directWaUrl = buildWhatsAppUrl(
@@ -102,13 +102,13 @@ export function Navbar({
             className="hidden sm:inline-flex btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium items-center gap-2"
           >
             <IconWhatsApp size={16} />
-            <span>WhatsApp Desk</span>
+            <span>WhatsApp</span>
           </a>
 
           <button
             type="button"
             onClick={openCart}
-            aria-label={`Open build queue (${totalCount} items)`}
+            aria-label={`Open cart (${totalCount} items)`}
             className="btn-press relative min-h-[40px] min-w-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center gap-2 hover:bg-[var(--surface-subtle)] cursor-pointer"
           >
             <IconCart size={17} />

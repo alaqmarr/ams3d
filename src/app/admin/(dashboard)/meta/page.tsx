@@ -34,6 +34,7 @@ export default async function AdminMetaPage({
       instagramHandles={siteConfig.contact.instagramHandles || []}
       siteUrl={siteConfig.seo.siteUrl || "https://ams4printing.com"}
       businessName={siteConfig.brand.businessName}
+      studioCity={siteConfig.contact.city || "India"}
       currencySymbol={siteConfig.brand.currencySymbol}
       initialFeedUrl={`${baseUrl}/api/feeds/meta-catalog.csv`}
       initialProductId={productId}

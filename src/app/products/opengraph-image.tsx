@@ -27,9 +27,9 @@ export default async function ProductsOgImage() {
     (
       <BrandedOgCard
         businessName={config.brand.businessName}
-        eyebrow={`${products.length} Custom Editions`}
-        title="Custom 3D Print Catalog"
-        subtitle="Configure custom names, filament colors, sizes, and studio finishes printed to order."
+        eyebrow={`${products.length} Custom Prints`}
+        title="Custom 3D Print Shop"
+        subtitle="Pick your text, colors, sizes, and finishes printed to order."
         domain={`${domain}/products`}
         logoDataUri={logoDataUri}
         photoDataUri={photoDataUri}

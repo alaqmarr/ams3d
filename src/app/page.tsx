@@ -146,7 +146,7 @@ export default async function HomePage() {
     buildGeneralEnquiryMessage(
       config.brand.businessName,
       config.cultural.whatsappPrompt ||
-        "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting"
+        "custom cultural or faith items, calligraphy plaques, family nameplates, or festive bulk gifts"
     )
   );
 
@@ -154,7 +154,7 @@ export default async function HomePage() {
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "printing an STL/3MF file, custom corporate gift run, or personalized logo desk item"
+      "printing a 3D file, bulk corporate gifts, or a custom logo desk item"
     )
   );
 
@@ -255,7 +255,7 @@ export default async function HomePage() {
                       >
                         <Button variant="whatsapp-outline" fullWidth size="md">
                           <IconWhatsApp size={16} />
-                          <span>Enquire Custom on WhatsApp</span>
+                          <span>Order Custom on WhatsApp</span>
                         </Button>
                       </a>
                     </div>
@@ -270,10 +270,10 @@ export default async function HomePage() {
                 <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] flex flex-col divide-y divide-[var(--border)] min-w-0">
                 <div className="px-6 py-5 bg-[var(--bg)] flex items-center justify-between gap-2">
                   <span className="font-display font-semibold text-base text-[var(--ink)]">
-                    Explore by studio line
+                    Browse by category
                   </span>
                   <span className="font-mono text-xs text-[var(--ink-muted)]">
-                    {categories.length} departments
+                    {categories.length} categories
                   </span>
                 </div>
                 {categories.slice(0, 5).map((cat, idx) => (
@@ -318,7 +318,7 @@ export default async function HomePage() {
           <div className="w-full mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <span className="font-script text-2xl sm:text-[1.7rem] text-[var(--accent)] block mb-1">
-                Crafted to order
+                Made just for you
               </span>
               <h2 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
                 {config.homepage.featuredHeading}
@@ -331,7 +331,7 @@ export default async function HomePage() {
               href="/products"
               className="group text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] inline-flex items-center gap-1.5"
             >
-              <span>Open full catalog ({allProducts.length})</span>
+              <span>See all items ({allProducts.length})</span>
               <IconArrowRight size={15} className="arrow-nudge" />
             </Link>
           </div>
@@ -351,7 +351,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Framed Multi-Faith Cultural Editions Showcase Pavilion */}
+      {/* 4. Multi-Faith Cultural Showcase */}
       {config.cultural.enabled && (
         <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
           <Reveal>
@@ -362,7 +362,7 @@ export default async function HomePage() {
                     {config.cultural.eyebrow || "All Faiths & Cultural Heritage"}
                   </span>
                   <span className="font-mono text-xs text-white/65">
-                    {culturalProducts.length} editions ready to customize
+                    {culturalProducts.length} items ready to customize
                   </span>
                   <h2 className="mt-3 font-editorial text-4xl sm:text-5xl xl:text-[3.75rem] text-white leading-[1.04]">
                     {config.cultural.homeHeading}
@@ -429,7 +429,7 @@ export default async function HomePage() {
                           {item.name}
                         </div>
                         <div className="text-xs text-white/75 line-clamp-1">
-                          {matchedTradition?.label || item.categoryName || "Custom Heritage Edition"}
+                          {matchedTradition?.label || item.categoryName || "Cultural & Heritage"}
                         </div>
                       </div>
                     </Link>
@@ -452,17 +452,17 @@ export default async function HomePage() {
         />
       )}
 
-      {/* 6. Direct WhatsApp Custom Desk + Live PIN Serviceability */}
+      {/* 6. Direct WhatsApp Quotes + PIN Code Check */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <Reveal className="lg:col-span-6 min-w-0 flex">
             <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 flex flex-col justify-center gap-6 shadow-[var(--shadow-sm)] min-w-0">
             <div>
               <span className="font-script text-2xl text-[var(--accent)] block">
-                Made around your vision
+                Made your way
               </span>
               <span className="font-mono text-xs text-[var(--wa)]">
-                Direct WhatsApp Quote Desk
+                Quick WhatsApp Quotes
               </span>
               <h2 className="mt-2.5 font-display font-bold text-3xl text-[var(--ink)]">
                 {config.homepage.customCtaHeading}
@@ -476,12 +476,12 @@ export default async function HomePage() {
               <a href={bespokeWaUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="whatsapp" size="lg">
                   <IconWhatsApp size={18} />
-                  <span>Send Custom Brief on WhatsApp</span>
+                  <span>Ask for a Quote on WhatsApp</span>
                 </Button>
               </a>
               <Link href="/custom-order">
                 <Button variant="secondary" size="lg">
-                  <span>Upload STL / Web Form</span>
+                  <span>Send 3D File / Form</span>
                   <IconArrowRight size={16} />
                 </Button>
               </Link>
@@ -510,7 +510,7 @@ export default async function HomePage() {
               {config.homepage.processHeading}
             </h2>
             <span className="font-mono text-xs text-[var(--ink-muted)]">
-              Online checkout &amp; WhatsApp studio desk
+              Buy online or order on WhatsApp
             </span>
           </div>
         </Reveal>
@@ -542,7 +542,7 @@ export default async function HomePage() {
               Frequently asked questions
             </h2>
             <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
-              Clear answers on lead times, filament options, delivery pins, and bulk orders.
+              Simple answers on delivery time, color choices, PIN codes, and bulk orders.
             </p>
           </Reveal>
           <Reveal delay={0.07} className="lg:col-span-8">

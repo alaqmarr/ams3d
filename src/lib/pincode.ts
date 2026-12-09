@@ -97,7 +97,7 @@ export async function validatePincode(params: {
       extraFeePaise: 0,
       etaDays: null,
       matchedRule: "",
-      message: "Enter a valid 6-digit postal PIN code (e.g. 560001).",
+      message: "Enter a valid 6-digit PIN code (e.g. 500015).",
       shippingMethods: [],
     };
   }
@@ -195,7 +195,7 @@ export async function validatePincode(params: {
   const placeLabel = [city, state].filter(Boolean).join(", ");
   const etaText = bestRule.etaDaysOverride
     ? `Estimated transit ${bestRule.etaDaysOverride} to ${bestRule.etaDaysOverride + 1} days after printing.`
-    : "Serviceable for tracked delivery.";
+    : "Delivery available to this PIN code.";
 
   return {
     serviceable: true,

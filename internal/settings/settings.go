@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"os"
+	"regexp"
+	"strings"
 	"time"
 
 	"ams3d/internal/cache"
@@ -130,7 +132,7 @@ type SiteConfig struct {
 	Shipping ShippingConfig `json:"shipping"`
 }
 
-const settingsCacheKey = "site_config:v1"
+const settingsCacheKey = "site_config:v2"
 
 // DefaultSiteConfig returns a fresh copy of DEFAULT_SITE_CONFIG from src/lib/settings.ts.
 func DefaultSiteConfig() SiteConfig {
@@ -154,14 +156,14 @@ func DefaultSiteConfig() SiteConfig {
 			Phone:            "+91 00000 00000",
 			WhatsappNumber:   "910000000000",
 			AddressLine:      "Studio 14, Makers Industrial Estate",
-			City:             "Bengaluru",
-			State:            "Karnataka",
-			Pincode:          "560001",
+			City:             "Secunderabad",
+			State:            "Telangana",
+			Pincode:          "500015",
 			Country:          "India",
-			StudioLat:        12.9716,
-			StudioLng:        77.5946,
+			StudioLat:        17.4399,
+			StudioLng:        78.4983,
 			HoursWeekday:     "Mon to Sat: 9:30 AM to 7:00 PM",
-			HoursWeekend:     "Sunday: Custom Print Queue Only",
+			HoursWeekend:     "Sunday: Custom Orders Only",
 			GstNumber:        "",
 			InstagramUrl:     "https://instagram.com/ams3d.in",
 			InstagramHandles: []string{"ams3d.in", "ams3d.store", "ams3d.shop"},
@@ -181,23 +183,23 @@ func DefaultSiteConfig() SiteConfig {
 		Homepage: HomepageConfig{
 			AnnouncementBar:    "Custom 3D prints shipped across India in 2 to 4 working days",
 			HeroTitle:          "Custom 3D prints made with your name",
-			HeroSubtitle:       "Multi-color desk nameplates, gifts, and studio stands printed to order in Bengaluru.",
-			HeroPrimaryCta:     "Explore catalog",
-			HeroSecondaryCta:   "Request custom print",
+			HeroSubtitle:       "Multi-color nameplates, custom gifts, and desk items printed to order in {city}.",
+			HeroPrimaryCta:     "Shop all items",
+			HeroSecondaryCta:   "Request a custom print",
 			HeroDefaultText:    "Aarav Studio",
 			FeaturedHeading:    "Popular prints",
-			FeaturedSubheading: "Pick a model, choose your filament colors, and add your own text or artwork.",
-			FilamentHeading:    "Available filament colors",
-			FilamentSubheading: "All spools stay in dry storage for clean walls and consistent color.",
-			ProcessHeading:     "How an order gets printed",
+			FeaturedSubheading: "Pick an item, choose your colors, and add your own name or artwork.",
+			FilamentHeading:    "Colors you can pick",
+			FilamentSubheading: "Every color is kept dry so each print comes out clean and even.",
+			ProcessHeading:     "How we make your order",
 			ProcessSteps: []ProcessStep{
-				{Title: "Pick colors & text", Description: "Enter your name, select dimensions, choose filament colors, or upload a logo on the product page."},
-				{Title: "File check & slicing", Description: "We check wall thickness, layer height, and color swaps before queuing your print."},
-				{Title: "Print & inspection", Description: "Each part prints on calibrated multi-color machines, gets checked by hand, and ships in protective foam."},
-				{Title: "PIN & map delivery", Description: "Check your PIN code and drop a doorstep map pin at checkout for local delivery or courier dispatch."},
+				{Title: "Pick colors & text", Description: "Type your name, pick a size and colors, or upload your logo on the product page."},
+				{Title: "Design & file check", Description: "We check your text, thickness, and color layout before we start printing."},
+				{Title: "Print & quality check", Description: "We print your item in multi-color, inspect it by hand, and pack it safely in foam."},
+				{Title: "PIN code & map delivery", Description: "Enter your PIN code and drop a map pin at checkout so delivery reaches your door."},
 			},
-			CustomCtaHeading: "Need a custom part, logo, or bulk batch?",
-			CustomCtaBody:    "Send your STL file or sketch for material advice and an itemized quote.",
+			CustomCtaHeading: "Need a custom design, logo, or bulk order?",
+			CustomCtaBody:    "Send your 3D file or a simple sketch and we will share material options and a clear price.",
 			Faqs: []FaqItem{
 				{Question: "How long does a custom 3D printed order take to ship?", Answer: "Most custom items print within 2 to 4 working days before dispatch."},
 				{Question: "Can I preview colors and custom text before ordering?", Answer: "Yes. Customizable listings let you choose base and accent colors, enter text, or attach reference files."},
@@ -217,14 +219,14 @@ func DefaultSiteConfig() SiteConfig {
 			NavLabel:       "Cultural",
 			Eyebrow:        "All Faiths & Cultural Heritage",
 			HeroTitle:      "Cultural & faith-inspired 3D prints",
-			HeroSubtitle:   "Custom calligraphy frames, sacred symbols, festive lanterns, family entrance plaques, and keepsakes crafted across Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
+			HeroSubtitle:   "Custom calligraphy frames, sacred symbols, festive lanterns, family nameplates, and gifts for Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
 			HeroImageUrl:   "/showcase/cultural-plaque.jpg",
-			HeroStripLeft:  "0.12 mm layer detail · Matte alabaster, walnut composite & silk gold",
-			HeroStripRight: "Custom scripts, family names & festive bulk orders via WhatsApp",
-			WhatsappPrompt: "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting",
+			HeroStripLeft:  "Smooth 0.12 mm finish · Matte white, walnut & silk gold",
+			HeroStripRight: "Custom scripts, family names & bulk festival gifts on WhatsApp",
+			WhatsappPrompt: "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts",
 			HomeHeading:    "Cultural, faith & heritage 3D prints",
-			HomeBody:       "Custom calligraphy plaques, festive lanterns, sacred keepsakes, and family nameplates across all traditions—printed at 0.12 mm detail in alabaster, walnut composite, and silk gold.",
-			HomeCtaLabel:   "Explore Cultural Collection",
+			HomeBody:       "Custom calligraphy plaques, festive lanterns, faith keepsakes, and family nameplates for all traditions, printed with crisp detail in matte white, walnut, and silk gold.",
+			HomeCtaLabel:   "Browse Cultural Collection",
 			Traditions: []CulturalTradition{
 				{ID: "islamic", Label: "Islamic & Eid", Description: "Arabic calligraphy plaques, crescent lanterns, and Eid gift keepsakes.", Keywords: []string{"islamic", "eid", "ramadan", "allah", "bismillah", "ayatul", "kursi", "crescent", "mosque", "calligraphy", "arabic", "lantern", "fanous"}},
 				{ID: "christian", Label: "Christian & Christmas", Description: "Minimalist crosses, nativity scenes, scriptural plaques, and ornaments.", Keywords: []string{"christian", "cross", "crucifix", "christmas", "nativity", "angel", "bible", "church", "star"}},
@@ -235,7 +237,7 @@ func DefaultSiteConfig() SiteConfig {
 			},
 		},
 		Shipping: ShippingConfig{
-			StudioOriginPincode: "560001",
+			StudioOriginPincode: "500015",
 			DefaultCountry:      "India",
 			AllowCod:            true,
 			UpiId:               "",
@@ -249,6 +251,39 @@ func mergeRawSection(target any, raw string) {
 		return
 	}
 	_ = json.Unmarshal([]byte(raw), target)
+}
+
+var (
+	reCityTokenDouble = regexp.MustCompile(`(?i)\{\{city\}\}`)
+	reCityTokenSingle = regexp.MustCompile(`(?i)\{city\}`)
+	reLegacyInCity    = regexp.MustCompile(`(?i)\bin\s+(Bengaluru|Bangalore)\b`)
+	reLegacyGear      = regexp.MustCompile(`(?i)precision studio gear extruded to order`)
+	reLegacyExtruded  = regexp.MustCompile(`(?i)extruded to order`)
+	reLegacyDispatch  = regexp.MustCompile(`(?i)dispatched across India in 3[–-]5 working days`)
+	reLegacyTradition = regexp.MustCompile(`(?i)across all traditions\s*[—–]\s*printed`)
+)
+
+func resolveDynamicCopy(text, city string) string {
+	if text == "" {
+		return text
+	}
+	trimmed := strings.TrimSpace(city)
+	targetCity := trimmed
+	if targetCity == "" {
+		targetCity = "India"
+	}
+	out := reCityTokenDouble.ReplaceAllString(text, targetCity)
+	out = reCityTokenSingle.ReplaceAllString(out, targetCity)
+
+	if trimmed != "" && !strings.EqualFold(trimmed, "Bengaluru") && !strings.EqualFold(trimmed, "Bangalore") {
+		out = reLegacyInCity.ReplaceAllString(out, "in "+trimmed)
+	}
+
+	out = reLegacyGear.ReplaceAllString(out, "desk items printed to order")
+	out = reLegacyExtruded.ReplaceAllString(out, "printed to order")
+	out = reLegacyDispatch.ReplaceAllString(out, "shipped across India in 2 to 4 working days")
+	out = reLegacyTradition.ReplaceAllString(out, "for all traditions, printed")
+	return out
 }
 
 func normalizeConfig(cfg *SiteConfig) {
@@ -265,6 +300,25 @@ func normalizeConfig(cfg *SiteConfig) {
 	if len(cfg.Cultural.Traditions) == 0 {
 		cfg.Cultural.Traditions = def.Cultural.Traditions
 	}
+
+	city := cfg.Contact.City
+	if strings.TrimSpace(city) == "" {
+		city = def.Contact.City
+	}
+
+	for i := range cfg.Homepage.ProcessSteps {
+		if cfg.Homepage.ProcessSteps[i].Title == "File check & slicing" {
+			cfg.Homepage.ProcessSteps[i].Title = "Design & file check"
+			cfg.Homepage.ProcessSteps[i].Description = "We check your text, thickness, and color layout before we start printing."
+		}
+	}
+
+	cfg.Homepage.AnnouncementBar = resolveDynamicCopy(cfg.Homepage.AnnouncementBar, city)
+	cfg.Homepage.HeroSubtitle = resolveDynamicCopy(cfg.Homepage.HeroSubtitle, city)
+	cfg.Seo.MetaDescription = resolveDynamicCopy(cfg.Seo.MetaDescription, city)
+	cfg.Cultural.HeroSubtitle = resolveDynamicCopy(cfg.Cultural.HeroSubtitle, city)
+	cfg.Cultural.HomeBody = resolveDynamicCopy(cfg.Cultural.HomeBody, city)
+	cfg.Cultural.WhatsappPrompt = resolveDynamicCopy(cfg.Cultural.WhatsappPrompt, city)
 }
 
 // GetSiteConfig loads merged site_settings from Redis or SQLite.

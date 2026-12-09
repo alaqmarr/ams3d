@@ -10,11 +10,11 @@ import { IconCheck, IconExternalLink } from "@/components/ui/Icons";
 import { formatMoney } from "@/lib/format";
 
 const STAGES = [
-  { key: "new", label: "Queued" },
-  { key: "design_review", label: "Slicing & Review" },
+  { key: "new", label: "Order Placed" },
+  { key: "design_review", label: "Design Check" },
   { key: "printing", label: "Printing" },
-  { key: "quality_check", label: "QC & Finishing" },
-  { key: "shipped", label: "Dispatched" },
+  { key: "quality_check", label: "Quality Check" },
+  { key: "shipped", label: "Shipped" },
   { key: "delivered", label: "Delivered" },
 ];
 
@@ -200,7 +200,7 @@ export function TrackOrderClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7 space-y-3">
               <h3 className="font-display font-semibold text-lg text-[var(--ink)]">
-                Items in print queue
+                Items in this order
               </h3>
               <div className="divide-y divide-[var(--border)] border border-[var(--border)] rounded-[var(--radius-md)]">
                 {order.items.map((item) => (
