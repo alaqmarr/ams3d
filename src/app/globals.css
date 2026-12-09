@@ -47,6 +47,7 @@
   --font-sans: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
   --font-editorial: var(--font-editorial-face), Georgia, serif;
+  --font-script: var(--font-script-face), "Brush Script MT", cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -85,6 +86,15 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-editorial);
   font-weight: 400;
   letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
   overflow-wrap: break-word;
   min-width: 0;
 }

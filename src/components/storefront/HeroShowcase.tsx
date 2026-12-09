@@ -55,6 +55,7 @@ export function HeroShowcase({
 
   const [baseColor, setBaseColor] = useState(defaultBase);
   const [accentHex, setAccentHex] = useState(defaultAccent.hex);
+  const [fontStyle, setFontStyle] = useState<"grotesk" | "script" | "mono">("grotesk");
   const activeColors = (colors.length > 0 ? colors : [defaultAccent]).slice(0, 6);
 
   const heroWhatsAppUrl = buildWhatsAppUrl(
@@ -74,6 +75,15 @@ export function HeroShowcase({
       customizations: [
         { label: "Primary Text", displayValue: nameText },
         { label: "Subtitle", displayValue: subtitleText },
+        {
+          label: "Lettering Font",
+          displayValue:
+            fontStyle === "script"
+              ? "Cursive Script"
+              : fontStyle === "mono"
+              ? "Technical Mono"
+              : "Modern Bold",
+        },
         { label: "Accent Hex", displayValue: accentHex.toUpperCase() },
       ],
       note: "Built in homepage 3D Nameplate Lab",
@@ -93,6 +103,11 @@ export function HeroShowcase({
 
           <div className="relative z-10 w-full flex-1 px-4 sm:px-6 lg:px-10 py-12 lg:py-16 flex flex-col justify-center">
             <div className="max-w-3xl flex flex-col gap-6 hero-enter">
+              {config.brand.tagline && (
+                <p className="font-script text-2xl sm:text-3xl text-[#F7A36A] drop-shadow-sm">
+                  {config.brand.tagline}
+                </p>
+              )}
               <h1 className="font-display font-bold text-4xl sm:text-6xl xl:text-[4.75rem] text-white tracking-[-0.03em] leading-[0.98]">
                 {config.homepage.heroTitle}
               </h1>
@@ -193,6 +208,29 @@ export function HeroShowcase({
                   />
                 ))}
               </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-[var(--ink-on-dark-muted)]">Font:</span>
+                {(
+                  [
+                    { id: "grotesk", label: "Bold", cls: "font-display font-bold" },
+                    { id: "script", label: "Cursive", cls: "font-script text-base" },
+                    { id: "mono", label: "Mono", cls: "font-mono text-xs" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setFontStyle(f.id)}
+                    className={`px-2.5 min-h-[28px] rounded-[var(--radius-sm)] border text-xs cursor-pointer transition-colors ${
+                      fontStyle === f.id
+                        ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                        : "bg-white/10 text-white/80 border-white/20 hover:bg-white/15"
+                    } ${f.cls}`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -227,6 +265,7 @@ export function HeroShowcase({
               baseHex={baseColor.hex}
               baseName={baseColor.name}
               accentHex={accentHex}
+              fontStyle={fontStyle}
               finish={baseColor.finish}
             />
           </div>

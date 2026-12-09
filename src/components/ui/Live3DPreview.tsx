@@ -57,10 +57,15 @@ export function Live3DPreview({
   const accentShadow = darkenHex(accentHex, 0.32);
   const lightBase = isLightHex(baseHex);
 
+  const normalizedFont = fontStyle.toLowerCase();
   const fontClass =
-    fontStyle === "mono"
+    normalizedFont.includes("script") || normalizedFont.includes("cursive")
+      ? "font-script font-bold tracking-normal text-[1.12em]"
+      : normalizedFont.includes("serif") || normalizedFont.includes("editorial")
+      ? "font-editorial tracking-normal"
+      : normalizedFont.includes("mono")
       ? "font-mono tracking-tight"
-      : fontStyle === "slab"
+      : normalizedFont.includes("slab")
       ? "font-display font-extrabold tracking-tight uppercase"
       : "font-display font-bold tracking-tight";
 

@@ -95,7 +95,7 @@ export default async function CulturalPage() {
         <div className="relative z-10 w-full flex-1 px-4 sm:px-6 lg:px-10 py-14 lg:py-20 flex flex-col justify-center">
           <div className="max-w-3xl flex flex-col gap-5 hero-enter">
             {config.cultural.eyebrow && (
-              <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-sm px-3.5 py-1 text-xs font-mono tracking-wide text-white/90">
+              <span className="font-script text-2xl sm:text-3xl text-[#F7A36A] drop-shadow-sm">
                 {config.cultural.eyebrow}
               </span>
             )}

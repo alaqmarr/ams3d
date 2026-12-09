@@ -611,12 +611,23 @@ export function ProductCustomizerClient({
                     <div className="flex flex-wrap gap-2">
                       {opt.choices.map((ch) => {
                         const selected = val === ch.value;
+                        const choiceStr = `${ch.value} ${ch.label}`.toLowerCase();
+                        const choiceFontClass =
+                          opt.fieldType === "font_picker"
+                            ? choiceStr.includes("script") || choiceStr.includes("cursive")
+                              ? "font-script text-base"
+                              : choiceStr.includes("mono")
+                              ? "font-mono text-xs"
+                              : choiceStr.includes("serif") || choiceStr.includes("editorial")
+                              ? "font-editorial text-base"
+                              : "font-display font-semibold"
+                            : "";
                         return (
                           <button
                             key={ch.value}
                             type="button"
                             onClick={() => setVal(ch.value)}
-                            className={`btn-press min-h-[40px] px-3.5 border text-sm cursor-pointer ${
+                            className={`btn-press min-h-[40px] px-3.5 border text-sm cursor-pointer ${choiceFontClass} ${
                               selected
                                 ? "bg-[var(--surface-dark)] text-white border-[var(--surface-dark)]"
                                 : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border-strong)]"

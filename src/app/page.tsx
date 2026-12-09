@@ -317,6 +317,9 @@ export default async function HomePage() {
         <Reveal>
           <div className="w-full mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
+              <span className="font-script text-2xl sm:text-[1.7rem] text-[var(--accent)] block mb-1">
+                Crafted to order
+              </span>
               <h2 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
                 {config.homepage.featuredHeading}
               </h2>
@@ -355,8 +358,11 @@ export default async function HomePage() {
             <div className="w-full rounded-[var(--radius-lg)] bg-[#141210] text-white p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center shadow-[var(--shadow-md)]">
               <div className="lg:col-span-5 flex flex-col justify-between gap-7 min-w-0">
                 <div>
-                  <span className="font-mono text-xs text-[var(--accent)]">
-                    {config.cultural.eyebrow || "All Faiths & Cultural Heritage"} · {culturalProducts.length} items
+                  <span className="font-script text-2xl sm:text-3xl text-[#F7A36A] block">
+                    {config.cultural.eyebrow || "All Faiths & Cultural Heritage"}
+                  </span>
+                  <span className="font-mono text-xs text-white/65">
+                    {culturalProducts.length} editions ready to customize
                   </span>
                   <h2 className="mt-3 font-editorial text-4xl sm:text-5xl xl:text-[3.75rem] text-white leading-[1.04]">
                     {config.cultural.homeHeading}
@@ -452,6 +458,9 @@ export default async function HomePage() {
           <Reveal className="lg:col-span-6 min-w-0 flex">
             <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 flex flex-col justify-center gap-6 shadow-[var(--shadow-sm)] min-w-0">
             <div>
+              <span className="font-script text-2xl text-[var(--accent)] block">
+                Made around your vision
+              </span>
               <span className="font-mono text-xs text-[var(--wa)]">
                 Direct WhatsApp Quote Desk
               </span>

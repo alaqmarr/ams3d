@@ -23,7 +23,7 @@ export function Footer({ config }: { config: SiteConfig }) {
             logoDarkUrl={brand.logoDarkUrl}
             dark
           />
-          <p className="text-sm text-[var(--ink-on-dark-muted)] max-w-md leading-relaxed">
+          <p className="font-script text-2xl text-[#F7A36A] max-w-md leading-snug">
             {brand.tagline}
           </p>
           {addressParts.length > 0 && (
