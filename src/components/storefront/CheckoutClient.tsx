@@ -359,7 +359,7 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
             <div className="text-xs text-[var(--ok)] font-medium inline-flex items-center gap-1.5 px-1">
               <IconMapPin size={14} />
               <span>
-                Coordinates locked ({pinCoords.lat.toFixed(5)}, {pinCoords.lng.toFixed(5)}) — auto-updated address &amp; PIN code.
+                Coordinates locked ({pinCoords.lat.toFixed(5)}, {pinCoords.lng.toFixed(5)}). Address and PIN code updated.
               </span>
             </div>
           )}
@@ -488,7 +488,7 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
                           {method.name}
                         </div>
                         <div className="text-xs text-[var(--ink-muted)] mt-0.5">
-                          {method.description} · {method.minDays}–{method.maxDays} days transit
+                          {method.description} · {method.minDays} to {method.maxDays} days transit
                         </div>
                       </div>
                     </div>

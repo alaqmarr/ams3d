@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { sileo } from "sileo";
+import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { QuickDeleteButton } from "@/components/admin/QuickDeleteButton";
 import { Button } from "@/components/ui/Button";
-import { HoldConfirmButton } from "@/components/ui/HoldConfirmButton";
 import { Input, Switch, Textarea } from "@/components/ui/Fields";
 import { Badge } from "@/components/ui/Primitives";
 import { IconPlus } from "@/components/ui/Icons";
@@ -22,6 +23,7 @@ export default function AdminCategoriesPage() {
   const [rows, setRows] = useState<CategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -99,21 +101,79 @@ export default function AdminCategoriesPage() {
   const handleDelete = async (id: string) => {
     const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
     if (res.ok) {
+      setSelectedIds((prev) => prev.filter((x) => x !== id));
       sileo.success({ title: "Category deleted" });
       await load();
     }
   };
 
+  const runBulk = async (
+    action: string,
+    data?: Record<string, unknown>,
+    targetIds = selectedIds,
+    msg = "Categories updated"
+  ) => {
+    const res = await fetch("/api/admin/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entity: "categories",
+        ids: targetIds,
+        action,
+        data,
+      }),
+    });
+    if (!res.ok) {
+      sileo.error({ title: "Bulk action failed" });
+      return;
+    }
+    sileo.success({ title: msg });
+    if (action === "delete") setSelectedIds([]);
+    await load();
+  };
+
+  const allSelected =
+    rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
-          Product categories
+          Categories ({rows.length})
         </h1>
         <p className="text-sm text-[var(--ink-muted)] mt-1">
-          Organize your 3D printed catalog across storefront tabs and SEO pages.
+          Organize storefront tabs or select multiple categories to show, hide, or delete them.
         </p>
       </div>
+
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+        onBulkDelete={() =>
+          runBulk("delete", undefined, selectedIds, "Selected categories deleted")
+        }
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            void runBulk("set_active", { active: true }, selectedIds, "Categories set visible")
+          }
+        >
+          Show
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            void runBulk("set_active", { active: false }, selectedIds, "Categories hidden")
+          }
+        >
+          Hide
+        </Button>
+      </BulkActionBar>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
@@ -168,55 +228,100 @@ export default function AdminCategoriesPage() {
           </div>
         </form>
 
-        <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+        <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
           {loading ? (
-            <div className="p-6 text-sm text-[var(--ink-muted)]">Loading…</div>
+            <div className="p-6 text-sm text-[var(--ink-muted)]">Loading...</div>
           ) : rows.length === 0 ? (
             <div className="p-6 text-sm text-[var(--ink-muted)]">
               No categories yet.
             </div>
           ) : (
-            rows.map((cat) => (
-              <div
-                key={cat.id}
-                className="p-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[var(--ink)]">
-                      {cat.name}
-                    </span>
-                    <Badge tone={cat.active ? "ok" : "neutral"}>
-                      {cat.active ? "Active" : "Hidden"}
-                    </Badge>
-                  </div>
-                  <div className="text-xs font-mono text-[var(--ink-muted)] mt-0.5">
-                    /{cat.slug}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setEditingId(cat.id);
-                      setName(cat.name);
-                      setSlug(cat.slug);
-                      setDescription(cat.description);
-                      setSortOrder(String(cat.sortOrder));
-                      setActive(cat.active);
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  <HoldConfirmButton
-                    label="Delete"
-                    onConfirm={() => handleDelete(cat.id)}
-                  />
-                </div>
+            <div className="divide-y divide-[var(--border)]">
+              <div className="px-4 py-2.5 bg-[var(--bg)] flex items-center gap-3 text-xs text-[var(--ink-muted)]">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={() =>
+                    setSelectedIds(allSelected ? [] : rows.map((r) => r.id))
+                  }
+                  aria-label="Select all categories"
+                  className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                />
+                <span>Select all categories</span>
               </div>
-            ))
+
+              {rows.map((cat) => (
+                <div
+                  key={cat.id}
+                  className={`p-4 flex flex-wrap items-center justify-between gap-3 ${
+                    selectedIds.includes(cat.id) ? "bg-[var(--accent-soft)]/30" : ""
+                  }`}
+                >
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(cat.id)}
+                      onChange={() =>
+                        setSelectedIds((prev) =>
+                          prev.includes(cat.id)
+                            ? prev.filter((x) => x !== cat.id)
+                            : [...prev, cat.id]
+                        )
+                      }
+                      aria-label={`Select ${cat.name}`}
+                      className="mt-1 w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-[var(--ink)]">
+                          {cat.name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void runBulk(
+                              "set_active",
+                              { active: !cat.active },
+                              [cat.id],
+                              cat.active ? "Category hidden" : "Category visible"
+                            )
+                          }
+                          className="cursor-pointer"
+                        >
+                          <Badge tone={cat.active ? "ok" : "neutral"}>
+                            {cat.active ? "Active" : "Hidden"}
+                          </Badge>
+                        </button>
+                      </div>
+                      <div className="text-xs font-mono text-[var(--ink-muted)] mt-0.5">
+                        /{cat.slug}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setEditingId(cat.id);
+                        setName(cat.name);
+                        setSlug(cat.slug);
+                        setDescription(cat.description);
+                        setSortOrder(String(cat.sortOrder));
+                        setActive(cat.active);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                    <QuickDeleteButton
+                      compact
+                      onConfirm={() => handleDelete(cat.id)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </div>

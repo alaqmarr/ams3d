@@ -90,7 +90,7 @@ if [[ -f "$APP_DIR/package-lock.json" ]]; then
   LOCK_AFTER="$(sha256sum "$APP_DIR/package-lock.json" | awk '{print $1}')"
 fi
 
-echo "==> [3/6] Checking npm dependencies..."
+echo "==> [3/6] Checking npm & Go toolchain dependencies..."
 if [[ "$FORCE_INSTALL" -eq 1 ]] || [[ ! -d "$APP_DIR/node_modules" ]] || [[ "$LOCK_BEFORE" != "$LOCK_AFTER" ]]; then
   if [[ -f "$APP_DIR/package-lock.json" ]]; then
     npm ci --no-audit
@@ -99,6 +99,47 @@ if [[ "$FORCE_INSTALL" -eq 1 ]] || [[ ! -d "$APP_DIR/node_modules" ]] || [[ "$LO
   fi
 else
   echo "    package-lock.json unchanged; skipping npm ci."
+fi
+
+export PATH="/usr/local/go/bin:$PATH"
+REQ_GO_VER="$(awk '/^go[[:space:]]+/ {print $2; exit}' "$APP_DIR/go.mod" 2>/dev/null || echo "1.27.5")"
+NEED_GO=1
+if command -v go >/dev/null 2>&1; then
+  CUR_GO_VER="$(go version | awk '{print $3}' | sed 's/^go//')"
+  if [[ "$(printf '%s\n%s\n' "$REQ_GO_VER" "$CUR_GO_VER" | sort -V | head -n1)" == "$REQ_GO_VER" ]]; then
+    NEED_GO=0
+    echo "    Go $CUR_GO_VER already installed (>= $REQ_GO_VER)."
+  fi
+fi
+
+if [[ "$NEED_GO" -eq 1 ]]; then
+  SUDO=""
+  if [[ "$(id -u)" -ne 0 ]]; then
+    SUDO="sudo"
+  fi
+  DPKG_ARCH="$(dpkg --print-architecture)"
+  case "$DPKG_ARCH" in
+    amd64) GO_ARCH="amd64" ;;
+    arm64) GO_ARCH="arm64" ;;
+    *) echo "Unsupported CPU architecture for Go: $DPKG_ARCH"; exit 1 ;;
+  esac
+  TARGET_GO="$(curl -fsSL https://go.dev/VERSION?m=text 2>/dev/null | head -n1 | tr -d '\r' || true)"
+  if [[ -z "$TARGET_GO" ]]; then
+    TARGET_GO="go${REQ_GO_VER}"
+  fi
+  GO_TGZ="/tmp/${TARGET_GO}.linux-${GO_ARCH}.tar.gz"
+  echo "    Installing ${TARGET_GO} (linux/${GO_ARCH}) for Next.js Go routes..."
+  curl -fsSL "https://go.dev/dl/${TARGET_GO}.linux-${GO_ARCH}.tar.gz" -o "$GO_TGZ"
+  $SUDO rm -rf /usr/local/go
+  $SUDO tar -C /usr/local -xzf "$GO_TGZ"
+  rm -f "$GO_TGZ"
+  $SUDO ln -sf /usr/local/go/bin/go /usr/local/bin/go
+  $SUDO ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
+  echo "    Installed $(go version)"
+fi
+
+if [[ -f "$APP_DIR/go.mod" ]]; then
+  go mod download
 fi
 
 echo "==> [4/6] Building Next.js production bundle (live service stays up during build)..."

@@ -49,7 +49,7 @@ export function Footer({ config }: { config: SiteConfig }) {
             Cultural Collection
           </Link>
           <Link href="/custom-order" className="text-[var(--ink-on-dark-muted)] hover:text-white">
-            Request Bespoke Print
+            Request Custom Print
           </Link>
           <Link href="/track-order" className="text-[var(--ink-on-dark-muted)] hover:text-white">
             Track Existing Order

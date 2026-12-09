@@ -27,7 +27,7 @@ const ADMIN_NAV = [
   { href: "/admin/categories", label: "Categories", icon: IconLayers },
   { href: "/admin/colors", label: "Filament Colors", icon: IconLayers },
   { href: "/admin/shipping", label: "Shipping & PIN Codes", icon: IconTruck },
-  { href: "/admin/inquiries", label: "Bespoke Quotes", icon: IconSpark },
+  { href: "/admin/inquiries", label: "Custom Requests", icon: IconSpark },
   { href: "/admin/meta", label: "Meta & Instagram", icon: IconInstagram },
   { href: "/admin/media", label: "Media Library", icon: IconUpload },
   { href: "/admin/settings", label: "Settings & R2 Keys", icon: IconSettings },

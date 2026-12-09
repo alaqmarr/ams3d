@@ -69,7 +69,7 @@ export function HoldConfirmButton({
           cancelHold();
         }
       }}
-      aria-label={`${label} — press and hold to confirm`}
+      aria-label={`${label}: press and hold to confirm`}
       className={`btn-press relative overflow-hidden min-h-[40px] px-4 rounded-[var(--radius-sm)] border border-[var(--danger)]/35 bg-[var(--danger-soft)] text-[var(--danger)] text-sm font-medium select-none cursor-pointer disabled:opacity-50 ${holding ? "hold-btn-active" : ""} ${className}`}
     >
       <span

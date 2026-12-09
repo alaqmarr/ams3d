@@ -383,7 +383,7 @@ export function ProductCustomizerClient({
                   Featured on Instagram
                 </div>
                 <div className="text-xs text-[var(--ink-muted)] group-hover:text-white/75 truncate">
-                  Watch the finished 3D print reel &amp; customer showcase
+                  Watch the finished print reel on Instagram
                 </div>
               </div>
             </div>

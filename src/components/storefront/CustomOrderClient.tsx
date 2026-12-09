@@ -186,7 +186,7 @@ export function CustomOrderClient({
           value={preferredMaterial}
           onChange={(e) => setPreferredMaterial(e.target.value)}
         >
-          <option value="PLA+">PLA+ (Precision &amp; Matte)</option>
+          <option value="PLA+">PLA+ (Matte &amp; Standard)</option>
           <option value="PETG">PETG (Tough &amp; Heat-resistant)</option>
           <option value="Silk PLA">Silk PLA (Metallic sheen)</option>
           <option value="Wood PLA">Wood-Fill PLA</option>

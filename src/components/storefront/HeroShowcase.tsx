@@ -61,7 +61,7 @@ export function HeroShowcase({
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "a custom 3D printed order, personalized nameplate, or bespoke STL request"
+      "a custom 3D printed order, personalized nameplate, or custom STL quote"
     )
   );
 
@@ -245,7 +245,7 @@ export function HeroShowcase({
             <span className="text-[var(--ink-on-dark-muted)]">fused extrusion</span>
           </div>
           <div>
-            <span className="font-mono font-semibold text-white">2–4 day build</span>{" "}
+            <span className="font-mono font-semibold text-white">2 to 4 day print</span>{" "}
             <span className="text-[var(--ink-on-dark-muted)]">map-pin dispatch</span>
           </div>
         </div>
@@ -260,7 +260,7 @@ export function HeroShowcase({
                 : "text-white/75 hover:text-white"
             }`}
           >
-            Studio Showcase
+            Studio Photos
           </button>
           <button
             type="button"

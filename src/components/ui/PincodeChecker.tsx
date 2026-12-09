@@ -107,7 +107,7 @@ export function PincodeChecker({
                       className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]"
                     >
                       <span className="truncate">
-                        {m.name} ({m.minDays}–{m.maxDays} days)
+                        {m.name} ({m.minDays} to {m.maxDays} days)
                       </span>
                       <span className="font-mono font-medium text-[var(--ink)] tabular-nums shrink-0">
                         {m.costPaise === 0

@@ -69,6 +69,43 @@ fi
 
 NPM_BIN="$(command -v npm)"
 
+echo "==> [2b/8] Ensuring Go toolchain matches go.mod..."
+REQ_GO_VER="$(awk '/^go[[:space:]]+/ {print $2; exit}' "$APP_DIR/go.mod" 2>/dev/null || echo "1.27.5")"
+GO_BIN="$(command -v go || true)"
+if [[ -z "$GO_BIN" && -x /usr/local/go/bin/go ]]; then
+  GO_BIN="/usr/local/go/bin/go"
+fi
+NEED_GO=1
+if [[ -n "$GO_BIN" ]]; then
+  CUR_GO_VER="$("$GO_BIN" version | awk '{print $3}' | sed 's/^go//')"
+  if [[ "$(printf '%s\n%s\n' "$REQ_GO_VER" "$CUR_GO_VER" | sort -V | head -n1)" == "$REQ_GO_VER" ]]; then
+    NEED_GO=0
+    echo "    Detected Go $CUR_GO_VER (>= $REQ_GO_VER)"
+  fi
+fi
+
+if [[ "$NEED_GO" -eq 1 ]]; then
+  DPKG_ARCH="$(dpkg --print-architecture)"
+  case "$DPKG_ARCH" in
+    amd64) GO_ARCH="amd64" ;;
+    arm64) GO_ARCH="arm64" ;;
+    *) echo "Unsupported CPU architecture for Go: $DPKG_ARCH"; exit 1 ;;
+  esac
+  TARGET_GO="$(curl -fsSL https://go.dev/VERSION?m=text 2>/dev/null | head -n1 | tr -d '\r' || true)"
+  if [[ -z "$TARGET_GO" ]]; then
+    TARGET_GO="go${REQ_GO_VER}"
+  fi
+  GO_TGZ="/tmp/${TARGET_GO}.linux-${GO_ARCH}.tar.gz"
+  echo "    Installing ${TARGET_GO} (linux/${GO_ARCH})..."
+  curl -fsSL "https://go.dev/dl/${TARGET_GO}.linux-${GO_ARCH}.tar.gz" -o "$GO_TGZ"
+  rm -rf /usr/local/go
+  tar -C /usr/local -xzf "$GO_TGZ"
+  rm -f "$GO_TGZ"
+  ln -sf /usr/local/go/bin/go /usr/local/bin/go
+  ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
+  echo "    Installed $(/usr/local/go/bin/go version)"
+fi
+
 echo "==> [3/8] Configuring 50MB memory-capped Redis..."
 if [[ -f "$APP_DIR/deploy/redis-ams3d.conf" ]]; then
   if [[ -d /etc/redis/conf.d ]] && grep -qE "^[[:space:]]*include[[:space:]]+/etc/redis/conf\.d" /etc/redis/redis.conf 2>/dev/null; then
@@ -119,13 +156,14 @@ else
   echo "    Existing .env preserved."
 fi
 
-echo "==> [5/8] Installing npm packages and building production app..."
+echo "==> [5/8] Installing npm + Go modules and building production app..."
 if [[ -f "$APP_DIR/package-lock.json" ]]; then
   run_as_app_user "cd '$APP_DIR' && npm ci --no-audit"
 else
   run_as_app_user "cd '$APP_DIR' && npm install --no-audit"
 fi
-run_as_app_user "cd '$APP_DIR' && npm run build"
+run_as_app_user "cd '$APP_DIR' && PATH=/usr/local/go/bin:\$PATH go mod download"
+run_as_app_user "cd '$APP_DIR' && PATH=/usr/local/go/bin:\$PATH npm run build"
 
 echo "==> [6/8] Installing systemd unit (${SERVICE_NAME}.service) on port ${PORT}..."
 cat >/etc/systemd/system/${SERVICE_NAME}.service <<EOF
@@ -175,6 +213,7 @@ if [[ -n "$DOMAIN" ]]; then
   cat >/etc/nginx/sites-available/${SERVICE_NAME} <<EOF
 server {
     listen 80;
+    listen [::]:80;
     server_name ${DOMAIN} www.${DOMAIN};
 
     client_max_body_size 15M;
@@ -189,15 +228,21 @@ server {
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_cache_bypass \$http_upgrade;
+        proxy_read_timeout 60s;
     }
 }
 EOF
   ln -sf "/etc/nginx/sites-available/${SERVICE_NAME}" "/etc/nginx/sites-enabled/${SERVICE_NAME}"
-  rm -f /etc/nginx/sites-enabled/default
   nginx -t
   systemctl enable nginx
   systemctl reload nginx
-  echo "    Nginx configured for ${DOMAIN}. Next run: sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d ${DOMAIN} -d www.${DOMAIN}"
+  echo "    Nginx configured for ${DOMAIN} (HTTP -> 127.0.0.1:${PORT})."
+  if nginx -T 2>/dev/null | grep -q "443 ssl"; then
+    echo "    IMPORTANT: Other HTTPS sites exist on port 443. Issue SSL for ${DOMAIN} right away so HTTPS does not fall back to another vhost:"
+    echo "      sudo certbot --nginx -d ${DOMAIN} -d www.${DOMAIN} --redirect"
+  else
+    echo "    Next run for HTTPS: sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d ${DOMAIN} -d www.${DOMAIN}"
+  fi
 fi
 
 echo "==> [8/8] Verifying live HTTP health on port ${PORT}..."

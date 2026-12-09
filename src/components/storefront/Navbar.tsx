@@ -27,7 +27,7 @@ export function Navbar({ config }: { config: SiteConfig }) {
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "custom 3D printing, personalized items, or a bespoke bulk quote"
+      "custom 3D printing, personalized items, or a bulk quote"
     )
   );
 

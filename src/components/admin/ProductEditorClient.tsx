@@ -895,7 +895,7 @@ export function ProductEditorClient({
               Instagram post tagging &amp; Meta Commerce
             </h2>
             <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-              Tag this product to its Instagram post/reel link so storefront visitors can watch the showcase directly.
+              Tag this product to its Instagram post or reel link so visitors can open the finished print video directly.
             </p>
           </div>
           {initialProduct?.id && (

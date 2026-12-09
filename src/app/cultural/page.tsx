@@ -45,10 +45,10 @@ export default async function CulturalPage() {
         <div className="relative z-10 w-full flex-1 px-4 sm:px-6 lg:px-10 py-14 lg:py-20 flex flex-col justify-center">
           <div className="max-w-3xl flex flex-col gap-5 hero-enter">
             <h1 className="font-editorial text-5xl sm:text-6xl xl:text-[5rem] text-white leading-[1.01]">
-              Cultural &amp; heritage 3D editions
+              Cultural &amp; heritage 3D prints
             </h1>
             <p className="text-base sm:text-xl text-white/80 max-w-[50ch] leading-relaxed">
-              Sacred mandir sculptures, geometric lotus diya shadow lanterns, bespoke family entrance plaques, and classical architectural miniatures—extruded in warm sandstone, walnut wood-fill, and silk champagne gold.
+              Mandir murtis, lotus shadow diya lanterns, custom family entrance plaques, and temple models printed in sandstone, walnut composite, and silk champagne gold.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a href="#cultural-grid">
@@ -75,7 +75,7 @@ export default async function CulturalPage() {
 
         <div className="relative z-10 w-full border-t border-white/15 bg-black/75 backdrop-blur-md px-4 sm:px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--ink-on-dark-muted)]">
           <span>
-            0.12 mm high-detail extrusion · Alabaster matte sandstone, walnut composite &amp; silk gold
+            0.12 mm layer detail · Sandstone alabaster, walnut composite &amp; silk gold
           </span>
           <span className="font-mono text-white">
             Custom family inscriptions &amp; festive batch pricing via WhatsApp

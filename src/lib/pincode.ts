@@ -194,7 +194,7 @@ export async function validatePincode(params: {
 
   const placeLabel = [city, state].filter(Boolean).join(", ");
   const etaText = bestRule.etaDaysOverride
-    ? `Estimated transit ${bestRule.etaDaysOverride}–${bestRule.etaDaysOverride + 1} days after printing.`
+    ? `Estimated transit ${bestRule.etaDaysOverride} to ${bestRule.etaDaysOverride + 1} days after printing.`
     : "Serviceable for tracked delivery.";
 
   return {

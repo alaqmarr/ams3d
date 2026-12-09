@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { sileo } from "sileo";
+import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { QuickDeleteButton } from "@/components/admin/QuickDeleteButton";
 import { Button } from "@/components/ui/Button";
-import { HoldConfirmButton } from "@/components/ui/HoldConfirmButton";
 import { Input, Select, Switch } from "@/components/ui/Fields";
 import { Badge } from "@/components/ui/Primitives";
 import { IconPlus } from "@/components/ui/Icons";
@@ -22,6 +23,10 @@ interface FilamentRow {
 export default function AdminColorsPage() {
   const [rows, setRows] = useState<FilamentRow[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkFinish, setBulkFinish] =
+    useState<FilamentRow["finish"]>("matte");
+  const [bulkMaterial, setBulkMaterial] = useState("PLA+");
 
   const [name, setName] = useState("");
   const [hex, setHex] = useState("#D94E1F");
@@ -97,21 +102,130 @@ export default function AdminColorsPage() {
   const handleDelete = async (id: string) => {
     const res = await fetch(`/api/admin/colors/${id}`, { method: "DELETE" });
     if (res.ok) {
+      setSelectedIds((prev) => prev.filter((x) => x !== id));
       sileo.success({ title: "Filament color removed" });
       await load();
     }
   };
 
+  const runBulk = async (
+    action: string,
+    data?: Record<string, unknown>,
+    targetIds = selectedIds,
+    msg = "Filament colors updated"
+  ) => {
+    const res = await fetch("/api/admin/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entity: "colors",
+        ids: targetIds,
+        action,
+        data,
+      }),
+    });
+    if (!res.ok) {
+      sileo.error({ title: "Bulk action failed" });
+      return;
+    }
+    sileo.success({ title: msg });
+    if (action === "delete") setSelectedIds([]);
+    await load();
+  };
+
+  const allSelected =
+    rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
-          AMS filament spools &amp; colors
+          Filament colors ({rows.length})
         </h1>
         <p className="text-sm text-[var(--ink-muted)] mt-1">
-          Every color, finish, and spool stock state here updates the live 3D customizer and storefront swatches immediately.
+          Changes here update storefront swatches and the 3D builder right away.
         </p>
       </div>
+
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+        onBulkDelete={() =>
+          runBulk("delete", undefined, selectedIds, "Selected colors deleted")
+        }
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            void runBulk("set_in_stock", { inStock: true }, selectedIds, "Marked spools in stock")
+          }
+        >
+          In stock
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            void runBulk("set_in_stock", { inStock: false }, selectedIds, "Marked spools out of stock")
+          }
+        >
+          Out of stock
+        </Button>
+
+        <div className="inline-flex items-center gap-1.5">
+          <select
+            value={bulkFinish}
+            onChange={(e) =>
+              setBulkFinish(e.target.value as FilamentRow["finish"])
+            }
+            aria-label="Bulk finish"
+            className="min-h-[34px] px-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg)] text-xs"
+          >
+            <option value="matte">Matte</option>
+            <option value="silk">Silk</option>
+            <option value="glossy">Glossy</option>
+            <option value="metallic">Metallic</option>
+          </select>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              void runBulk("set_finish", { finish: bulkFinish }, selectedIds, "Updated finish")
+            }
+          >
+            Set finish
+          </Button>
+        </div>
+
+        <div className="inline-flex items-center gap-1.5">
+          <input
+            type="text"
+            value={bulkMaterial}
+            onChange={(e) => setBulkMaterial(e.target.value)}
+            aria-label="Bulk material"
+            className="w-24 min-h-[34px] px-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg)] text-xs"
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() =>
+              void runBulk(
+                "set_material",
+                { materialType: bulkMaterial },
+                selectedIds,
+                "Updated material"
+              )
+            }
+          >
+            Set material
+          </Button>
+        </div>
+      </BulkActionBar>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
@@ -195,13 +309,41 @@ export default function AdminColorsPage() {
           </div>
         </form>
 
-        <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+        <div className="lg:col-span-7 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)] overflow-hidden">
+          <div className="px-4 py-2.5 bg-[var(--bg)] flex items-center gap-3 text-xs text-[var(--ink-muted)]">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={() =>
+                setSelectedIds(allSelected ? [] : rows.map((r) => r.id))
+              }
+              aria-label="Select all filament colors"
+              className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+            />
+            <span>Select all colors</span>
+          </div>
+
           {rows.map((c) => (
             <div
               key={c.id}
-              className="p-4 flex flex-wrap items-center justify-between gap-3"
+              className={`p-4 flex flex-wrap items-center justify-between gap-3 ${
+                selectedIds.includes(c.id) ? "bg-[var(--accent-soft)]/30" : ""
+              }`}
             >
               <div className="flex items-center gap-3 min-w-0">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(c.id)}
+                  onChange={() =>
+                    setSelectedIds((prev) =>
+                      prev.includes(c.id)
+                        ? prev.filter((x) => x !== c.id)
+                        : [...prev, c.id]
+                    )
+                  }
+                  aria-label={`Select ${c.name}`}
+                  className="w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
+                />
                 <span
                   className="w-9 h-9 rounded-[var(--radius-sm)] border border-black/15 shrink-0"
                   style={{ backgroundColor: c.hex }}
@@ -211,9 +353,22 @@ export default function AdminColorsPage() {
                     <span className="font-semibold text-[var(--ink)]">
                       {c.name}
                     </span>
-                    <Badge tone={c.inStock ? "ok" : "warn"}>
-                      {c.inStock ? "In stock" : "Out"}
-                    </Badge>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void runBulk(
+                          "set_in_stock",
+                          { inStock: !c.inStock },
+                          [c.id],
+                          c.inStock ? "Marked out of stock" : "Marked in stock"
+                        )
+                      }
+                      className="cursor-pointer"
+                    >
+                      <Badge tone={c.inStock ? "ok" : "warn"}>
+                        {c.inStock ? "In stock" : "Out"}
+                      </Badge>
+                    </button>
                   </div>
                   <div className="text-xs text-[var(--ink-muted)] font-mono">
                     {c.hex.toUpperCase()} · {c.materialType} · {c.finish}
@@ -238,8 +393,8 @@ export default function AdminColorsPage() {
                 >
                   Edit
                 </Button>
-                <HoldConfirmButton
-                  label="Delete"
+                <QuickDeleteButton
+                  compact
                   onConfirm={() => handleDelete(c.id)}
                 />
               </div>

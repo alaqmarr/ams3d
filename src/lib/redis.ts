@@ -93,6 +93,13 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
     }
   }
 
+  // When Go routes run alongside Node SSR without shared Redis, avoid reading
+  // process-local memoryFallback for shared app keys so mutations made by Go
+  // handlers never look stale in Node Server Components.
+  if (!key.startsWith("rl:")) {
+    return null;
+  }
+
   const fallbackRaw = getFallback(fullKey);
   if (!fallbackRaw) return null;
   try {

@@ -50,7 +50,7 @@ export default function OpenGraphImage() {
             Custom 3D prints shaped around your name
           </div>
           <div style={{ fontSize: 28, color: "#5C5850" }}>
-            Multi-color nameplates, personalized gifts, and precision studio gear by RapidShift Labs.
+            Multi-color nameplates, personalized gifts, and custom 3D prints by RapidShift Labs.
           </div>
         </div>
       </div>

@@ -258,8 +258,8 @@ export default function AdminOrderDetailPage() {
                 </div>
               )}
               <div className="font-medium mt-1">
-                {order.city}, {order.state} —{" "}
-                <span className="font-mono">{order.pincode}</span>
+                {order.city}, {order.state}{" "}
+                <span className="font-mono">({order.pincode})</span>
               </div>
             </div>
 

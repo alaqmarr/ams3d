@@ -169,7 +169,7 @@ export default async function HomePage() {
                 <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-t md:border-t-0 md:border-l border-[var(--border)] bg-[var(--surface)] min-w-0">
                   <div>
                     <span className="font-mono text-xs text-[var(--accent)]">
-                      Studio Spotlight · {spotlightProduct.sku}
+                      Featured · {spotlightProduct.sku}
                     </span>
                     <h2 className="mt-2.5 font-display font-bold text-2xl sm:text-3xl text-[var(--ink)] leading-tight">
                       {spotlightProduct.name}
@@ -314,13 +314,13 @@ export default async function HomePage() {
           <div className="lg:col-span-5 flex flex-col justify-between gap-7 min-w-0">
             <div>
               <span className="font-mono text-xs text-[var(--accent)]">
-                Dedicated Cultural Tab · {culturalProducts.length} Editions
+                Cultural Collection · {culturalProducts.length} items
               </span>
               <h2 className="mt-3 font-editorial text-4xl sm:text-5xl xl:text-[3.75rem] text-white leading-[1.04]">
-                Sacred forms, lotus light &amp; heritage plaques
+                Cultural prints, lamps &amp; heritage plaques
               </h2>
               <p className="mt-4 text-base text-[var(--ink-on-dark-muted)] leading-relaxed max-w-[48ch]">
-                Extruded at fine 0.12 mm layer detail in sandstone alabaster, walnut wood-fill, and silk champagne gold. Order online or message our studio on WhatsApp for custom family names and festive gifting.
+                Printed at 0.12 mm layer detail in sandstone alabaster, walnut composite, and silk gold. Order standard pieces online or message us on WhatsApp for custom family names and festive bulk orders.
               </p>
             </div>
 
@@ -415,7 +415,7 @@ export default async function HomePage() {
           <div className="lg:col-span-6 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-7 sm:p-10 flex flex-col justify-center gap-6 shadow-[var(--shadow-sm)] min-w-0">
             <div>
               <span className="font-mono text-xs text-[var(--wa)]">
-                Human Engineer Review + Direct Chat
+                Direct WhatsApp Quote Desk
               </span>
               <h2 className="mt-2.5 font-display font-bold text-3xl text-[var(--ink)]">
                 {config.homepage.customCtaHeading}
@@ -493,7 +493,7 @@ export default async function HomePage() {
               Frequently asked questions
             </h2>
             <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
-              Clear answers on lead times, filament tolerances, map-pin delivery, and custom WhatsApp batch runs.
+              Clear answers on lead times, filament options, delivery pins, and bulk orders.
             </p>
           </div>
           <div className="lg:col-span-8">

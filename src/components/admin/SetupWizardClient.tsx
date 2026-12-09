@@ -375,7 +375,7 @@ export function SetupWizardClient() {
         </div>
 
         <p className="text-center text-xs text-[var(--ink-muted)]">
-          Engineered by RapidShift Labs · SQLite WAL + 50MB Redis ready
+          Built by RapidShift Labs · SQLite WAL + 50MB Redis ready
         </p>
       </div>
     </div>

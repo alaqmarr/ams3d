@@ -29,7 +29,7 @@ export default async function ContactPage() {
             Contact {brand.businessName}
           </h1>
           <p className="mt-2.5 text-base text-[var(--ink-muted)]">
-            Every contact number, studio address, and pickup coordinate below is managed live from our studio system.
+            Reach our print studio in {contact.city} by email, phone, or WhatsApp, or check the studio map below before pickup.
           </p>
         </div>
 

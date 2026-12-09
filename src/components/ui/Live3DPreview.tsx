@@ -318,7 +318,7 @@ export function Live3DPreview({
       {/* Bottom technical telemetry bar */}
       <div className="relative z-10 mt-6 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
         <span className="font-mono tabular-nums">{dimensionsText}</span>
-        <span>0.20mm layer precision · Multi-color AMS</span>
+        <span>0.20mm layer height · Multi-color AMS</span>
       </div>
     </div>
   );

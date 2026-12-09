@@ -133,7 +133,7 @@ export function CulturalCatalogClient({
           <EmptyState
             icon={<IconCube size={22} />}
             title="No matching cultural editions"
-            description="Reset the filter above, or message us directly on WhatsApp to sculpt a bespoke cultural or festive piece."
+            description="Reset the filter above, or message us on WhatsApp for a custom cultural or festive piece."
           />
         </div>
       ) : (

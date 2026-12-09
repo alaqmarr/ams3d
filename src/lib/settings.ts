@@ -107,7 +107,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     country: "India",
     studioLat: 12.9716,
     studioLng: 77.5946,
-    hoursWeekday: "Mon – Sat: 9:30 AM – 7:00 PM",
+    hoursWeekday: "Mon to Sat: 9:30 AM to 7:00 PM",
     hoursWeekend: "Sunday: Custom Print Queue Only",
     gstNumber: "",
     instagramUrl: "https://instagram.com/ams3d.in",
@@ -126,65 +126,65 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     accentHover: "#C94A06",
   },
   homepage: {
-    announcementBar: "Made-to-order 3D prints dispatched across India in 2–4 working days",
-    heroTitle: "Custom 3D prints shaped around your name",
+    announcementBar: "Custom 3D prints shipped across India in 2 to 4 working days",
+    heroTitle: "Custom 3D prints made with your name",
     heroSubtitle:
-      "Multi-color nameplates, personalized gifts, and precision studio gear extruded to order in Bengaluru.",
-    heroPrimaryCta: "Explore custom catalog",
-    heroSecondaryCta: "Request bespoke print",
+      "Multi-color desk nameplates, gifts, and studio stands printed to order in Bengaluru.",
+    heroPrimaryCta: "Explore catalog",
+    heroSecondaryCta: "Request custom print",
     heroDefaultText: "Aarav Studio",
-    featuredHeading: "Customizable prints ready for your specification",
+    featuredHeading: "Popular prints",
     featuredSubheading:
-      "Pick a base model, select filament colors, and personalize names, mounts, or artwork in real time.",
-    filamentHeading: "Studio-grade filaments and surface finishes",
+      "Pick a model, choose your filament colors, and add your own text or artwork.",
+    filamentHeading: "Available filament colors",
     filamentSubheading:
-      "Every spool is stored in dry cabinets for crisp layer adhesion, clean overhangs, and accurate color tone.",
-    processHeading: "How your custom piece moves from slicer to doorstep",
+      "All spools stay in dry storage for clean walls and consistent color.",
+    processHeading: "How an order gets printed",
     processSteps: [
       {
-        title: "Customize live",
+        title: "Pick colors & text",
         description:
-          "Enter your custom text, dimensions, color palette, or upload a reference vector right on the product page.",
+          "Enter your name, select dimensions, choose filament colors, or upload a logo on the product page.",
       },
       {
-        title: "Precision slicing",
+        title: "File check & slicing",
         description:
-          "Our engineers verify wall thickness, layer height, and multi-color filament swaps before queuing your build plate.",
+          "We check wall thickness, layer height, and color swaps before queuing your print.",
       },
       {
-        title: "Calibrated print & finish",
+        title: "Print & inspection",
         description:
-          "Extruded on calibrated multi-material printers, hand-inspected under studio lighting, and packed in rigid foam.",
+          "Each part prints on calibrated multi-color machines, gets checked by hand, and ships in protective foam.",
       },
       {
-        title: "Pin-verified delivery",
+        title: "PIN & map delivery",
         description:
-          "Drop your exact map pin at checkout and validate your postal PIN code for accurate courier dispatch or studio pickup.",
+          "Check your PIN code and drop a doorstep map pin at checkout for local delivery or courier dispatch.",
       },
     ],
-    customCtaHeading: "Have an STL file, logo sketch, or batch gift order?",
+    customCtaHeading: "Need a custom part, logo, or bulk batch?",
     customCtaBody:
-      "Send your idea or 3D mesh to our print engineers for a tailored material recommendation and itemized quote.",
+      "Send your STL file or sketch for material advice and an itemized quote.",
     faqs: [
       {
         question: "How long does a custom 3D printed order take to ship?",
         answer:
-          "Most personalized items print and cure within 2 to 4 business days. Express orders are prioritized on our studio build plates.",
+          "Most custom items print within 2 to 4 working days before dispatch.",
       },
       {
-        question: "Can I preview colors and custom names before ordering?",
+        question: "Can I preview colors and custom text before ordering?",
         answer:
-          "Yes. Every customizable product includes a live color and text configurator, plus optional reference file uploads for logos or artwork.",
+          "Yes. Customizable listings let you choose base and accent colors, enter text, or attach reference files.",
       },
       {
         question: "Why does checkout ask for a map pin alongside my PIN code?",
         answer:
-          "Pinning your exact doorstep coordinates eliminates courier address ambiguity, especially in new layouts, tech parks, and apartment complexes.",
+          "Dropping a map pin helps the courier find exact buildings, apartments, and tech parks without confusion.",
       },
       {
-        question: "Do you handle corporate gifting or bulk custom runs?",
+        question: "Do you handle corporate gifting or bulk orders?",
         answer:
-          "Yes. Submit your quantity and design brief through our bespoke quote form for tiered batch pricing.",
+          "Yes. Send your quantity and design notes through our custom request form or directly on WhatsApp.",
       },
     ],
   },
@@ -192,7 +192,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://ams4printing.com",
     metaTitle: "AMS 3D Printing | Custom Personalized 3D Printed Items",
     metaDescription:
-      "Order custom 3D printed nameplates, personalized gifts, studio stands, and bespoke prototypes tailored with your own text, colors, and dimensions.",
+      "Order custom 3D printed nameplates, gifts, cultural pieces, and studio stands with your text, colors, and size.",
     keywords:
       "AMS 3D Printing, custom 3D printing, personalized 3D nameplates, custom 3D gifts, 3D print service India",
     ogImageUrl: "",

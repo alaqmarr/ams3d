@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { sileo } from "sileo";
-import { HoldConfirmButton } from "@/components/ui/HoldConfirmButton";
+import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { QuickDeleteButton } from "@/components/admin/QuickDeleteButton";
 import { MediaUploader } from "@/components/ui/MediaUploader";
 import { Badge } from "@/components/ui/Primitives";
 import { IconCopy } from "@/components/ui/Icons";
@@ -19,6 +20,7 @@ interface AssetRow {
 
 export default function AdminMediaPage() {
   const [assets, setAssets] = useState<AssetRow[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const load = async () => {
     const res = await fetch("/api/admin/media");
@@ -39,16 +41,61 @@ export default function AdminMediaPage() {
     };
   }, []);
 
+  const allSelected =
+    assets.length > 0 && assets.every((a) => selectedIds.includes(a.id));
+
+  const bulkDelete = async () => {
+    const res = await fetch("/api/admin/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        entity: "media",
+        ids: selectedIds,
+        action: "delete",
+      }),
+    });
+    if (!res.ok) {
+      sileo.error({ title: "Could not delete selected files" });
+      return;
+    }
+    setSelectedIds([]);
+    sileo.success({ title: "Selected files deleted" });
+    await load();
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
-          Media library (Cloudflare R2 &amp; studio assets)
-        </h1>
-        <p className="text-sm text-[var(--ink-muted)] mt-1">
-          Uploads automatically target Cloudflare R2 when configured in Settings, or fall back to local disk storage.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
+            Media library ({assets.length})
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)] mt-1">
+            Files upload to Cloudflare R2 when configured, or local storage otherwise.
+          </p>
+        </div>
+
+        {assets.length > 0 && (
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink)] cursor-pointer px-3 py-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)]">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={() =>
+                setSelectedIds(allSelected ? [] : assets.map((a) => a.id))
+              }
+              className="w-4 h-4 accent-[var(--accent)]"
+            />
+            <span>Select all files</span>
+          </label>
+        )}
       </div>
+
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+        onBulkDelete={bulkDelete}
+        deleteLabel="Delete selected files"
+      />
 
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5">
         <MediaUploader
@@ -63,12 +110,30 @@ export default function AdminMediaPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {assets.map((asset) => {
           const isImg = asset.mimeType.startsWith("image/");
+          const checked = selectedIds.includes(asset.id);
           return (
             <div
               key={asset.id}
-              className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden flex flex-col"
+              className={`rounded-[var(--radius-md)] border overflow-hidden flex flex-col ${
+                checked
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]/25"
+                  : "border-[var(--border)] bg-[var(--surface)]"
+              }`}
             >
-              <div className="h-40 bg-[var(--surface-subtle)] flex items-center justify-center overflow-hidden">
+              <div className="relative h-40 bg-[var(--surface-subtle)] flex items-center justify-center overflow-hidden">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() =>
+                    setSelectedIds((prev) =>
+                      prev.includes(asset.id)
+                        ? prev.filter((x) => x !== asset.id)
+                        : [...prev, asset.id]
+                    )
+                  }
+                  aria-label={`Select ${asset.filename}`}
+                  className="absolute top-2.5 left-2.5 z-10 w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                />
                 {isImg ? (
                   <img
                     src={asset.url}
@@ -103,13 +168,15 @@ export default function AdminMediaPage() {
                     <IconCopy size={13} />
                     <span>Copy URL</span>
                   </button>
-                  <HoldConfirmButton
-                    label="Delete"
+                  <QuickDeleteButton
+                    compact
                     onConfirm={async () => {
                       await fetch(
                         `/api/admin/media?id=${encodeURIComponent(asset.id)}`,
                         { method: "DELETE" }
                       );
+                      setSelectedIds((prev) => prev.filter((x) => x !== asset.id));
+                      sileo.success({ title: "File deleted" });
                       await load();
                     }}
                   />

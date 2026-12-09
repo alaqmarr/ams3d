@@ -89,7 +89,7 @@ export function buildCartEnquiryMessage(opts: {
   opts.items.forEach((item, idx) => {
     const meta = [item.variantName, item.colorName].filter(Boolean).join(" | ");
     lines.push(
-      `${idx + 1}. ${item.quantity}x ${item.name}${meta ? ` (${meta})` : ""} — ${item.lineTotalFormatted}`
+      `${idx + 1}. ${item.quantity}x ${item.name}${meta ? ` (${meta})` : ""} (${item.lineTotalFormatted})`
     );
     for (const c of item.customizations) {
       lines.push(`   - ${c.label}: ${c.displayValue}`);
@@ -113,7 +113,7 @@ export function buildCustomBriefMessage(opts: {
   referenceId?: string;
 }): string {
   const lines = [
-    `Hi ${opts.businessName} print studio, I have a bespoke 3D print request:`,
+    `Hi ${opts.businessName} print studio, I have a custom 3D print request:`,
   ];
   if (opts.referenceId) lines.push(`• Web Quote Ref: ${opts.referenceId}`);
   if (opts.name) lines.push(`• Name: ${opts.name}`);

@@ -24,10 +24,10 @@ sudo certbot --nginx -d ams4printing.com -d www.ams4printing.com
 ```
 
 What `setup.sh` configures automatically:
-1. Installs Ubuntu packages (`curl`, `git`, `build-essential`, `python3`, `sqlite3`, `redis-server`, `nginx`, `openssl`) and Node.js 22 LTS.
+1. Installs Ubuntu packages (`curl`, `git`, `build-essential`, `python3`, `sqlite3`, `redis-server`, `nginx`, `openssl`), Node.js 22 LTS, and Go (`>= 1.27.5` matching `go.mod` for Next.js `route.go` / `proxy.go` compilation).
 2. Applies `deploy/redis-ams3d.conf` (`50mb`, `allkeys-lru`, zero disk persistence) to `redis-server`.
 3. Creates `data/`, `data/uploads/`, `backups/`, and generates `.env` with cryptographic `AUTH_SECRET` and `ENCRYPTION_KEY` (preserving any existing `.env`).
-4. Runs `npm ci` + `npm run build` and installs `ams3d.service` on port `12222`.
+4. Runs `npm ci`, `go mod download`, + `npm run build` and installs `ams3d.service` on port `12222`.
 5. Opens firewall port `12222` (plus `80`/`443`), optionally configures Nginx reverse proxy, and verifies HTTP `200` health.
 
 > **Oracle Cloud Security List:** In OCI Networking → Virtual Cloud Networks → Security Lists → Ingress Rules, allow TCP port `12222` (or `80`/`443` when using Nginx + SSL).
@@ -47,7 +47,7 @@ For SCP / rsync uploads without git:
 
 What `update.sh` does:
 1. Takes an atomic WAL-safe SQLite snapshot in `backups/` (`sqlite3 .backup`) and retains the latest 10 backups.
-2. Pulls latest changes (`git pull --ff-only`), only runs `npm ci` if `package-lock.json` changed, and runs `npm run build` **before** touching the running service.
+2. Pulls latest changes (`git pull --ff-only`), only runs `npm ci` if `package-lock.json` changed, automatically installs Go (`>= go.mod` version for `amd64`/`arm64`) if missing/outdated, runs `go mod download`, and runs `npm run build` **before** touching the running service.
 3. Restarts `ams3d.service`, clears `ams3d:*` Redis cache keys, and verifies HTTP `200` on both `/api/settings/public` and `/`.
 
 ## 3. First Admin & Integrations Setup

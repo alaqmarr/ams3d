@@ -139,7 +139,7 @@ export function MetaHubClient({
   );
   const [pubCaption, setPubCaption] = useState(
     firstProd
-      ? `${firstProd.name} — custom extruded to order in Bengaluru by ${businessName} (${formatMoney(
+      ? `${firstProd.name}, printed to order in Bengaluru by ${businessName} (${formatMoney(
           firstProd.basePricePaise,
           currencySymbol
         )}).\n\nPersonalize colors & text or enquire on WhatsApp directly from our catalog (${firstProd.sku}).`
@@ -170,7 +170,7 @@ export function MetaHubClient({
   const [syncingAds, setSyncingAds] = useState(false);
   const [creatingAd, setCreatingAd] = useState(false);
   const [adName, setAdName] = useState(
-    firstProd ? `${firstProd.name} — Storefront Traffic` : "Custom 3D Showcase"
+    firstProd ? `${firstProd.name} Traffic` : "Custom 3D Campaign"
   );
   const [adObjective, setAdObjective] = useState<
     "OUTCOME_TRAFFIC" | "OUTCOME_SALES" | "OUTCOME_ENGAGEMENT" | "OUTCOME_LEADS"
@@ -196,7 +196,7 @@ export function MetaHubClient({
     if (p) {
       setPubImageUrl(p.images[0]?.url || "");
       setPubCaption(
-        `${p.name} — custom extruded to order in Bengaluru by ${businessName} (${formatMoney(
+        `${p.name}, printed to order in Bengaluru by ${businessName} (${formatMoney(
           p.basePricePaise,
           currencySymbol
         )}).\n\nPersonalize colors & text or enquire on WhatsApp directly from our catalog (${p.sku}).`
@@ -208,7 +208,7 @@ export function MetaHubClient({
     setAdProductId(id);
     const p = products.find((item) => item.id === id);
     if (p) {
-      setAdName(`${p.name} — Custom 3D Campaign`);
+      setAdName(`${p.name} Campaign`);
       setAdTargetUrl(`${siteUrl.replace(/\/+$/, "")}/products/${p.slug}`);
       setAdIgPermalink(p.instagramPostUrl || "");
     }
@@ -814,7 +814,7 @@ export function MetaHubClient({
                     }`}
                   >
                     <div className="font-semibold">
-                      {d.surface} — {d.ok ? "Connected" : "Action required"}
+                      {d.surface}: {d.ok ? "Connected" : "Action required"}
                     </div>
                     <div className="text-[var(--ink-muted)] mt-0.5 break-all">
                       {d.detail}
@@ -1139,7 +1139,7 @@ export function MetaHubClient({
                                       `Order or customize this piece directly here: ${siteUrl.replace(
                                         /\/+$/,
                                         ""
-                                      )}/products/${activeCommentPost.productSlug} — or message us on WhatsApp for custom colors!`
+                                      )}/products/${activeCommentPost.productSlug} or message us on WhatsApp for custom colors.`
                                     )
                                   }
                                 >

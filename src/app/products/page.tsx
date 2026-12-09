@@ -32,7 +32,7 @@ export default async function ProductsPage({
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "choosing a product, customizing dimensions/colors, or placing a bespoke catalog order"
+      "choosing a product, customizing sizes or colors, or placing a custom catalog order"
     )
   );
 
@@ -45,7 +45,7 @@ export default async function ProductsPage({
               Custom 3D print catalog
             </h1>
             <p className="mt-2.5 text-base text-[var(--ink-on-dark-muted)] max-w-2xl">
-              Configure your text, filament colors, or size and buy online—or message our print desk directly on WhatsApp for custom modifications.
+              Configure your text, filament colors, or size and buy online, or message our print desk on WhatsApp for custom changes.
             </p>
           </div>
           <a

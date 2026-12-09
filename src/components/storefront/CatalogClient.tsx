@@ -140,7 +140,7 @@ export function CatalogClient({
           <EmptyState
             icon={<IconCube size={22} />}
             title="No matching prints found"
-            description="Try clearing your search or category filter, or submit a bespoke custom 3D request."
+            description="Try clearing your search or category filter, or submit a custom 3D request."
           />
         </div>
       ) : (
