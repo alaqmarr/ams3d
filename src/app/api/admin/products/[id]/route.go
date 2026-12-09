@@ -62,6 +62,7 @@ func PUT(w http.ResponseWriter, r *http.Request) {
 		IsCustomizable      *bool   `json:"isCustomizable"`
 		Show3dPreview       *bool   `json:"show3dPreview"`
 		IsCultural          *bool   `json:"isCultural"`
+		CulturalTradition   string  `json:"culturalTradition"`
 		PreviewPreset       string  `json:"previewPreset"`
 		Featured            *bool   `json:"featured"`
 		Active              *bool   `json:"active"`
@@ -154,7 +155,7 @@ func PUT(w http.ResponseWriter, r *http.Request) {
 		UPDATE products SET
 			category_id = ?, name = ?, slug = ?, short_description = ?, description = ?,
 			base_price_paise = ?, compare_at_price_paise = ?, sku = ?, lead_time_days = ?, weight_grams = ?,
-			is_customizable = ?, show_3d_preview = ?, is_cultural = ?, preview_preset = ?, featured = ?, active = ?,
+			is_customizable = ?, show_3d_preview = ?, is_cultural = ?, cultural_tradition = ?, preview_preset = ?, featured = ?, active = ?,
 			seo_title = ?, seo_description = ?, instagram_post_url = ?, instagram_media_id = ?, meta_catalog_item_id = ?,
 			updated_at = ?
 		WHERE id = ?
@@ -162,7 +163,7 @@ func PUT(w http.ResponseWriter, r *http.Request) {
 		data.CategoryID, data.Name, slug, strings.TrimSpace(data.ShortDescription), strings.TrimSpace(data.Description),
 		*data.BasePricePaise, data.CompareAtPricePaise, strings.TrimSpace(data.SKU), lead, weight,
 		db.BoolToInt(isCust), db.BoolToInt(data.Show3dPreview != nil && *data.Show3dPreview),
-		db.BoolToInt(data.IsCultural != nil && *data.IsCultural), preset,
+		db.BoolToInt(data.IsCultural != nil && *data.IsCultural), strings.TrimSpace(data.CulturalTradition), preset,
 		db.BoolToInt(data.Featured != nil && *data.Featured), db.BoolToInt(active),
 		strings.TrimSpace(data.SeoTitle), strings.TrimSpace(data.SeoDescription),
 		strings.TrimSpace(data.InstagramPostUrl), strings.TrimSpace(data.InstagramMediaId),

@@ -4,10 +4,13 @@ import fs from "fs";
 import path from "path";
 import * as schema from "./schema";
 
+const CURRENT_SCHEMA_VERSION = 2;
+
 const globalForDb = globalThis as unknown as {
   __ams3dSqlite?: Database.Database;
   __ams3dDb?: BetterSQLite3Database<typeof schema>;
   __ams3dInitialized?: boolean;
+  __ams3dSchemaVersion?: number;
 };
 
 function resolveDbPath(): string {
@@ -78,6 +81,7 @@ function initializeTables(sqlite: Database.Database) {
       is_customizable INTEGER NOT NULL DEFAULT 1,
       show_3d_preview INTEGER NOT NULL DEFAULT 0,
       is_cultural INTEGER NOT NULL DEFAULT 0,
+      cultural_tradition TEXT NOT NULL DEFAULT '',
       preview_preset TEXT NOT NULL DEFAULT 'nameplate',
       featured INTEGER NOT NULL DEFAULT 0,
       active INTEGER NOT NULL DEFAULT 1,
@@ -183,6 +187,8 @@ function initializeTables(sqlite: Database.Database) {
       shipping_method_id TEXT,
       shipping_method_name TEXT NOT NULL,
       shipping_cost_paise INTEGER NOT NULL DEFAULT 0,
+      coupon_code TEXT NOT NULL DEFAULT '',
+      discount_paise INTEGER NOT NULL DEFAULT 0,
       subtotal_paise INTEGER NOT NULL,
       total_paise INTEGER NOT NULL,
       payment_method TEXT NOT NULL DEFAULT 'cod',
@@ -288,11 +294,126 @@ function initializeTables(sqlite: Database.Database) {
       updated_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_meta_campaigns_product ON meta_campaigns(product_id);
+
+    CREATE TABLE IF NOT EXISTS announcement_banners (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      badge TEXT NOT NULL DEFAULT '',
+      coupon_code TEXT NOT NULL DEFAULT '',
+      cta_label TEXT NOT NULL DEFAULT '',
+      cta_url TEXT NOT NULL DEFAULT '',
+      placement TEXT NOT NULL DEFAULT 'top_bar',
+      tone TEXT NOT NULL DEFAULT 'dark',
+      bg_color TEXT NOT NULL DEFAULT '#141413',
+      text_color TEXT NOT NULL DEFAULT '#FFFFFF',
+      starts_at INTEGER,
+      ends_at INTEGER,
+      show_countdown INTEGER NOT NULL DEFAULT 0,
+      dismissible INTEGER NOT NULL DEFAULT 1,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS coupons (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      discount_type TEXT NOT NULL DEFAULT 'percent',
+      discount_value INTEGER NOT NULL DEFAULT 10,
+      max_discount_paise INTEGER,
+      min_order_paise INTEGER NOT NULL DEFAULT 0,
+      starts_at INTEGER,
+      ends_at INTEGER,
+      max_total_uses INTEGER,
+      used_count INTEGER NOT NULL DEFAULT 0,
+      max_uses_per_user INTEGER,
+      first_order_only INTEGER NOT NULL DEFAULT 0,
+      cultural_only INTEGER NOT NULL DEFAULT 0,
+      applicable_category_ids_json TEXT NOT NULL DEFAULT '[]',
+      applicable_product_ids_json TEXT NOT NULL DEFAULT '[]',
+      auto_apply INTEGER NOT NULL DEFAULT 0,
+      show_in_checkout INTEGER NOT NULL DEFAULT 1,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS coupon_redemptions (
+      id TEXT PRIMARY KEY,
+      coupon_id TEXT NOT NULL REFERENCES coupons(id) ON DELETE CASCADE,
+      coupon_code TEXT NOT NULL,
+      order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+      order_number TEXT NOT NULL,
+      customer_email TEXT NOT NULL DEFAULT '',
+      customer_phone TEXT NOT NULL DEFAULT '',
+      discount_paise INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_coupon ON coupon_redemptions(coupon_id);
+    CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_email ON coupon_redemptions(coupon_id, customer_email);
+    CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_phone ON coupon_redemptions(coupon_id, customer_phone);
   `);
+}
+
+function ensureSchemaUpToDate(sqlite: Database.Database) {
+  initializeTables(sqlite);
+  const cols = sqlite.pragma("table_info(products)") as Array<{ name: string }>;
+  const colNames = new Set(cols.map((c) => c.name));
+  if (!colNames.has("show_3d_preview")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN show_3d_preview INTEGER NOT NULL DEFAULT 0;"
+    );
+  }
+  if (!colNames.has("is_cultural")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN is_cultural INTEGER NOT NULL DEFAULT 0;"
+    );
+  }
+  if (!colNames.has("instagram_post_url")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN instagram_post_url TEXT NOT NULL DEFAULT '';"
+    );
+  }
+  if (!colNames.has("instagram_media_id")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN instagram_media_id TEXT NOT NULL DEFAULT '';"
+    );
+  }
+  if (!colNames.has("meta_catalog_item_id")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN meta_catalog_item_id TEXT NOT NULL DEFAULT '';"
+    );
+  }
+  if (!colNames.has("cultural_tradition")) {
+    sqlite.exec(
+      "ALTER TABLE products ADD COLUMN cultural_tradition TEXT NOT NULL DEFAULT '';"
+    );
+  }
+
+  const orderCols = sqlite.pragma("table_info(orders)") as Array<{ name: string }>;
+  const orderColNames = new Set(orderCols.map((c) => c.name));
+  if (!orderColNames.has("coupon_code")) {
+    sqlite.exec(
+      "ALTER TABLE orders ADD COLUMN coupon_code TEXT NOT NULL DEFAULT '';"
+    );
+  }
+  if (!orderColNames.has("discount_paise")) {
+    sqlite.exec(
+      "ALTER TABLE orders ADD COLUMN discount_paise INTEGER NOT NULL DEFAULT 0;"
+    );
+  }
+  globalForDb.__ams3dInitialized = true;
+  globalForDb.__ams3dSchemaVersion = CURRENT_SCHEMA_VERSION;
 }
 
 export function getSqlite(): Database.Database {
   if (globalForDb.__ams3dSqlite) {
+    if (globalForDb.__ams3dSchemaVersion !== CURRENT_SCHEMA_VERSION) {
+      ensureSchemaUpToDate(globalForDb.__ams3dSqlite);
+    }
     return globalForDb.__ams3dSqlite;
   }
 
@@ -312,36 +433,8 @@ export function getSqlite(): Database.Database {
   sqlite.pragma("mmap_size = 134217728");
   sqlite.pragma("wal_autocheckpoint = 1000");
 
-  if (!globalForDb.__ams3dInitialized) {
-    initializeTables(sqlite);
-    const cols = sqlite.pragma("table_info(products)") as Array<{ name: string }>;
-    const colNames = new Set(cols.map((c) => c.name));
-    if (!colNames.has("show_3d_preview")) {
-      sqlite.exec(
-        "ALTER TABLE products ADD COLUMN show_3d_preview INTEGER NOT NULL DEFAULT 0;"
-      );
-    }
-    if (!colNames.has("is_cultural")) {
-      sqlite.exec(
-        "ALTER TABLE products ADD COLUMN is_cultural INTEGER NOT NULL DEFAULT 0;"
-      );
-    }
-    if (!colNames.has("instagram_post_url")) {
-      sqlite.exec(
-        "ALTER TABLE products ADD COLUMN instagram_post_url TEXT NOT NULL DEFAULT '';"
-      );
-    }
-    if (!colNames.has("instagram_media_id")) {
-      sqlite.exec(
-        "ALTER TABLE products ADD COLUMN instagram_media_id TEXT NOT NULL DEFAULT '';"
-      );
-    }
-    if (!colNames.has("meta_catalog_item_id")) {
-      sqlite.exec(
-        "ALTER TABLE products ADD COLUMN meta_catalog_item_id TEXT NOT NULL DEFAULT '';"
-      );
-    }
-    globalForDb.__ams3dInitialized = true;
+  if (globalForDb.__ams3dSchemaVersion !== CURRENT_SCHEMA_VERSION) {
+    ensureSchemaUpToDate(sqlite);
   }
 
   globalForDb.__ams3dSqlite = sqlite;

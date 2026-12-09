@@ -9,18 +9,56 @@ import { MapPinPicker, type MapLocationValue } from "@/components/ui/MapPinPicke
 import { Badge } from "@/components/ui/Primitives";
 import {
   IconCheck,
+  IconClose,
   IconCopy,
   IconMapPin,
+  IconTag,
   IconTruck,
   IconWhatsApp,
 } from "@/components/ui/Icons";
+import { PromoStripBanner } from "./AnnouncementBar";
 import { useCart } from "@/lib/cart-context";
 import { formatMoney } from "@/lib/format";
 import { buildCartEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { PincodeValidationResult } from "@/lib/pincode";
+import type { PublicBanner } from "@/lib/promotions";
 import type { SiteConfig } from "@/lib/settings";
 
-export function CheckoutClient({ config }: { config: SiteConfig }) {
+interface PublicCouponOffer {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  discountType: "percent" | "fixed" | "free_shipping";
+  discountValue: number;
+  maxDiscountPaise: number | null;
+  minOrderPaise: number;
+  endsAt: string | null;
+  maxTotalUses: number | null;
+  usedCount: number;
+  remainingUses?: number | null;
+  maxUsesPerUser: number | null;
+  firstOrderOnly: boolean;
+  culturalOnly: boolean;
+  autoApply: boolean;
+}
+
+interface AppliedCouponState {
+  code: string;
+  title: string;
+  message: string;
+  discountPaise: number;
+  shippingDiscountPaise: number;
+  totalSavingsPaise: number;
+}
+
+export function CheckoutClient({
+  config,
+  checkoutBanners = [],
+}: {
+  config: SiteConfig;
+  checkoutBanners?: PublicBanner[];
+}) {
   const { items, subtotalPaise, clearCart, hydrated } = useCart();
   const currency = config.brand.currencySymbol;
 
@@ -59,8 +97,18 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
   const [confirmedOrder, setConfirmedOrder] = useState<{
     orderNumber: string;
     totalPaise: number;
+    couponCode?: string;
+    discountPaise?: number;
     shippingMethodName: string;
   } | null>(null);
+
+  // Dynamic Coupons State
+  const [availableOffers, setAvailableOffers] = useState<PublicCouponOffer[]>([]);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponState | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [manualRemovedCoupon, setManualRemovedCoupon] = useState(false);
 
   const validatePin = async (code: string) => {
     const clean = code.trim();
@@ -143,7 +191,161 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
     pinValidation?.shippingMethods.find((m) => m.id === selectedShippingId) ||
     null;
   const shippingCostPaise = selectedMethod ? selectedMethod.costPaise : 0;
-  const totalPaise = subtotalPaise + shippingCostPaise;
+
+  const evaluateCouponCode = async (
+    rawCode: string,
+    silent = false
+  ): Promise<boolean> => {
+    const code = rawCode.trim().toUpperCase();
+    if (!code || items.length === 0) return false;
+    if (!silent) {
+      setApplyingCoupon(true);
+      setCouponError("");
+    }
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          customerEmail: customerEmail.trim(),
+          customerPhone: customerPhone.trim(),
+          subtotalPaise,
+          shippingCostPaise,
+          items: items.map((item) => ({
+            productId: item.productId,
+            variantId: item.variantId,
+            colorId: item.colorId,
+            quantity: item.quantity,
+            customizations: Object.fromEntries(
+              item.customizations.map((c) => [
+                c.fieldKey,
+                c.value === "true" ? true : c.value === "false" ? false : c.value,
+              ])
+            ),
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        if (!silent) {
+          setCouponError(data.message || "Promo code cannot be applied.");
+        }
+        setAppliedCoupon((prev) => (prev?.code === code ? null : prev));
+        return false;
+      }
+
+      setAppliedCoupon({
+        code: data.coupon?.code || code,
+        title: data.coupon?.title || code,
+        message: data.message,
+        discountPaise: data.discountPaise || 0,
+        shippingDiscountPaise: data.shippingDiscountPaise || 0,
+        totalSavingsPaise: data.totalSavingsPaise || 0,
+      });
+      setCouponInput(data.coupon?.code || code);
+      setCouponError("");
+      if (!silent) {
+        sileo.success({ title: data.message });
+      }
+      return true;
+    } catch {
+      if (!silent) {
+        setCouponError("Unable to verify promo code right now.");
+      }
+      return false;
+    } finally {
+      if (!silent) {
+        setApplyingCoupon(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    let activeFlag = true;
+    fetch("/api/coupons/validate")
+      .then((res) => (res.ok ? res.json() : { coupons: [] }))
+      .then((d) => {
+        if (!activeFlag) return;
+        setAvailableOffers(d.coupons || []);
+      })
+      .catch(() => {});
+    return () => {
+      activeFlag = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || items.length === 0) return;
+    const autoCandidate = !appliedCoupon && !manualRemovedCoupon
+      ? availableOffers.find((o) => o.autoApply)
+      : null;
+    const targetCode = appliedCoupon?.code || autoCandidate?.code || "";
+    if (!targetCode) return;
+
+    let cancelled = false;
+    fetch("/api/coupons/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: targetCode,
+        customerEmail: customerEmail.trim(),
+        customerPhone: customerPhone.trim(),
+        subtotalPaise,
+        shippingCostPaise,
+        items: items.map((item) => ({
+          productId: item.productId,
+          variantId: item.variantId,
+          colorId: item.colorId,
+          quantity: item.quantity,
+          customizations: Object.fromEntries(
+            item.customizations.map((c) => [
+              c.fieldKey,
+              c.value === "true" ? true : c.value === "false" ? false : c.value,
+            ])
+          ),
+        })),
+      }),
+    })
+      .then(async (res) => {
+        if (cancelled) return;
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          setAppliedCoupon({
+            code: data.coupon?.code || targetCode,
+            title: data.coupon?.title || targetCode,
+            message: data.message,
+            discountPaise: data.discountPaise || 0,
+            shippingDiscountPaise: data.shippingDiscountPaise || 0,
+            totalSavingsPaise: data.totalSavingsPaise || 0,
+          });
+          setCouponInput(data.coupon?.code || targetCode);
+          setCouponError("");
+        } else if (appliedCoupon?.code === targetCode) {
+          setAppliedCoupon(null);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    hydrated,
+    subtotalPaise,
+    shippingCostPaise,
+    customerEmail,
+    customerPhone,
+    availableOffers.length,
+  ]);
+
+  const itemDiscountPaise = appliedCoupon?.discountPaise || 0;
+  const shippingDiscountPaise = appliedCoupon?.shippingDiscountPaise || 0;
+  const totalSavingsPaise = itemDiscountPaise + shippingDiscountPaise;
+  const netSubtotalPaise = Math.max(0, subtotalPaise - itemDiscountPaise);
+  const netShippingPaise = Math.max(0, shippingCostPaise - shippingDiscountPaise);
+  const totalPaise = netSubtotalPaise + netShippingPaise;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,6 +375,7 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
         formattedMapAddress: pinCoords.formattedAddress,
         shippingMethodId: selectedMethod.id,
         paymentMethod,
+        couponCode: appliedCoupon?.code || "",
         customerNotes,
         items: items.map((item) => ({
           productId: item.productId,
@@ -206,6 +409,8 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
       setConfirmedOrder({
         orderNumber: data.orderNumber,
         totalPaise: data.totalPaise,
+        couponCode: data.couponCode,
+        discountPaise: data.discountPaise,
         shippingMethodName: data.shippingMethodName,
       });
       sileo.success({
@@ -257,6 +462,11 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
 
         <div className="text-sm text-[var(--ink-muted)]">
           Total: <strong className="font-mono text-[var(--ink)]">{formatMoney(confirmedOrder.totalPaise, currency)}</strong> · {confirmedOrder.shippingMethodName}
+          {confirmedOrder.couponCode && confirmedOrder.discountPaise ? (
+            <span className="block text-xs font-mono text-[var(--ok)] mt-1">
+              Promo {confirmedOrder.couponCode} saved {formatMoney(confirmedOrder.discountPaise, currency)}
+            </span>
+          ) : null}
         </div>
 
         {paymentMethod === "upi_manual" && config.shipping.upiId && (
@@ -315,6 +525,7 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
     >
       {/* Left: Customer, Map Pin, PIN Code & Shipping */}
       <div className="lg:col-span-7 flex flex-col gap-6 min-w-0">
+        {checkoutBanners.length > 0 && <PromoStripBanner banners={checkoutBanners} />}
         {/* 1. Customer Contact */}
         <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 flex flex-col gap-4">
           <h2 className="font-display font-semibold text-xl text-[var(--ink)]">
@@ -605,6 +816,121 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
           ))}
         </div>
 
+        {/* Promo / Coupon Engine */}
+        <div className="pt-4 border-t border-[var(--border)] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-[var(--ink)] inline-flex items-center gap-1.5">
+              <IconTag size={15} className="text-[var(--accent)]" />
+              <span>Promo or offer code</span>
+            </span>
+            {appliedCoupon && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedCoupon(null);
+                  setCouponInput("");
+                  setCouponError("");
+                  setManualRemovedCoupon(true);
+                }}
+                className="text-xs text-[var(--ink-muted)] hover:text-[var(--danger)] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <IconClose size={12} />
+                Remove
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-stretch gap-2">
+            <input
+              type="text"
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              placeholder="ENTER CODE"
+              aria-label="Promo code"
+              className="flex-1 min-h-[40px] px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-sm uppercase text-[var(--ink)]"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              loading={applyingCoupon}
+              onClick={() => {
+                setManualRemovedCoupon(false);
+                void evaluateCouponCode(couponInput, false);
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+
+          {appliedCoupon && (
+            <div className="rounded-[var(--radius-sm)] bg-[var(--ok-soft)] border border-[var(--ok)]/25 px-3 py-2 text-xs text-[var(--ink)] flex items-center justify-between gap-2">
+              <span className="font-medium">{appliedCoupon.message}</span>
+              <span className="font-mono font-bold text-[var(--ok)] shrink-0">
+                -{formatMoney(totalSavingsPaise, currency)}
+              </span>
+            </div>
+          )}
+
+          {couponError && (
+            <div className="rounded-[var(--radius-sm)] bg-[var(--danger-soft)] border border-[var(--danger)]/25 px-3 py-2 text-xs text-[var(--danger)]">
+              {couponError}
+            </div>
+          )}
+
+          {availableOffers.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono uppercase tracking-wide text-[var(--ink-muted)]">
+                Available offers
+              </div>
+              <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto scroll-contain pr-0.5">
+                {availableOffers.map((offer) => {
+                  const isCurrent = appliedCoupon?.code === offer.code;
+                  const summaryBadge =
+                    offer.discountType === "percent"
+                      ? `${offer.discountValue}% OFF`
+                      : offer.discountType === "fixed"
+                      ? `${formatMoney(offer.discountValue, currency)} OFF`
+                      : "FREE SHIPPING";
+                  return (
+                    <button
+                      key={offer.id}
+                      type="button"
+                      onClick={() => {
+                        setManualRemovedCoupon(false);
+                        setCouponInput(offer.code);
+                        void evaluateCouponCode(offer.code, false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-[var(--radius-sm)] border transition-colors cursor-pointer ${
+                        isCurrent
+                          ? "border-[var(--ok)] bg-[var(--ok-soft)]"
+                          : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-xs text-[var(--ink)]">
+                          {offer.code} · {summaryBadge}
+                        </span>
+                        {offer.maxTotalUses && offer.remainingUses !== undefined && offer.remainingUses !== null && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
+                            {offer.remainingUses}/{offer.maxTotalUses} left
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
+                        {offer.description || offer.title}
+                        {offer.minOrderPaise > 0
+                          ? ` · Min ${formatMoney(offer.minOrderPaise, currency)}`
+                          : ""}
+                        {offer.firstOrderOnly ? " · 1st order only" : ""}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="pt-4 border-t border-[var(--border)] space-y-2 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-[var(--ink-muted)]">Items subtotal</span>
@@ -612,15 +938,23 @@ export function CheckoutClient({ config }: { config: SiteConfig }) {
               {formatMoney(subtotalPaise, currency)}
             </span>
           </div>
+          {totalSavingsPaise > 0 && (
+            <div className="flex items-center justify-between text-[var(--ok)]">
+              <span>Promo savings ({appliedCoupon?.code})</span>
+              <span className="font-mono font-semibold tabular-nums">
+                -{formatMoney(totalSavingsPaise, currency)}
+              </span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-[var(--ink-muted)]">
               Shipping ({selectedMethod ? selectedMethod.name : "Verify PIN"})
             </span>
             <span className="font-mono tabular-nums">
               {selectedMethod
-                ? shippingCostPaise === 0
+                ? netShippingPaise === 0
                   ? "Free"
-                  : formatMoney(shippingCostPaise, currency)
+                  : formatMoney(netShippingPaise, currency)
                 : "—"}
             </span>
           </div>

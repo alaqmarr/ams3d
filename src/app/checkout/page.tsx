@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CheckoutClient } from "@/components/storefront/CheckoutClient";
+import { getActiveBanners } from "@/lib/promotions";
 import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const config = await getSiteConfig();
+  const [config, checkoutBanners] = await Promise.all([
+    getSiteConfig(),
+    getActiveBanners("checkout_notice"),
+  ]);
 
   return (
     <StorefrontShell config={config}>
@@ -26,7 +30,7 @@ export default async function CheckoutPage() {
           </p>
         </div>
 
-        <CheckoutClient config={config} />
+        <CheckoutClient config={config} checkoutBanners={checkoutBanners} />
       </section>
     </StorefrontShell>
   );

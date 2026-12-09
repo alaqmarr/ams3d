@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { HeroShowcase } from "@/components/storefront/HeroShowcase";
 import { FilamentAtelierWall } from "@/components/storefront/FilamentAtelierWall";
@@ -15,6 +16,7 @@ import {
   getActiveProducts,
 } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
+import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
 import {
   buildGeneralEnquiryMessage,
@@ -23,6 +25,20 @@ import {
 } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return buildPageMetadata({
+    config,
+    title:
+      config.seo.metaTitle ||
+      `${config.brand.businessName} | Custom 3D Printing`,
+    description: config.seo.metaDescription,
+    path: "/",
+    ogImagePath: config.seo.ogImageUrl || "/opengraph-image",
+    absoluteTitle: true,
+  });
+}
 
 export default async function HomePage() {
   const [
@@ -82,27 +98,38 @@ export default async function HomePage() {
     ...(config.contact.youtubeUrl ? [config.contact.youtubeUrl] : []),
   ];
 
-  const baseSiteUrl = (config.seo.siteUrl || "https://ams4printing.com").replace(
-    /\/+$/,
-    ""
-  );
-  const logoFullUrl = config.brand.logoUrl
-    ? config.brand.logoUrl.startsWith("http")
-      ? config.brand.logoUrl
-      : `${baseSiteUrl}${config.brand.logoUrl}`
-    : `${baseSiteUrl}/brand/ams3d-logo-light.jpg`;
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
+  const logoFullUrl = toAbsoluteUrl(baseSiteUrl, "/icons/icon-512.png");
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    url: `${baseSiteUrl}/`,
+    name: config.brand.businessName,
+    alternateName: ["AMS3D", "AMS4Printing", ...(config.contact.instagramHandles || [])],
+    inLanguage: "en-IN",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${baseSiteUrl}/products?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
 
   const orgJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "LocalBusiness"],
     name: config.brand.businessName,
-    url: config.seo.siteUrl,
+    url: `${baseSiteUrl}/`,
     logo: {
       "@type": "ImageObject",
       url: logoFullUrl,
+      width: 512,
+      height: 512,
     },
+    image: logoFullUrl,
     email: config.contact.email,
     telephone: config.contact.phone,
+    areaServed: "IN",
     ...(sameAs.length > 0 ? { sameAs } : {}),
     address: {
       "@type": "PostalAddress",
@@ -118,7 +145,8 @@ export default async function HomePage() {
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "Cultural 3D editions, custom family entrance plaques, or festive Diwali gift batches"
+      config.cultural.whatsappPrompt ||
+        "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting"
     )
   );
 
@@ -132,6 +160,10 @@ export default async function HomePage() {
 
   return (
     <StorefrontShell config={config}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
@@ -316,97 +348,92 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Framed Cultural Editions Showcase Pavilion */}
-      <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
-        <Reveal>
-          <div className="w-full rounded-[var(--radius-lg)] bg-[#141210] text-white p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center shadow-[var(--shadow-md)]">
-          <div className="lg:col-span-5 flex flex-col justify-between gap-7 min-w-0">
-            <div>
-              <span className="font-mono text-xs text-[var(--accent)]">
-                Cultural Collection · {culturalProducts.length} items
-              </span>
-              <h2 className="mt-3 font-editorial text-4xl sm:text-5xl xl:text-[3.75rem] text-white leading-[1.04]">
-                Cultural prints, lamps &amp; heritage plaques
-              </h2>
-              <p className="mt-4 text-base text-[var(--ink-on-dark-muted)] leading-relaxed max-w-[48ch]">
-                Printed at 0.12 mm layer detail in sandstone alabaster, walnut composite, and silk gold. Order standard pieces online or message us on WhatsApp for custom family names and festive bulk orders.
-              </p>
+      {/* 4. Framed Multi-Faith Cultural Editions Showcase Pavilion */}
+      {config.cultural.enabled && (
+        <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">
+          <Reveal>
+            <div className="w-full rounded-[var(--radius-lg)] bg-[#141210] text-white p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center shadow-[var(--shadow-md)]">
+              <div className="lg:col-span-5 flex flex-col justify-between gap-7 min-w-0">
+                <div>
+                  <span className="font-mono text-xs text-[var(--accent)]">
+                    {config.cultural.eyebrow || "All Faiths & Cultural Heritage"} · {culturalProducts.length} items
+                  </span>
+                  <h2 className="mt-3 font-editorial text-4xl sm:text-5xl xl:text-[3.75rem] text-white leading-[1.04]">
+                    {config.cultural.homeHeading}
+                  </h2>
+                  <p className="mt-4 text-base text-[var(--ink-on-dark-muted)] leading-relaxed max-w-[48ch]">
+                    {config.cultural.homeBody}
+                  </p>
+                  {config.cultural.traditions?.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {config.cultural.traditions.slice(0, 6).map((tr) => (
+                        <span
+                          key={tr.id}
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/85 border border-white/10"
+                        >
+                          {tr.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link href="/cultural">
+                    <Button variant="accent" size="lg">
+                      <span>{config.cultural.homeCtaLabel || "Explore Cultural Collection"}</span>
+                      <IconArrowRight size={16} />
+                    </Button>
+                  </Link>
+                  <a href={culturalWaUrl} target="_blank" rel="noopener noreferrer">
+                    <Button variant="whatsapp" size="lg">
+                      <IconWhatsApp size={17} />
+                      <span>WhatsApp Cultural Order</span>
+                    </Button>
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                {(culturalProducts.length > 0
+                  ? culturalProducts.slice(0, 3)
+                  : showcaseProducts.slice(0, 3)
+                ).map((item) => {
+                  const matchedTradition = config.cultural.traditions.find(
+                    (t) => t.id === item.culturalTradition
+                  );
+                  const imgSrc =
+                    item.images[0]?.url ||
+                    config.cultural.heroImageUrl ||
+                    "/showcase/cultural-plaque.jpg";
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/products/${item.slug}`}
+                      className="group relative aspect-[4/3] sm:aspect-[4/5] rounded-[var(--radius-md)] overflow-hidden bg-black/40 border border-white/10"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={item.images[0]?.alt || item.name}
+                        className="img-zoom w-full h-full object-cover"
+                      />
+                      <div className="cultural-scrim absolute inset-0 pointer-events-none" />
+                      <div className="absolute bottom-4 left-4 right-4 text-white">
+                        <div className="font-display font-semibold text-base line-clamp-1">
+                          {item.name}
+                        </div>
+                        <div className="text-xs text-white/75 line-clamp-1">
+                          {matchedTradition?.label || item.categoryName || "Custom Heritage Edition"}
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link href="/cultural">
-                <Button variant="accent" size="lg">
-                  <span>Enter Cultural Tab</span>
-                  <IconArrowRight size={16} />
-                </Button>
-              </Link>
-              <a href={culturalWaUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="whatsapp" size="lg">
-                  <IconWhatsApp size={17} />
-                  <span>WhatsApp Cultural Order</span>
-                </Button>
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <Link
-              href="/products/sculpted-ganesha-mandir-murti"
-              className="group relative aspect-[4/3] sm:aspect-[4/5] rounded-[var(--radius-md)] overflow-hidden bg-black/40 border border-white/10"
-            >
-              <img
-                src="/showcase/cultural-ganesha.jpg"
-                alt="Sculpted Ganesha Mandir Murti in sandstone and silk gold"
-                className="img-zoom w-full h-full object-cover"
-              />
-              <div className="cultural-scrim absolute inset-0 pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <div className="font-display font-semibold text-base">
-                  Mandir Murtis
-                </div>
-                <div className="text-xs text-white/75">Alabaster &amp; Gold</div>
-              </div>
-            </Link>
-
-            <Link
-              href="/products/lotus-mandala-festive-diya-lantern"
-              className="group relative aspect-[4/3] sm:aspect-[4/5] rounded-[var(--radius-md)] overflow-hidden bg-black/40 border border-white/10"
-            >
-              <img
-                src="/showcase/cultural-diya-lamp.jpg"
-                alt="Lotus Mandala Festive Diya Lantern"
-                className="img-zoom w-full h-full object-cover"
-              />
-              <div className="cultural-scrim absolute inset-0 pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <div className="font-display font-semibold text-base">
-                  Mandala Diya Light
-                </div>
-                <div className="text-xs text-white/75">Shadow-cast PETG</div>
-              </div>
-            </Link>
-
-            <Link
-              href="/products/classical-temple-shikhara-model"
-              className="group relative aspect-[4/3] sm:aspect-[4/5] rounded-[var(--radius-md)] overflow-hidden bg-black/40 border border-white/10"
-            >
-              <img
-                src="/showcase/cultural-temple.jpg"
-                alt="Classical Temple Shikhara Architectural Model"
-                className="img-zoom w-full h-full object-cover"
-              />
-              <div className="cultural-scrim absolute inset-0 pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <div className="font-display font-semibold text-base">
-                  Shikhara Miniatures
-                </div>
-                <div className="text-xs text-white/75">0.12 mm architecture</div>
-              </div>
-            </Link>
-          </div>
-          </div>
-        </Reveal>
-      </section>
+          </Reveal>
+        </section>
+      )}
 
       {/* 5. Interactive Dark Filament Specification Bench (Separated Card) */}
       {colors.length > 0 && (

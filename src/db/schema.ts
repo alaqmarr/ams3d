@@ -80,6 +80,7 @@ export const products = sqliteTable(
     isCultural: integer("is_cultural", { mode: "boolean" })
       .notNull()
       .default(false),
+    culturalTradition: text("cultural_tradition").notNull().default(""),
     previewPreset: text("preview_preset", {
       enum: ["nameplate", "keychain", "stand", "lamp", "planter", "general"],
     })
@@ -235,6 +236,8 @@ export const orders = sqliteTable(
     shippingMethodId: text("shipping_method_id"),
     shippingMethodName: text("shipping_method_name").notNull(),
     shippingCostPaise: integer("shipping_cost_paise").notNull().default(0),
+    couponCode: text("coupon_code").notNull().default(""),
+    discountPaise: integer("discount_paise").notNull().default(0),
     subtotalPaise: integer("subtotal_paise").notNull(),
     totalPaise: integer("total_paise").notNull(),
     paymentMethod: text("payment_method", { enum: ["cod", "upi_manual"] })
@@ -398,4 +401,102 @@ export const metaCampaigns = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [index("idx_meta_campaigns_product").on(table.productId)]
+);
+
+export const announcementBanners = sqliteTable("announcement_banners", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  badge: text("badge").notNull().default(""),
+  couponCode: text("coupon_code").notNull().default(""),
+  ctaLabel: text("cta_label").notNull().default(""),
+  ctaUrl: text("cta_url").notNull().default(""),
+  placement: text("placement", {
+    enum: ["top_bar", "hero_strip", "checkout_notice"],
+  })
+    .notNull()
+    .default("top_bar"),
+  tone: text("tone", {
+    enum: ["dark", "accent", "emerald", "gold", "custom"],
+  })
+    .notNull()
+    .default("dark"),
+  bgColor: text("bg_color").notNull().default("#141413"),
+  textColor: text("text_color").notNull().default("#FFFFFF"),
+  startsAt: integer("starts_at", { mode: "timestamp" }),
+  endsAt: integer("ends_at", { mode: "timestamp" }),
+  showCountdown: integer("show_countdown", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  dismissible: integer("dismissible", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+export const coupons = sqliteTable("coupons", {
+  id: text("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  discountType: text("discount_type", {
+    enum: ["percent", "fixed", "free_shipping"],
+  })
+    .notNull()
+    .default("percent"),
+  discountValue: integer("discount_value").notNull().default(10),
+  maxDiscountPaise: integer("max_discount_paise"),
+  minOrderPaise: integer("min_order_paise").notNull().default(0),
+  startsAt: integer("starts_at", { mode: "timestamp" }),
+  endsAt: integer("ends_at", { mode: "timestamp" }),
+  maxTotalUses: integer("max_total_uses"),
+  usedCount: integer("used_count").notNull().default(0),
+  maxUsesPerUser: integer("max_uses_per_user"),
+  firstOrderOnly: integer("first_order_only", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  culturalOnly: integer("cultural_only", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  applicableCategoryIdsJson: text("applicable_category_ids_json")
+    .notNull()
+    .default("[]"),
+  applicableProductIdsJson: text("applicable_product_ids_json")
+    .notNull()
+    .default("[]"),
+  autoApply: integer("auto_apply", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  showInCheckout: integer("show_in_checkout", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+export const couponRedemptions = sqliteTable(
+  "coupon_redemptions",
+  {
+    id: text("id").primaryKey(),
+    couponId: text("coupon_id")
+      .notNull()
+      .references(() => coupons.id, { onDelete: "cascade" }),
+    couponCode: text("coupon_code").notNull(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    orderNumber: text("order_number").notNull(),
+    customerEmail: text("customer_email").notNull().default(""),
+    customerPhone: text("customer_phone").notNull().default(""),
+    discountPaise: integer("discount_paise").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("idx_coupon_redemptions_coupon").on(table.couponId),
+    index("idx_coupon_redemptions_email").on(table.couponId, table.customerEmail),
+    index("idx_coupon_redemptions_phone").on(table.couponId, table.customerPhone),
+  ]
 );

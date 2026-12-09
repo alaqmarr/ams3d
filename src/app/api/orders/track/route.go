@@ -32,21 +32,21 @@ func POST(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var id, dbNum, status, payMethod, payStatus, custName, custEmail, custPhone string
-	var city, state, pin, shipName, trackNum, trackURL string
-	var shipCost, subTotal, total int
+	var city, state, pin, shipName, couponCode, trackNum, trackURL string
+	var shipCost, discountP, subTotal, total int
 	var lat, lng sql.NullFloat64
 	var createdSec, updatedSec int64
 
 	err = conn.QueryRow(`
 		SELECT id, order_number, status, payment_method, payment_status,
 			customer_name, customer_email, customer_phone, city, state, pincode,
-			shipping_method_name, shipping_cost_paise, subtotal_paise, total_paise,
+			shipping_method_name, shipping_cost_paise, coupon_code, discount_paise, subtotal_paise, total_paise,
 			tracking_number, tracking_url, lat, lng, created_at, updated_at
 		FROM orders WHERE order_number = ? LIMIT 1
 	`, orderNum).Scan(
 		&id, &dbNum, &status, &payMethod, &payStatus,
 		&custName, &custEmail, &custPhone, &city, &state, &pin,
-		&shipName, &shipCost, &subTotal, &total,
+		&shipName, &shipCost, &couponCode, &discountP, &subTotal, &total,
 		&trackNum, &trackURL, &lat, &lng, &createdSec, &updatedSec,
 	)
 	if err != nil {
@@ -115,6 +115,8 @@ func POST(w http.ResponseWriter, r *http.Request) {
 			"pincode":            pin,
 			"shippingMethodName": shipName,
 			"shippingCostPaise":  shipCost,
+			"couponCode":         couponCode,
+			"discountPaise":      discountP,
 			"subtotalPaise":      subTotal,
 			"totalPaise":         total,
 			"trackingNumber":     trackNum,

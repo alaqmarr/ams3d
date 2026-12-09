@@ -13,6 +13,7 @@ import (
 	"ams3d/internal/catalog"
 	"ams3d/internal/db"
 	"ams3d/internal/httpx"
+	"ams3d/internal/promotions"
 	"ams3d/internal/storage"
 )
 
@@ -113,6 +114,9 @@ func POST(w http.ResponseWriter, r *http.Request) {
 			err = execInIDs(conn, `UPDATE products SET active = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, db.BoolToInt(asBool(body.Data, "active")), now)
 		case "set_cultural":
 			err = execInIDs(conn, `UPDATE products SET is_cultural = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, db.BoolToInt(asBool(body.Data, "isCultural")), now)
+		case "set_cultural_tradition":
+			trad := strings.TrimSpace(asString(body.Data, "culturalTradition"))
+			err = execInIDs(conn, `UPDATE products SET cultural_tradition = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, trad, now)
 		case "set_featured":
 			err = execInIDs(conn, `UPDATE products SET featured = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, db.BoolToInt(asBool(body.Data, "featured")), now)
 		case "set_3d_preview":
@@ -350,6 +354,40 @@ func POST(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		httpx.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "affected": removed})
+
+	case "banners":
+		switch body.Action {
+		case "delete":
+			err = execInIDs(conn, `DELETE FROM announcement_banners WHERE id IN (%s)`, body.IDs)
+		case "set_active":
+			err = execInIDs(conn, `UPDATE announcement_banners SET active = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, db.BoolToInt(asBool(body.Data, "active")), now)
+		default:
+			httpx.WriteError(w, http.StatusBadRequest, "Unsupported banner action")
+			return
+		}
+		if err != nil {
+			httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		promotions.InvalidatePromoCaches(r.Context())
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "affected": len(body.IDs)})
+
+	case "coupons":
+		switch body.Action {
+		case "delete":
+			err = execInIDs(conn, `DELETE FROM coupons WHERE id IN (%s)`, body.IDs)
+		case "set_active":
+			err = execInIDs(conn, `UPDATE coupons SET active = ?, updated_at = ? WHERE id IN (%s)`, body.IDs, db.BoolToInt(asBool(body.Data, "active")), now)
+		default:
+			httpx.WriteError(w, http.StatusBadRequest, "Unsupported coupon action")
+			return
+		}
+		if err != nil {
+			httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		promotions.InvalidatePromoCaches(r.Context())
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "affected": len(body.IDs)})
 
 	default:
 		httpx.WriteError(w, http.StatusBadRequest, "Unknown entity")

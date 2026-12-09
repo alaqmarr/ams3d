@@ -4,6 +4,7 @@ import { asc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, filamentColors } from "@/db/schema";
 import { getProductById } from "@/lib/catalog";
+import { getSiteConfig } from "@/lib/settings";
 import { ProductEditorClient } from "@/components/admin/ProductEditorClient";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export default async function EditProductPage({
 }) {
   const { id } = await params;
   const db = getDb();
-  const [product, cats, colors] = await Promise.all([
+  const [product, cats, colors, config] = await Promise.all([
     getProductById(id),
     Promise.resolve(
       db.select().from(categories).orderBy(asc(categories.sortOrder)).all()
@@ -27,6 +28,7 @@ export default async function EditProductPage({
         .orderBy(asc(filamentColors.sortOrder))
         .all()
     ),
+    getSiteConfig(),
   ]);
 
   if (!product) {
@@ -38,6 +40,7 @@ export default async function EditProductPage({
       initialProduct={product}
       categories={cats}
       colors={colors}
+      culturalTraditions={config.cultural.traditions}
     />
   );
 }

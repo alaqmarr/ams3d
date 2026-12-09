@@ -89,6 +89,29 @@ type SeoConfig struct {
 	OgImageUrl      string `json:"ogImageUrl"`
 }
 
+type CulturalTradition struct {
+	ID          string   `json:"id"`
+	Label       string   `json:"label"`
+	Description string   `json:"description"`
+	Keywords    []string `json:"keywords"`
+}
+
+type CulturalConfig struct {
+	Enabled        bool                `json:"enabled"`
+	NavLabel       string              `json:"navLabel"`
+	Eyebrow        string              `json:"eyebrow"`
+	HeroTitle      string              `json:"heroTitle"`
+	HeroSubtitle   string              `json:"heroSubtitle"`
+	HeroImageUrl   string              `json:"heroImageUrl"`
+	HeroStripLeft  string              `json:"heroStripLeft"`
+	HeroStripRight string              `json:"heroStripRight"`
+	WhatsappPrompt string              `json:"whatsappPrompt"`
+	HomeHeading    string              `json:"homeHeading"`
+	HomeBody       string              `json:"homeBody"`
+	HomeCtaLabel   string              `json:"homeCtaLabel"`
+	Traditions     []CulturalTradition `json:"traditions"`
+}
+
 type ShippingConfig struct {
 	StudioOriginPincode string `json:"studioOriginPincode"`
 	DefaultCountry      string `json:"defaultCountry"`
@@ -103,6 +126,7 @@ type SiteConfig struct {
 	Theme    ThemeConfig    `json:"theme"`
 	Homepage HomepageConfig `json:"homepage"`
 	Seo      SeoConfig      `json:"seo"`
+	Cultural CulturalConfig `json:"cultural"`
 	Shipping ShippingConfig `json:"shipping"`
 }
 
@@ -188,6 +212,28 @@ func DefaultSiteConfig() SiteConfig {
 			Keywords:        "AMS 3D Printing, custom 3D printing, personalized 3D nameplates, custom 3D gifts, 3D print service India",
 			OgImageUrl:      "",
 		},
+		Cultural: CulturalConfig{
+			Enabled:        true,
+			NavLabel:       "Cultural",
+			Eyebrow:        "All Faiths & Cultural Heritage",
+			HeroTitle:      "Cultural & faith-inspired 3D prints",
+			HeroSubtitle:   "Custom calligraphy frames, sacred symbols, festive lanterns, family entrance plaques, and keepsakes crafted across Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
+			HeroImageUrl:   "/showcase/cultural-plaque.jpg",
+			HeroStripLeft:  "0.12 mm layer detail · Matte alabaster, walnut composite & silk gold",
+			HeroStripRight: "Custom scripts, family names & festive bulk orders via WhatsApp",
+			WhatsappPrompt: "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting",
+			HomeHeading:    "Cultural, faith & heritage 3D prints",
+			HomeBody:       "Custom calligraphy plaques, festive lanterns, sacred keepsakes, and family nameplates across all traditions—printed at 0.12 mm detail in alabaster, walnut composite, and silk gold.",
+			HomeCtaLabel:   "Explore Cultural Collection",
+			Traditions: []CulturalTradition{
+				{ID: "islamic", Label: "Islamic & Eid", Description: "Arabic calligraphy plaques, crescent lanterns, and Eid gift keepsakes.", Keywords: []string{"islamic", "eid", "ramadan", "allah", "bismillah", "ayatul", "kursi", "crescent", "mosque", "calligraphy", "arabic", "lantern", "fanous"}},
+				{ID: "christian", Label: "Christian & Christmas", Description: "Minimalist crosses, nativity scenes, scriptural plaques, and ornaments.", Keywords: []string{"christian", "cross", "crucifix", "christmas", "nativity", "angel", "bible", "church", "star"}},
+				{ID: "sikh", Label: "Sikh & Gurpurab", Description: "Khanda emblems, Ik Onkar panels, and Gurmukhi home plaques.", Keywords: []string{"sikh", "khanda", "ek onkar", "ik onkar", "gurpurab", "waheguru", "gurmukhi"}},
+				{ID: "hindu", Label: "Hindu & Diwali", Description: "Mandir sculptures, shadow diya lanterns, and shikhara models.", Keywords: []string{"hindu", "ganesha", "murti", "mandir", "diya", "diwali", "om", "temple", "lotus", "shikhara"}},
+				{ID: "buddhist-jain", Label: "Buddhist & Jain", Description: "Calm meditation statues, stupa forms, and sacred script plaques.", Keywords: []string{"buddha", "buddhist", "jain", "stupa", "navkar", "ahimsa", "dharma", "meditation"}},
+				{ID: "heritage", Label: "Family & Heritage", Description: "Custom entrance nameplates, housewarming plaques, and regional motifs.", Keywords: []string{"plaque", "nameplate", "entrance", "family", "heritage", "housewarming", "wedding", "gift"}},
+			},
+		},
 		Shipping: ShippingConfig{
 			StudioOriginPincode: "560001",
 			DefaultCountry:      "India",
@@ -215,6 +261,9 @@ func normalizeConfig(cfg *SiteConfig) {
 	}
 	if len(cfg.Homepage.Faqs) == 0 {
 		cfg.Homepage.Faqs = def.Homepage.Faqs
+	}
+	if len(cfg.Cultural.Traditions) == 0 {
+		cfg.Cultural.Traditions = def.Cultural.Traditions
 	}
 }
 
@@ -252,6 +301,8 @@ func GetSiteConfig(ctx context.Context) (SiteConfig, error) {
 			mergeRawSection(&cfg.Homepage, v)
 		case "seo":
 			mergeRawSection(&cfg.Seo, v)
+		case "cultural":
+			mergeRawSection(&cfg.Cultural, v)
 		case "shipping":
 			mergeRawSection(&cfg.Shipping, v)
 		}
@@ -307,6 +358,9 @@ func MergeAndSaveSiteConfig(ctx context.Context, rawSections map[string]json.Raw
 	if b, ok := rawSections["seo"]; ok {
 		_ = json.Unmarshal(b, &current.Seo)
 	}
+	if b, ok := rawSections["cultural"]; ok {
+		_ = json.Unmarshal(b, &current.Cultural)
+	}
 	if b, ok := rawSections["shipping"]; ok {
 		_ = json.Unmarshal(b, &current.Shipping)
 	}
@@ -327,6 +381,7 @@ func MergeAndSaveSiteConfig(ctx context.Context, rawSections map[string]json.Raw
 		{"theme", current.Theme},
 		{"homepage", current.Homepage},
 		{"seo", current.Seo},
+		{"cultural", current.Cultural},
 		{"shipping", current.Shipping},
 	}
 

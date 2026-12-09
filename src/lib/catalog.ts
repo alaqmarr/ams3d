@@ -82,6 +82,7 @@ export interface HydratedProduct {
   isCustomizable: boolean;
   show3dPreview: boolean;
   isCultural: boolean;
+  culturalTradition: string;
   previewPreset:
     | "nameplate"
     | "keychain"
@@ -96,6 +97,7 @@ export interface HydratedProduct {
   instagramPostUrl: string;
   instagramMediaId: string;
   metaCatalogItemId: string;
+  updatedAt: string;
   images: HydratedImage[];
   variants: HydratedVariant[];
   customOptions: HydratedCustomOption[];
@@ -220,6 +222,7 @@ function hydrateProductList(
       isCustomizable: p.isCustomizable,
       show3dPreview: Boolean(p.show3dPreview),
       isCultural: Boolean(p.isCultural),
+      culturalTradition: p.culturalTradition || "",
       previewPreset: p.previewPreset,
       featured: p.featured,
       active: p.active,
@@ -228,6 +231,10 @@ function hydrateProductList(
       instagramPostUrl: p.instagramPostUrl || "",
       instagramMediaId: p.instagramMediaId || "",
       metaCatalogItemId: p.metaCatalogItemId || "",
+      updatedAt:
+        p.updatedAt instanceof Date
+          ? p.updatedAt.toISOString()
+          : new Date().toISOString(),
       images: allImages
         .filter((img) => img.productId === p.id)
         .map((img) => ({

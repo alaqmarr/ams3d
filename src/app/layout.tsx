@@ -58,20 +58,41 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: config.seo.keywords,
     applicationName: config.brand.businessName,
     icons: {
-      icon: config.brand.faviconUrl || "/brand/ams3d-logo-dark.jpg",
-      apple: config.brand.faviconUrl || "/brand/ams3d-logo-dark.jpg",
+      icon: [
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/icons/icon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/icons/icon-96.png", sizes: "96x96", type: "image/png" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: [
+        {
+          url: "/icons/apple-touch-icon.png",
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ],
+      shortcut: "/favicon.ico",
     },
     openGraph: {
       type: "website",
+      locale: "en_IN",
       siteName: config.brand.businessName,
       title: config.seo.metaTitle,
       description: config.seo.metaDescription,
-      images: config.seo.ogImageUrl ? [{ url: config.seo.ogImageUrl }] : undefined,
+      images: [
+        {
+          url: config.seo.ogImageUrl || "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: config.seo.metaTitle || config.brand.businessName,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: config.seo.metaTitle,
       description: config.seo.metaDescription,
+      images: [config.seo.ogImageUrl || "/twitter-image"],
     },
   };
 }

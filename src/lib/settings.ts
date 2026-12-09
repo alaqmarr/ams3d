@@ -12,6 +12,29 @@ export interface ProcessStep {
   description: string;
 }
 
+export interface CulturalTradition {
+  id: string;
+  label: string;
+  description: string;
+  keywords: string[];
+}
+
+export interface CulturalConfig {
+  enabled: boolean;
+  navLabel: string;
+  eyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImageUrl: string;
+  heroStripLeft: string;
+  heroStripRight: string;
+  whatsappPrompt: string;
+  homeHeading: string;
+  homeBody: string;
+  homeCtaLabel: string;
+  traditions: CulturalTradition[];
+}
+
 export interface SiteConfig {
   brand: {
     businessName: string;
@@ -76,6 +99,7 @@ export interface SiteConfig {
     keywords: string;
     ogImageUrl: string;
   };
+  cultural: CulturalConfig;
   shipping: {
     studioOriginPincode: string;
     defaultCountry: string;
@@ -197,6 +221,124 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       "AMS 3D Printing, custom 3D printing, personalized 3D nameplates, custom 3D gifts, 3D print service India",
     ogImageUrl: "",
   },
+  cultural: {
+    enabled: true,
+    navLabel: "Cultural",
+    eyebrow: "All Faiths & Cultural Heritage",
+    heroTitle: "Cultural & faith-inspired 3D prints",
+    heroSubtitle:
+      "Custom calligraphy frames, sacred symbols, festive lanterns, family entrance plaques, and keepsakes crafted across Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
+    heroImageUrl: "/showcase/cultural-plaque.jpg",
+    heroStripLeft:
+      "0.12 mm layer detail · Matte alabaster, walnut composite & silk gold",
+    heroStripRight:
+      "Custom scripts, family names & festive bulk orders via WhatsApp",
+    whatsappPrompt:
+      "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting",
+    homeHeading: "Cultural, faith & heritage 3D prints",
+    homeBody:
+      "Custom calligraphy plaques, festive lanterns, sacred keepsakes, and family nameplates across all traditions—printed at 0.12 mm detail in alabaster, walnut composite, and silk gold.",
+    homeCtaLabel: "Explore Cultural Collection",
+    traditions: [
+      {
+        id: "islamic",
+        label: "Islamic & Eid",
+        description: "Arabic calligraphy plaques, crescent lanterns, and Eid gift keepsakes.",
+        keywords: [
+          "islamic",
+          "eid",
+          "ramadan",
+          "allah",
+          "bismillah",
+          "ayatul",
+          "kursi",
+          "crescent",
+          "mosque",
+          "calligraphy",
+          "arabic",
+          "lantern",
+          "fanous",
+        ],
+      },
+      {
+        id: "christian",
+        label: "Christian & Christmas",
+        description: "Minimalist crosses, nativity scenes, scriptural plaques, and ornaments.",
+        keywords: [
+          "christian",
+          "cross",
+          "crucifix",
+          "christmas",
+          "nativity",
+          "angel",
+          "bible",
+          "church",
+          "star",
+        ],
+      },
+      {
+        id: "sikh",
+        label: "Sikh & Gurpurab",
+        description: "Khanda emblems, Ik Onkar panels, and Gurmukhi home plaques.",
+        keywords: [
+          "sikh",
+          "khanda",
+          "ek onkar",
+          "ik onkar",
+          "gurpurab",
+          "waheguru",
+          "gurmukhi",
+        ],
+      },
+      {
+        id: "hindu",
+        label: "Hindu & Diwali",
+        description: "Mandir sculptures, shadow diya lanterns, and shikhara models.",
+        keywords: [
+          "hindu",
+          "ganesha",
+          "murti",
+          "mandir",
+          "diya",
+          "diwali",
+          "om",
+          "temple",
+          "lotus",
+          "shikhara",
+        ],
+      },
+      {
+        id: "buddhist-jain",
+        label: "Buddhist & Jain",
+        description: "Calm meditation statues, stupa forms, and sacred script plaques.",
+        keywords: [
+          "buddha",
+          "buddhist",
+          "jain",
+          "stupa",
+          "navkar",
+          "ahimsa",
+          "dharma",
+          "meditation",
+        ],
+      },
+      {
+        id: "heritage",
+        label: "Family & Heritage",
+        description: "Custom entrance nameplates, housewarming plaques, and regional motifs.",
+        keywords: [
+          "plaque",
+          "nameplate",
+          "entrance",
+          "family",
+          "heritage",
+          "housewarming",
+          "wedding",
+          "gift",
+        ],
+      },
+    ],
+  },
   shipping: {
     studioOriginPincode: "560001",
     defaultCountry: "India",
@@ -233,6 +375,14 @@ function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
           : DEFAULT_SITE_CONFIG.homepage.faqs,
     },
     seo: { ...DEFAULT_SITE_CONFIG.seo, ...(stored.seo || {}) },
+    cultural: {
+      ...DEFAULT_SITE_CONFIG.cultural,
+      ...(stored.cultural || {}),
+      traditions:
+        stored.cultural?.traditions?.length
+          ? stored.cultural.traditions
+          : DEFAULT_SITE_CONFIG.cultural.traditions,
+    },
     shipping: { ...DEFAULT_SITE_CONFIG.shipping, ...(stored.shipping || {}) },
   };
 }
@@ -291,6 +441,7 @@ export async function saveFullSiteConfig(
     theme: { ...current.theme, ...(partial.theme || {}) },
     homepage: { ...current.homepage, ...(partial.homepage || {}) },
     seo: { ...current.seo, ...(partial.seo || {}) },
+    cultural: { ...current.cultural, ...(partial.cultural || {}) },
     shipping: { ...current.shipping, ...(partial.shipping || {}) },
   });
 

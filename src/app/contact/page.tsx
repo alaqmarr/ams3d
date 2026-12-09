@@ -5,15 +5,22 @@ import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
 import { MapPinPicker } from "@/components/ui/MapPinPicker";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import { getActiveColors } from "@/lib/catalog";
+import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Contact Studio & Location",
-  description:
-    "Reach our custom 3D printing studio, view studio hours, and check pickup coordinates.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return buildPageMetadata({
+    config,
+    title: "Contact Studio & Location",
+    description:
+      "Reach our custom 3D printing studio, view studio hours, and check pickup coordinates.",
+    path: "/contact",
+    ogImagePath: "/contact/opengraph-image",
+  });
+}
 
 export default async function ContactPage() {
   const [config, colors] = await Promise.all([
@@ -21,9 +28,51 @@ export default async function ContactPage() {
     getActiveColors(),
   ]);
   const { contact, brand } = config;
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
+  const contactJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: `Contact ${brand.businessName}`,
+    url: toAbsoluteUrl(baseSiteUrl, "/contact"),
+    mainEntity: {
+      "@type": "LocalBusiness",
+      name: brand.businessName,
+      email: contact.email,
+      telephone: contact.phone,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: contact.addressLine,
+        addressLocality: contact.city,
+        addressRegion: contact.state,
+        postalCode: contact.pincode,
+        addressCountry: contact.country,
+      },
+    },
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${baseSiteUrl}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Studio & Contact",
+        item: toAbsoluteUrl(baseSiteUrl, "/contact"),
+      },
+    ],
+  };
 
   return (
     <StorefrontShell config={config}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
         <div className="max-w-2xl mb-10 hero-enter">
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">

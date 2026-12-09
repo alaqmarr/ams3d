@@ -16,17 +16,27 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: config.theme.accent || "#D94E1F",
     icons: [
       {
-        src: config.brand.faviconUrl || "/brand/ams3d-logo-dark.jpg",
-        sizes: "512x512",
-        type: "image/jpeg",
-      },
-      {
-        src: "/icon",
+        src: "/icons/icon-48.png",
         sizes: "48x48",
         type: "image/png",
       },
       {
-        src: "/apple-icon",
+        src: "/icons/icon-96.png",
+        sizes: "96x96",
+        type: "image/png",
+      },
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+      {
+        src: "/icons/apple-touch-icon.png",
         sizes: "180x180",
         type: "image/png",
       },

@@ -10,6 +10,7 @@ import { Input, Select, Switch, Textarea } from "@/components/ui/Fields";
 import { MediaUploader } from "@/components/ui/MediaUploader";
 import { IconPlus, IconTrash } from "@/components/ui/Icons";
 import type { HydratedColor, HydratedProduct } from "@/lib/catalog";
+import type { CulturalTradition } from "@/lib/settings";
 
 interface VariantDraft {
   id?: string;
@@ -60,10 +61,12 @@ export function ProductEditorClient({
   initialProduct,
   categories,
   colors,
+  culturalTraditions = [],
 }: {
   initialProduct: HydratedProduct | null;
   categories: Array<{ id: string; name: string }>;
   colors: HydratedColor[];
+  culturalTraditions?: CulturalTradition[];
 }) {
   const router = useRouter();
   const isEditing = Boolean(initialProduct);
@@ -103,6 +106,9 @@ export function ProductEditorClient({
   );
   const [isCultural, setIsCultural] = useState(
     initialProduct?.isCultural ?? false
+  );
+  const [culturalTradition, setCulturalTradition] = useState(
+    initialProduct?.culturalTradition || ""
   );
   const [featured, setFeatured] = useState(initialProduct?.featured ?? false);
   const [active, setActive] = useState(initialProduct?.active ?? true);
@@ -199,6 +205,7 @@ export function ProductEditorClient({
         isCustomizable,
         show3dPreview,
         isCultural,
+        culturalTradition,
         previewPreset,
         featured,
         active,
@@ -448,6 +455,23 @@ export function ProductEditorClient({
             label="Published in storefront"
           />
         </div>
+
+        {isCultural && (
+          <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label="Cultural / Religious tradition tag"
+              value={culturalTradition}
+              onChange={(e) => setCulturalTradition(e.target.value)}
+            >
+              <option value="">Auto-detect or General Heritage</option>
+              {culturalTraditions.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
       </section>
 
       {/* 2. Product Images (R2 / Local) */}

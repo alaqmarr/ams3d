@@ -16,6 +16,7 @@ import {
   IconPackage,
   IconSettings,
   IconSpark,
+  IconTag,
   IconTruck,
   IconUpload,
 } from "@/components/ui/Icons";
@@ -26,6 +27,7 @@ const ADMIN_NAV = [
   { href: "/admin/products", label: "Products & Customizers", icon: IconCube },
   { href: "/admin/categories", label: "Categories", icon: IconLayers },
   { href: "/admin/colors", label: "Filament Colors", icon: IconLayers },
+  { href: "/admin/promotions", label: "Banners & Coupons", icon: IconTag },
   { href: "/admin/shipping", label: "Shipping & PIN Codes", icon: IconTruck },
   { href: "/admin/inquiries", label: "Custom Requests", icon: IconSpark },
   { href: "/admin/meta", label: "Meta & Instagram", icon: IconInstagram },

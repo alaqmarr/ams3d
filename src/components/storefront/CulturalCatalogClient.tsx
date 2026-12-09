@@ -9,32 +9,17 @@ import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { HydratedProduct } from "@/lib/catalog";
 import type { SiteConfig } from "@/lib/settings";
 
-type CulturalFilter = "all" | "sacred" | "lighting" | "plaques" | "architecture";
-
-const CULTURAL_FILTERS: Array<{ id: CulturalFilter; label: string }> = [
-  { id: "all", label: "All Editions" },
-  { id: "sacred", label: "Sacred & Mandir" },
-  { id: "lighting", label: "Festive Lighting" },
-  { id: "plaques", label: "Heritage Plaques" },
-  { id: "architecture", label: "Temple Architecture" },
-];
-
-function matchesCulturalFilter(p: HydratedProduct, filter: CulturalFilter): boolean {
-  if (filter === "all") return true;
-  const hay = `${p.name} ${p.slug} ${p.shortDescription}`.toLowerCase();
-  if (filter === "sacred") {
-    return hay.includes("ganesha") || hay.includes("murti") || hay.includes("mandir");
-  }
-  if (filter === "lighting") {
-    return hay.includes("diya") || hay.includes("lantern") || hay.includes("lamp");
-  }
-  if (filter === "plaques") {
-    return hay.includes("plaque") || hay.includes("nameplate") || hay.includes("entrance");
-  }
-  if (filter === "architecture") {
-    return hay.includes("temple") || hay.includes("shikhara") || hay.includes("model");
-  }
-  return true;
+function matchesCulturalFilter(
+  p: HydratedProduct,
+  filterId: string,
+  traditions: SiteConfig["cultural"]["traditions"]
+): boolean {
+  if (filterId === "all") return true;
+  if (p.culturalTradition && p.culturalTradition === filterId) return true;
+  const tradition = traditions.find((t) => t.id === filterId);
+  if (!tradition || !tradition.keywords?.length) return false;
+  const hay = `${p.name} ${p.slug} ${p.shortDescription} ${p.description} ${p.culturalTradition}`.toLowerCase();
+  return tradition.keywords.some((kw) => hay.includes(kw.toLowerCase()));
 }
 
 export function CulturalCatalogClient({
@@ -42,35 +27,51 @@ export function CulturalCatalogClient({
   currencySymbol,
   contact,
   businessName,
+  culturalConfig,
 }: {
   products: HydratedProduct[];
   currencySymbol: string;
   contact: SiteConfig["contact"];
   businessName: string;
+  culturalConfig: SiteConfig["cultural"];
 }) {
-  const [filter, setFilter] = useState<CulturalFilter>("all");
+  const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+
+  const filterTabs = useMemo(
+    () => [
+      { id: "all", label: "All Traditions", description: "" },
+      ...(culturalConfig.traditions || []),
+    ],
+    [culturalConfig.traditions]
+  );
+
+  const activeTradition = filterTabs.find((t) => t.id === filter);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      if (!matchesCulturalFilter(p, filter)) return false;
+      if (!matchesCulturalFilter(p, filter, culturalConfig.traditions || [])) {
+        return false;
+      }
       if (
         q &&
         !p.name.toLowerCase().includes(q) &&
-        !p.shortDescription.toLowerCase().includes(q)
+        !p.shortDescription.toLowerCase().includes(q) &&
+        !(p.culturalTradition || "").toLowerCase().includes(q)
       ) {
         return false;
       }
       return true;
     });
-  }, [products, filter, search]);
+  }, [products, filter, search, culturalConfig.traditions]);
 
   const bulkWaUrl = buildWhatsAppUrl(
     contact,
     buildGeneralEnquiryMessage(
       businessName,
-      "custom Cultural editions, customized family entrance plaques, or festive Diwali / housewarming bulk gifting"
+      culturalConfig.whatsappPrompt ||
+        "custom Cultural or Faith 3D editions, calligraphy frames, family plaques, or festive bulk gifting"
     )
   );
 
@@ -80,62 +81,84 @@ export function CulturalCatalogClient({
       className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16 flex flex-col gap-8 lg:gap-10"
     >
       {/* Spacious Cultural Filter & Search Card */}
-      <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {CULTURAL_FILTERS.map((f) => {
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`btn-press min-h-[38px] px-4 text-sm font-medium rounded-[var(--radius-md)] border cursor-pointer ${
-                  active
-                    ? "bg-[var(--surface-dark)] text-white border-[var(--surface-dark)]"
-                    : "bg-[var(--bg)] text-[var(--ink)] border-[var(--border)] hover:border-[var(--border-strong)]"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="relative min-w-[240px]">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search cultural pieces…"
-              aria-label="Search cultural collection"
-              className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] text-sm text-[var(--ink)]"
-            />
-            <IconSearch
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none"
-            />
+      <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] flex flex-col gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {filterTabs.map((f) => {
+              const active = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={`btn-press min-h-[38px] px-4 text-sm font-medium rounded-[var(--radius-md)] border cursor-pointer ${
+                    active
+                      ? "bg-[var(--surface-dark)] text-white border-[var(--surface-dark)]"
+                      : "bg-[var(--bg)] text-[var(--ink)] border-[var(--border)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
           </div>
 
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="relative min-w-[240px]">
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search faith, script, or plaque…"
+                aria-label="Search cultural collection"
+                className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] text-sm text-[var(--ink)]"
+              />
+              <IconSearch
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] pointer-events-none"
+              />
+            </div>
+
+            <a
+              href={bulkWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0"
+            >
+              <IconWhatsApp size={16} />
+              <span>WhatsApp Custom Request</span>
+            </a>
+          </div>
+        </div>
+
+        {activeTradition?.description && (
+          <div className="text-xs text-[var(--ink-muted)] border-t border-[var(--border)] pt-3">
+            <strong className="text-[var(--ink)]">{activeTradition.label}:</strong>{" "}
+            {activeTradition.description}
+          </div>
+        )}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="py-8 flex flex-col items-center gap-4">
+          <EmptyState
+            icon={<IconCube size={22} />}
+            title={
+              activeTradition && filter !== "all"
+                ? `Custom ${activeTradition.label} pieces made to order`
+                : "No matching cultural editions"
+            }
+            description="Reset the filter above, or message us directly on WhatsApp with your calligraphy, emblem, script, or family plaque design."
+          />
           <a
             href={bulkWaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0"
+            className="btn-press min-h-[42px] px-5 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2"
           >
-            <IconWhatsApp size={16} />
-            <span>WhatsApp Custom Cultural Request</span>
+            <IconWhatsApp size={17} />
+            <span>Request Custom {activeTradition && filter !== "all" ? activeTradition.label : "Cultural"} Design</span>
           </a>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="py-8">
-          <EmptyState
-            icon={<IconCube size={22} />}
-            title="No matching cultural editions"
-            description="Reset the filter above, or message us on WhatsApp for a custom cultural or festive piece."
-          />
         </div>
       ) : (
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">

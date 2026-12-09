@@ -6,38 +6,37 @@ import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { ProductCustomizerClient } from "@/components/storefront/ProductCustomizerClient";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { getActiveProducts, getProductBySlug } from "@/lib/catalog";
+import { buildPageMetadata, getPriceValidUntilDate, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ text?: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, { text = "" }] = await Promise.all([params, searchParams]);
   const [product, config] = await Promise.all([
     getProductBySlug(slug),
     getSiteConfig(),
   ]);
 
   if (!product) {
-    return { title: "Product Not Found" };
+    return { title: "Product Not Found", robots: { index: false, follow: false } };
   }
 
-  return {
+  return buildPageMetadata({
+    config,
     title: product.seoTitle || product.name,
-    description: product.seoDescription || product.shortDescription,
-    openGraph: {
-      title: product.seoTitle || product.name,
-      description: product.seoDescription || product.shortDescription,
-      images: product.images[0]?.url
-        ? [{ url: product.images[0].url }]
-        : config.seo.ogImageUrl
-        ? [{ url: config.seo.ogImageUrl }]
-        : undefined,
-    },
-  };
+    description: product.seoDescription || product.shortDescription || product.description,
+    path: `/products/${product.slug}`,
+    ogImagePath: `/products/${product.slug}/opengraph-image`,
+    ogImageAlt: `${product.name} — Custom 3D Print`,
+    noindex: Boolean(text.trim()),
+  });
 }
 
 export default async function ProductDetailPage({
@@ -62,13 +61,23 @@ export default async function ProductDetailPage({
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
+  const absProductUrl = toAbsoluteUrl(baseSiteUrl, `/products/${product.slug}`);
+  const absProductImages = product.images.map((i) => toAbsoluteUrl(baseSiteUrl, i.url));
+  if (absProductImages.length === 0) {
+    absProductImages.push(toAbsoluteUrl(baseSiteUrl, `/products/${product.slug}/opengraph-image`));
+  }
+  const priceValidUntil = getPriceValidUntilDate(product.updatedAt);
+
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.shortDescription || product.description,
     sku: product.sku,
-    image: product.images.map((i) => i.url),
+    category: product.isCultural ? config.cultural.navLabel : product.categoryName,
+    image: absProductImages,
+    url: absProductUrl,
     brand: {
       "@type": "Brand",
       name: config.brand.businessName,
@@ -77,9 +86,42 @@ export default async function ProductDetailPage({
       "@type": "Offer",
       price: (product.basePricePaise / 100).toFixed(2),
       priceCurrency: config.brand.currencyCode || "INR",
+      priceValidUntil,
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
-      url: `${config.seo.siteUrl.replace(/\/+$/, "")}/products/${product.slug}`,
+      url: absProductUrl,
+      seller: {
+        "@type": "Organization",
+        name: config.brand.businessName,
+      },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "IN",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: product.leadTimeDays || 3,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 2,
+            maxValue: 5,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "IN",
+        returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+        merchantReturnDays: 0,
+      },
     },
   };
 
@@ -91,21 +133,22 @@ export default async function ProductDetailPage({
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: config.seo.siteUrl,
+        item: `${baseSiteUrl}/`,
       },
       {
         "@type": "ListItem",
         position: 2,
-        name: product.isCultural ? "Cultural" : "Catalog",
-        item: `${config.seo.siteUrl.replace(/\/+$/, "")}/${
-          product.isCultural ? "cultural" : "products"
-        }`,
+        name: product.isCultural ? config.cultural.navLabel || "Cultural" : "Catalog",
+        item: toAbsoluteUrl(
+          baseSiteUrl,
+          `/${product.isCultural ? "cultural" : "products"}`
+        ),
       },
       {
         "@type": "ListItem",
         position: 3,
         name: product.name,
-        item: `${config.seo.siteUrl.replace(/\/+$/, "")}/products/${product.slug}`,
+        item: absProductUrl,
       },
     ],
   };

@@ -13,6 +13,7 @@ export function CatalogClient({
   categories,
   currencySymbol,
   initialCategory = "",
+  initialQuery = "",
   contact,
   businessName = "AMS 3D Printing",
 }: {
@@ -20,11 +21,12 @@ export function CatalogClient({
   categories: Array<{ id: string; name: string; slug: string }>;
   currencySymbol: string;
   initialCategory?: string;
+  initialQuery?: string;
   contact?: SiteConfig["contact"];
   businessName?: string;
 }) {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery);
   const [onlyCustomizable, setOnlyCustomizable] = useState(false);
   const [sortBy, setSortBy] = useState<"featured" | "price_asc" | "price_desc">(
     "featured"

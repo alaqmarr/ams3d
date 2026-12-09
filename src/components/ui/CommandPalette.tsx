@@ -12,6 +12,7 @@ const ADMIN_COMMANDS = [
   { label: "Add New 3D Product", href: "/admin/products/new", section: "Catalog" },
   { label: "Categories", href: "/admin/categories", section: "Catalog" },
   { label: "Filament Colors & Finishes", href: "/admin/colors", section: "Catalog" },
+  { label: "Announcement Banners & Coupons", href: "/admin/promotions", section: "Promotions" },
   { label: "Shipping Methods & Pin Codes", href: "/admin/shipping", section: "Logistics" },
   { label: "Media Library (R2 / Local)", href: "/admin/media", section: "Assets" },
   { label: "Site Settings, Contact & R2 Keys", href: "/admin/settings", section: "System" },

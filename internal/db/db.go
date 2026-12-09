@@ -137,6 +137,7 @@ func initializeTables(conn *sql.DB) error {
 			is_customizable INTEGER NOT NULL DEFAULT 1,
 			show_3d_preview INTEGER NOT NULL DEFAULT 0,
 			is_cultural INTEGER NOT NULL DEFAULT 0,
+			cultural_tradition TEXT NOT NULL DEFAULT '',
 			preview_preset TEXT NOT NULL DEFAULT 'nameplate',
 			featured INTEGER NOT NULL DEFAULT 0,
 			active INTEGER NOT NULL DEFAULT 1,
@@ -242,6 +243,8 @@ func initializeTables(conn *sql.DB) error {
 			shipping_method_id TEXT,
 			shipping_method_name TEXT NOT NULL,
 			shipping_cost_paise INTEGER NOT NULL DEFAULT 0,
+			coupon_code TEXT NOT NULL DEFAULT '',
+			discount_paise INTEGER NOT NULL DEFAULT 0,
 			subtotal_paise INTEGER NOT NULL,
 			total_paise INTEGER NOT NULL,
 			payment_method TEXT NOT NULL DEFAULT 'cod',
@@ -347,8 +350,111 @@ func initializeTables(conn *sql.DB) error {
 			updated_at INTEGER NOT NULL
 		);
 		CREATE INDEX IF NOT EXISTS idx_meta_campaigns_product ON meta_campaigns(product_id);
+
+		CREATE TABLE IF NOT EXISTS announcement_banners (
+			id TEXT PRIMARY KEY,
+			title TEXT NOT NULL,
+			badge TEXT NOT NULL DEFAULT '',
+			coupon_code TEXT NOT NULL DEFAULT '',
+			cta_label TEXT NOT NULL DEFAULT '',
+			cta_url TEXT NOT NULL DEFAULT '',
+			placement TEXT NOT NULL DEFAULT 'top_bar',
+			tone TEXT NOT NULL DEFAULT 'dark',
+			bg_color TEXT NOT NULL DEFAULT '#141413',
+			text_color TEXT NOT NULL DEFAULT '#FFFFFF',
+			starts_at INTEGER,
+			ends_at INTEGER,
+			show_countdown INTEGER NOT NULL DEFAULT 0,
+			dismissible INTEGER NOT NULL DEFAULT 1,
+			sort_order INTEGER NOT NULL DEFAULT 0,
+			active INTEGER NOT NULL DEFAULT 1,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS coupons (
+			id TEXT PRIMARY KEY,
+			code TEXT NOT NULL UNIQUE,
+			title TEXT NOT NULL,
+			description TEXT NOT NULL DEFAULT '',
+			discount_type TEXT NOT NULL DEFAULT 'percent',
+			discount_value INTEGER NOT NULL DEFAULT 10,
+			max_discount_paise INTEGER,
+			min_order_paise INTEGER NOT NULL DEFAULT 0,
+			starts_at INTEGER,
+			ends_at INTEGER,
+			max_total_uses INTEGER,
+			used_count INTEGER NOT NULL DEFAULT 0,
+			max_uses_per_user INTEGER,
+			first_order_only INTEGER NOT NULL DEFAULT 0,
+			cultural_only INTEGER NOT NULL DEFAULT 0,
+			applicable_category_ids_json TEXT NOT NULL DEFAULT '[]',
+			applicable_product_ids_json TEXT NOT NULL DEFAULT '[]',
+			auto_apply INTEGER NOT NULL DEFAULT 0,
+			show_in_checkout INTEGER NOT NULL DEFAULT 1,
+			active INTEGER NOT NULL DEFAULT 1,
+			created_at INTEGER NOT NULL,
+			updated_at INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS coupon_redemptions (
+			id TEXT PRIMARY KEY,
+			coupon_id TEXT NOT NULL REFERENCES coupons(id) ON DELETE CASCADE,
+			coupon_code TEXT NOT NULL,
+			order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+			order_number TEXT NOT NULL,
+			customer_email TEXT NOT NULL DEFAULT '',
+			customer_phone TEXT NOT NULL DEFAULT '',
+			discount_paise INTEGER NOT NULL DEFAULT 0,
+			created_at INTEGER NOT NULL
+		);
+		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_coupon ON coupon_redemptions(coupon_id);
+		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_email ON coupon_redemptions(coupon_id, customer_email);
+		CREATE INDEX IF NOT EXISTS idx_coupon_redemptions_phone ON coupon_redemptions(coupon_id, customer_phone);
 	`)
-	return err
+	if err != nil {
+		return err
+	}
+	return migrateColumns(conn)
+}
+
+func columnExists(conn *sql.DB, table, col string) bool {
+	rows, err := conn.Query("PRAGMA table_info(" + table + ")")
+	if err != nil {
+		return false
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notnull int
+		var dflt sql.NullString
+		var pk int
+		if rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk) == nil && name == col {
+			return true
+		}
+	}
+	return false
+}
+
+func migrateColumns(conn *sql.DB) error {
+	migrations := []struct {
+		table string
+		col   string
+		ddl   string
+	}{
+		{"products", "cultural_tradition", "ALTER TABLE products ADD COLUMN cultural_tradition TEXT NOT NULL DEFAULT ''"},
+		{"orders", "coupon_code", "ALTER TABLE orders ADD COLUMN coupon_code TEXT NOT NULL DEFAULT ''"},
+		{"orders", "discount_paise", "ALTER TABLE orders ADD COLUMN discount_paise INTEGER NOT NULL DEFAULT 0"},
+	}
+	for _, m := range migrations {
+		if !columnExists(conn, m.table, m.col) {
+			if _, err := conn.Exec(m.ddl); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // SqliteHealth matches getSqliteHealth() in src/db/index.ts.

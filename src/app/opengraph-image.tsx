@@ -1,59 +1,37 @@
 import { ImageResponse } from "next/og";
+import { getSiteConfig } from "@/lib/settings";
+import { loadImageAsDataUri, resolveBaseUrl } from "@/lib/seo";
+import { BrandedOgCard } from "@/lib/og-template";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const dynamic = "force-dynamic";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const config = await getSiteConfig();
+  const domain = resolveBaseUrl(config.seo.siteUrl).replace(/^https?:\/\//, "");
+  const [logoDataUri, photoDataUri] = await Promise.all([
+    loadImageAsDataUri(config.brand.logoDarkUrl || "/brand/ams3d-logo-dark.jpg", 120, 120),
+    loadImageAsDataUri("/showcase/hero-studio.jpg", 540, 620),
+  ]);
+
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#F6F4EF",
-          color: "#161513",
-          padding: "72px",
-          borderBottom: "18px solid #D94E1F",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            fontSize: 28,
-            fontWeight: 700,
-          }}
-        >
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: "#161513",
-              color: "#F6F4EF",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            A
-          </div>
-          <span>AMS 3D Printing</span>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.06 }}>
-            Custom 3D prints shaped around your name
-          </div>
-          <div style={{ fontSize: 28, color: "#5C5850" }}>
-            Multi-color nameplates, personalized gifts, and custom 3D prints by RapidShift Labs.
-          </div>
-        </div>
-      </div>
+      <BrandedOgCard
+        businessName={config.brand.businessName}
+        eyebrow="Custom 3D Printing"
+        title={config.homepage.heroTitle}
+        subtitle={config.homepage.heroSubtitle}
+        domain={domain}
+        logoDataUri={logoDataUri}
+        photoDataUri={photoDataUri}
+        tags={[
+          "Custom Names & Logos",
+          "Multi-Color PLA / PETG",
+          "India-Wide Delivery",
+        ]}
+        accentColor={config.theme.accent || "#EA5B0C"}
+      />
     ),
     { ...size }
   );

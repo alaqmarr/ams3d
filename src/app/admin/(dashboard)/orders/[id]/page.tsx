@@ -29,6 +29,8 @@ interface OrderDetail {
   formattedMapAddress: string;
   shippingMethodName: string;
   shippingCostPaise: number;
+  couponCode?: string;
+  discountPaise?: number;
   subtotalPaise: number;
   totalPaise: number;
   paymentMethod: string;
@@ -245,6 +247,11 @@ export default function AdminOrderDetailPage() {
                 </div>
                 <div className="text-xs text-[var(--ink-muted)]">
                   Payment: {order.paymentMethod.toUpperCase()}
+                  {order.couponCode && order.discountPaise ? (
+                    <span className="block font-mono text-[11px] text-[var(--ok)] mt-1">
+                      Coupon {order.couponCode} (-₹{(order.discountPaise / 100).toFixed(0)})
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>

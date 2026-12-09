@@ -8,22 +8,32 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Drawer } from "@/components/ui/Drawer";
 import { IconCart, IconMenu, IconWhatsApp } from "@/components/ui/Icons";
 import { ScrollProgressBar } from "@/components/ui/MotionPrimitives";
+import { TopAnnouncementBar } from "./AnnouncementBar";
 import { useCart } from "@/lib/cart-context";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import type { PublicBanner } from "@/lib/promotions";
 import type { SiteConfig } from "@/lib/settings";
 
-const NAV_LINKS = [
-  { href: "/products", label: "Catalog" },
-  { href: "/cultural", label: "Cultural" },
-  { href: "/custom-order", label: "Custom Request" },
-  { href: "/track-order", label: "Track Order" },
-  { href: "/contact", label: "Studio" },
-];
-
-export function Navbar({ config }: { config: SiteConfig }) {
+export function Navbar({
+  config,
+  topBanners = [],
+}: {
+  config: SiteConfig;
+  topBanners?: PublicBanner[];
+}) {
   const pathname = usePathname();
   const { totalCount, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinks = [
+    { href: "/products", label: "Catalog" },
+    ...(config.cultural.enabled
+      ? [{ href: "/cultural", label: config.cultural.navLabel || "Cultural" }]
+      : []),
+    { href: "/custom-order", label: "Custom Request" },
+    { href: "/track-order", label: "Track Order" },
+    { href: "/contact", label: "Studio" },
+  ];
 
   const directWaUrl = buildWhatsAppUrl(
     config.contact,
@@ -35,16 +45,11 @@ export function Navbar({ config }: { config: SiteConfig }) {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md">
-      {config.homepage.announcementBar && (
-        <div className="w-full bg-[var(--surface-dark)] text-[var(--ink-on-dark)] text-xs sm:text-[13px] py-2 px-4 sm:px-6 lg:px-10">
-          <div className="w-full flex items-center justify-between gap-4 truncate">
-            <span className="truncate">{config.homepage.announcementBar}</span>
-            <span className="hidden md:inline font-mono text-[11px] text-[var(--ink-on-dark-muted)] shrink-0">
-              {config.contact.city}, {config.contact.pincode}
-            </span>
-          </div>
-        </div>
-      )}
+      <TopAnnouncementBar
+        banners={topBanners}
+        fallbackText={config.homepage.announcementBar}
+        cityLabel={`${config.contact.city}, ${config.contact.pincode}`}
+      />
 
       <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
         <Link
@@ -62,7 +67,7 @@ export function Navbar({ config }: { config: SiteConfig }) {
           aria-label="Primary"
           className="hidden md:flex items-center gap-7 h-16"
         >
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const active =
               pathname === link.href ||
               (link.href !== "/" && pathname?.startsWith(link.href));
@@ -139,7 +144,7 @@ export function Navbar({ config }: { config: SiteConfig }) {
         subtitle={config.brand.tagline}
       >
         <div className="flex flex-col divide-y divide-[var(--border)] border-y border-[var(--border)]">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}

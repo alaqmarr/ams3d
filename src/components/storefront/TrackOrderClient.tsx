@@ -26,6 +26,8 @@ interface TrackedOrder {
   shippingMethodName: string;
   shippingCostPaise: number;
   subtotalPaise: number;
+  couponCode?: string;
+  discountPaise?: number;
   totalPaise: number;
   city: string;
   state: string;
@@ -238,13 +240,21 @@ export function TrackOrderClient({
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-between text-sm pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm pt-2">
                 <span className="text-[var(--ink-muted)]">
                   Shipping ({order.shippingMethodName}) to {order.city}, {order.pincode}
                 </span>
-                <span className="font-mono font-bold text-base tabular-nums">
-                  Total: {formatMoney(order.totalPaise, currencySymbol)}
-                </span>
+                <div className="flex items-center gap-3">
+                  {order.discountPaise && order.discountPaise > 0 ? (
+                    <span className="text-xs font-mono text-[var(--ok)]">
+                      {order.couponCode ? `${order.couponCode} ` : ""}saved{" "}
+                      {formatMoney(order.discountPaise, currencySymbol)}
+                    </span>
+                  ) : null}
+                  <span className="font-mono font-bold text-base tabular-nums">
+                    Total: {formatMoney(order.totalPaise, currencySymbol)}
+                  </span>
+                </div>
               </div>
             </div>
 

@@ -30,6 +30,7 @@ type productWritePayload struct {
 	IsCustomizable      *bool   `json:"isCustomizable"`
 	Show3dPreview       *bool   `json:"show3dPreview"`
 	IsCultural          *bool   `json:"isCultural"`
+	CulturalTradition   string  `json:"culturalTradition"`
 	PreviewPreset       string  `json:"previewPreset"`
 	Featured            *bool   `json:"featured"`
 	Active              *bool   `json:"active"`
@@ -146,13 +147,13 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	if rows, err := conn.Query(`
 		SELECT id, category_id, name, slug, short_description, description,
 			base_price_paise, compare_at_price_paise, sku, lead_time_days, weight_grams,
-			is_customizable, show_3d_preview, is_cultural, preview_preset,
+			is_customizable, show_3d_preview, is_cultural, cultural_tradition, preview_preset,
 			featured, active, seo_title, seo_description,
 			instagram_post_url, instagram_media_id, meta_catalog_item_id, created_at, updated_at
 		FROM products ORDER BY created_at DESC
 	`); err == nil {
 		for rows.Next() {
-			var id, name, slug, shortD, desc, sku, preset, seoT, seoD, igURL, igID, mcID string
+			var id, name, slug, shortD, desc, sku, cultTrad, preset, seoT, seoD, igURL, igID, mcID string
 			var catID sql.NullString
 			var cmpP sql.NullInt64
 			var baseP, lead, weight, isC, show3d, isCult, feat, act int
@@ -160,7 +161,7 @@ func GET(w http.ResponseWriter, r *http.Request) {
 			if err := rows.Scan(
 				&id, &catID, &name, &slug, &shortD, &desc,
 				&baseP, &cmpP, &sku, &lead, &weight,
-				&isC, &show3d, &isCult, &preset,
+				&isC, &show3d, &isCult, &cultTrad, &preset,
 				&feat, &act, &seoT, &seoD, &igURL, &igID, &mcID, &cSec, &uSec,
 			); err == nil {
 				var catPtr any = nil
@@ -181,6 +182,7 @@ func GET(w http.ResponseWriter, r *http.Request) {
 					"basePricePaise": baseP, "compareAtPricePaise": cmpPtr, "sku": sku,
 					"leadTimeDays": lead, "weightGrams": weight,
 					"isCustomizable": isC != 0, "show3dPreview": show3d != 0, "isCultural": isCult != 0,
+					"culturalTradition": cultTrad,
 					"previewPreset": preset, "featured": feat != 0, "active": act != 0,
 					"seoTitle": seoT, "seoDescription": seoD,
 					"instagramPostUrl": igURL, "instagramMediaId": igID, "metaCatalogItemId": mcID,
@@ -276,15 +278,15 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO products (
 			id, category_id, name, slug, short_description, description,
 			base_price_paise, compare_at_price_paise, sku, lead_time_days, weight_grams,
-			is_customizable, show_3d_preview, is_cultural, preview_preset, featured, active,
+			is_customizable, show_3d_preview, is_cultural, cultural_tradition, preview_preset, featured, active,
 			seo_title, seo_description, instagram_post_url, instagram_media_id, meta_catalog_item_id,
 			created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
 		id, data.CategoryID, data.Name, slug, strings.TrimSpace(data.ShortDescription), strings.TrimSpace(data.Description),
 		*data.BasePricePaise, data.CompareAtPricePaise, sku, lead, weight,
 		db.BoolToInt(isCust), db.BoolToInt(data.Show3dPreview != nil && *data.Show3dPreview),
-		db.BoolToInt(data.IsCultural != nil && *data.IsCultural), preset,
+		db.BoolToInt(data.IsCultural != nil && *data.IsCultural), strings.TrimSpace(data.CulturalTradition), preset,
 		db.BoolToInt(data.Featured != nil && *data.Featured), db.BoolToInt(active),
 		strings.TrimSpace(data.SeoTitle), strings.TrimSpace(data.SeoDescription),
 		strings.TrimSpace(data.InstagramPostUrl), strings.TrimSpace(data.InstagramMediaId),

@@ -16,6 +16,7 @@ import (
 	"ams3d/internal/httpx"
 	"ams3d/internal/meta"
 	"ams3d/internal/pincode"
+	"ams3d/internal/promotions"
 	"ams3d/internal/settings"
 
 	"github.com/google/uuid"
@@ -45,6 +46,7 @@ type createOrderReq struct {
 	FormattedMapAddress string         `json:"formattedMapAddress"`
 	ShippingMethodID    string         `json:"shippingMethodId"`
 	PaymentMethod       string         `json:"paymentMethod"`
+	CouponCode          string         `json:"couponCode"`
 	CustomerNotes       string         `json:"customerNotes"`
 	Items               []orderItemReq `json:"items"`
 }
@@ -113,6 +115,8 @@ func POST(w http.ResponseWriter, r *http.Request) {
 
 	type resolvedItem struct {
 		productID          string
+		categoryID         string
+		isCultural         bool
 		productName        string
 		variantID          sql.NullString
 		variantName        string
@@ -207,8 +211,14 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		subtotalPaise += lineTotal
 		cBytes, _ := json.Marshal(customVals)
 
+		catID := ""
+		if product.CategoryID != nil {
+			catID = *product.CategoryID
+		}
 		resolved = append(resolved, resolvedItem{
 			productID:          product.ID,
+			categoryID:         catID,
+			isCultural:         product.IsCultural || product.CategorySlug == "cultural",
 			productName:        product.Name,
 			variantID:          variantID,
 			variantName:        variantName,
@@ -254,8 +264,58 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	conn, err := db.GetDB()
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
 	shippingCost := selectedMethod.CostPaise
-	totalPaise := subtotalPaise + shippingCost
+
+	tx, err := conn.Begin()
+	if err != nil {
+		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	orderID := uuid.NewString()
+	orderNumber := generateOrderNumber()
+	now := time.Now().Unix()
+
+	appliedCouponCode := ""
+	totalDiscountPaise := 0
+	itemDiscountPaise := 0
+	shipDiscountPaise := 0
+	if cleanCoupon := promotions.NormalizeCode(input.CouponCode); cleanCoupon != "" {
+		evalItems := make([]promotions.CartEvalItem, 0, len(resolved))
+		for _, rItem := range resolved {
+			evalItems = append(evalItems, promotions.CartEvalItem{
+				ProductID:      rItem.productID,
+				CategoryID:     rItem.categoryID,
+				IsCultural:     rItem.isCultural,
+				LineTotalPaise: rItem.lineTotalPaise,
+			})
+		}
+		evalRes, cerr := promotions.RedeemCouponTx(
+			r.Context(), tx, cleanCoupon, orderID, orderNumber,
+			input.CustomerEmail, input.CustomerPhone, evalItems, subtotalPaise, shippingCost,
+		)
+		if cerr != nil {
+			httpx.WriteError(w, http.StatusBadRequest, cerr.Error())
+			return
+		}
+		if evalRes.Coupon != nil {
+			appliedCouponCode = evalRes.Coupon.Code
+		}
+		itemDiscountPaise = evalRes.DiscountPaise
+		shipDiscountPaise = evalRes.ShippingDiscountPaise
+		totalDiscountPaise = evalRes.TotalSavingsPaise
+	}
+
+	netSubtotal := max(0, subtotalPaise-itemDiscountPaise)
+	netShipping := max(0, shippingCost-shipDiscountPaise)
+	totalPaise := netSubtotal + netShipping
 
 	addr1 := input.AddressLine1
 	if selectedMethod.IsPickup {
@@ -276,37 +336,22 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		state = siteCfg.Contact.State
 	}
 
-	conn, err := db.GetDB()
-	if err != nil {
-		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-
-	orderID := uuid.NewString()
-	orderNumber := generateOrderNumber()
-	now := time.Now().Unix()
-
-	tx, err := conn.Begin()
-	if err != nil {
-		httpx.WriteError(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	defer func() { _ = tx.Rollback() }()
-
 	_, err = tx.Exec(`
 		INSERT INTO orders (
 			id, order_number, customer_name, customer_email, customer_phone,
 			address_line1, address_line2, landmark, city, state, pincode, country,
 			lat, lng, formatted_map_address,
 			shipping_method_id, shipping_method_name, shipping_cost_paise,
+			coupon_code, discount_paise,
 			subtotal_paise, total_paise, payment_method, payment_status, status,
 			customer_notes, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'new', ?, ?, ?)
 	`,
 		orderID, orderNumber, input.CustomerName, input.CustomerEmail, input.CustomerPhone,
 		addr1, input.AddressLine2, input.Landmark, city, state, input.Pincode, input.Country,
 		input.Lat, input.Lng, input.FormattedMapAddress,
 		selectedMethod.ID, selectedMethod.Name, shippingCost,
+		appliedCouponCode, totalDiscountPaise,
 		subtotalPaise, totalPaise, input.PaymentMethod, input.CustomerNotes, now, now,
 	)
 	if err != nil {
@@ -361,6 +406,8 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		"orderId":            orderID,
 		"subtotalPaise":      subtotalPaise,
 		"shippingCostPaise":  shippingCost,
+		"couponCode":         appliedCouponCode,
+		"discountPaise":      totalDiscountPaise,
 		"totalPaise":         totalPaise,
 		"shippingMethodName": selectedMethod.Name,
 	})

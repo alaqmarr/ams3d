@@ -89,6 +89,7 @@ type HydratedProduct struct {
 	IsCustomizable      bool                   `json:"isCustomizable"`
 	Show3dPreview       bool                   `json:"show3dPreview"`
 	IsCultural          bool                   `json:"isCultural"`
+	CulturalTradition   string                 `json:"culturalTradition"`
 	PreviewPreset       string                 `json:"previewPreset"`
 	Featured            bool                   `json:"featured"`
 	Active              bool                   `json:"active"`
@@ -207,6 +208,7 @@ func GetActiveColors(ctx context.Context) ([]HydratedColor, error) {
 type rawProduct struct {
 	id, name, slug, shortDesc, desc, sku, previewPreset string
 	seoTitle, seoDesc, igPostUrl, igMediaId, metaCatId string
+	culturalTradition                                  string
 	catID                                              sql.NullString
 	basePrice, leadTime, weight                        int
 	comparePrice                                       sql.NullInt64
@@ -359,6 +361,7 @@ func hydrateProductList(conn *sql.DB, baseRows []rawProduct) []HydratedProduct {
 			IsCustomizable:      p.isCust != 0,
 			Show3dPreview:       p.show3d != 0,
 			IsCultural:          p.isCultural != 0,
+			CulturalTradition:   p.culturalTradition,
 			PreviewPreset:       p.previewPreset,
 			Featured:            p.featured != 0,
 			Active:              p.active != 0,
@@ -383,7 +386,7 @@ func scanRawProducts(rows *sql.Rows) []rawProduct {
 		if err := rows.Scan(
 			&p.id, &p.catID, &p.name, &p.slug, &p.shortDesc, &p.desc,
 			&p.basePrice, &p.comparePrice, &p.sku, &p.leadTime, &p.weight,
-			&p.isCust, &p.show3d, &p.isCultural, &p.previewPreset,
+			&p.isCust, &p.show3d, &p.isCultural, &p.culturalTradition, &p.previewPreset,
 			&p.featured, &p.active, &p.seoTitle, &p.seoDesc,
 			&p.igPostUrl, &p.igMediaId, &p.metaCatId,
 		); err == nil {
@@ -396,7 +399,7 @@ func scanRawProducts(rows *sql.Rows) []rawProduct {
 const selectProductColumns = `
 	id, category_id, name, slug, short_description, description,
 	base_price_paise, compare_at_price_paise, sku, lead_time_days, weight_grams,
-	is_customizable, show_3d_preview, is_cultural, preview_preset,
+	is_customizable, show_3d_preview, is_cultural, cultural_tradition, preview_preset,
 	featured, active, seo_title, seo_description,
 	instagram_post_url, instagram_media_id, meta_catalog_item_id
 `

@@ -322,6 +322,7 @@ export default function AdminSettingsPage() {
           { id: "brand", label: "Brand & Logo" },
           { id: "contact", label: "Contact & Studio Pin" },
           { id: "homepage", label: "Homepage & FAQs" },
+          { id: "cultural", label: "Cultural & Faiths" },
           { id: "theme", label: "Colors & Theme" },
           { id: "integrations", label: "R2, Maps & Redis" },
           { id: "users", label: "SEO & Admin Users" },
@@ -825,6 +826,307 @@ export default function AdminSettingsPage() {
 
           <Button type="submit" variant="accent" loading={saving}>
             Save homepage content
+          </Button>
+        </form>
+      )}
+
+      {tab === "cultural" && (
+        <form
+          onSubmit={saveConfig}
+          className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+            <div>
+              <h2 className="font-display font-semibold text-lg text-[var(--ink)]">
+                Cultural &amp; Multi-Faith Section Customization
+              </h2>
+              <p className="text-xs text-[var(--ink-muted)] mt-1">
+                Customize hero artwork, copy, WhatsApp prompt, homepage showcase, and the religion/tradition filter tabs shown on the Cultural page.
+              </p>
+            </div>
+            <Switch
+              checked={config.cultural.enabled}
+              onChange={(checked) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, enabled: checked },
+                })
+              }
+              label="Show Cultural tab in storefront"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Navbar tab label"
+              value={config.cultural.navLabel}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, navLabel: e.target.value },
+                })
+              }
+            />
+            <Input
+              label="Hero eyebrow badge"
+              value={config.cultural.eyebrow}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, eyebrow: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <Input
+            label="Cultural page hero heading"
+            value={config.cultural.heroTitle}
+            onChange={(e) =>
+              setConfig({
+                ...config,
+                cultural: { ...config.cultural, heroTitle: e.target.value },
+              })
+            }
+          />
+
+          <Textarea
+            label="Cultural page hero subtitle"
+            rows={2}
+            value={config.cultural.heroSubtitle}
+            onChange={(e) =>
+              setConfig({
+                ...config,
+                cultural: { ...config.cultural, heroSubtitle: e.target.value },
+              })
+            }
+          />
+
+          <div>
+            <div className="text-sm font-medium text-[var(--ink)] mb-2">
+              Cultural Hero Background Image
+            </div>
+            <MediaUploader
+              endpoint="/api/admin/media"
+              folder="cultural"
+              value={config.cultural.heroImageUrl}
+              onChange={(url) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, heroImageUrl: url },
+                })
+              }
+              label="Upload cultural hero photo"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Hero bottom strip (left)"
+              value={config.cultural.heroStripLeft}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, heroStripLeft: e.target.value },
+                })
+              }
+            />
+            <Input
+              label="Hero bottom strip (right)"
+              value={config.cultural.heroStripRight}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, heroStripRight: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <Input
+            label="WhatsApp enquiry prompt topic"
+            value={config.cultural.whatsappPrompt}
+            onChange={(e) =>
+              setConfig({
+                ...config,
+                cultural: { ...config.cultural, whatsappPrompt: e.target.value },
+              })
+            }
+          />
+
+          <div className="pt-4 border-t border-[var(--border)] space-y-4">
+            <h3 className="font-display font-semibold text-base text-[var(--ink)]">
+              Homepage Cultural Pavilion Block
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Homepage section heading"
+                value={config.cultural.homeHeading}
+                onChange={(e) =>
+                  setConfig({
+                    ...config,
+                    cultural: { ...config.cultural, homeHeading: e.target.value },
+                  })
+                }
+              />
+              <Input
+                label="Homepage CTA label"
+                value={config.cultural.homeCtaLabel}
+                onChange={(e) =>
+                  setConfig({
+                    ...config,
+                    cultural: { ...config.cultural, homeCtaLabel: e.target.value },
+                  })
+                }
+              />
+            </div>
+            <Textarea
+              label="Homepage section description"
+              rows={2}
+              value={config.cultural.homeBody}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  cultural: { ...config.cultural, homeBody: e.target.value },
+                })
+              }
+            />
+          </div>
+
+          <div className="pt-4 border-t border-[var(--border)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display font-semibold text-base text-[var(--ink)]">
+                  Religions &amp; Cultural Filter Tabs
+                </h3>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  Products tagged with a matching tradition ID—or matching any keyword—appear under these filter tabs.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setConfig({
+                    ...config,
+                    cultural: {
+                      ...config.cultural,
+                      traditions: [
+                        ...config.cultural.traditions,
+                        {
+                          id: `tradition-${Date.now().toString().slice(-4)}`,
+                          label: "New Tradition",
+                          description: "Describe items crafted for this tradition.",
+                          keywords: ["custom"],
+                        },
+                      ],
+                    },
+                  })
+                }
+              >
+                <IconPlus size={14} />
+                Add tradition / faith
+              </Button>
+            </div>
+
+            {config.cultural.traditions.map((tr, idx) => (
+              <div
+                key={idx}
+                className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[var(--ink-muted)]">
+                    Tab #{idx + 1} · ID: {tr.id || "—"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        cultural: {
+                          ...config.cultural,
+                          traditions: config.cultural.traditions.filter(
+                            (_, i) => i !== idx
+                          ),
+                        },
+                      })
+                    }
+                    className="text-xs text-[var(--danger)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <IconTrash size={13} />
+                    Remove
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Tab Label (e.g. Islamic & Eid)"
+                    value={tr.label}
+                    onChange={(e) => {
+                      const next = [...config.cultural.traditions];
+                      next[idx] = { ...next[idx], label: e.target.value };
+                      setConfig({
+                        ...config,
+                        cultural: { ...config.cultural, traditions: next },
+                      });
+                    }}
+                  />
+                  <Input
+                    label="ID Slug (e.g. islamic)"
+                    value={tr.id}
+                    className="font-mono"
+                    onChange={(e) => {
+                      const next = [...config.cultural.traditions];
+                      next[idx] = {
+                        ...next[idx],
+                        id: e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, "-"),
+                      };
+                      setConfig({
+                        ...config,
+                        cultural: { ...config.cultural, traditions: next },
+                      });
+                    }}
+                  />
+                </div>
+
+                <Input
+                  label="Short subtitle"
+                  value={tr.description}
+                  onChange={(e) => {
+                    const next = [...config.cultural.traditions];
+                    next[idx] = { ...next[idx], description: e.target.value };
+                    setConfig({
+                      ...config,
+                      cultural: { ...config.cultural, traditions: next },
+                    });
+                  }}
+                />
+
+                <Input
+                  label="Auto-match keywords (comma separated)"
+                  value={(tr.keywords || []).join(", ")}
+                  onChange={(e) => {
+                    const next = [...config.cultural.traditions];
+                    next[idx] = {
+                      ...next[idx],
+                      keywords: e.target.value
+                        .split(",")
+                        .map((k) => k.trim().toLowerCase())
+                        .filter(Boolean),
+                    };
+                    setConfig({
+                      ...config,
+                      cultural: { ...config.cultural, traditions: next },
+                    });
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <Button type="submit" variant="accent" loading={saving}>
+            Save Cultural settings
           </Button>
         </form>
       )}
