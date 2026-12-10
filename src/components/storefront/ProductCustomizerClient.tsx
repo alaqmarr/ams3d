@@ -325,7 +325,7 @@ export function ProductCustomizerClient({
         {product.show3dPreview && product.images.length > 0 && (
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-mono text-[var(--ink-muted)]">
-              Studio view
+              Preview
             </span>
             <div className="inline-flex border border-[var(--border-strong)] bg-[var(--surface)] p-0.5">
               <button
@@ -929,7 +929,7 @@ export function ProductCustomizerClient({
             </Button>
           </a>
           <p className="text-xs text-[var(--ink-muted)]">
-            Need a custom size, logo, or bulk order? Your chosen color, size, and text are included in the message automatically.
+            Need a custom size, logo, or small batch? Your chosen color, size, and text are included in the message automatically.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--ink-muted)]">
@@ -939,11 +939,11 @@ export function ProductCustomizerClient({
             </span>
             <span className="inline-flex items-center gap-1">
               <IconCheck size={13} className="text-[var(--ok)]" />
-              Packed safely in foam
+              Packed with care
             </span>
             <span className="inline-flex items-center gap-1">
               <IconCheck size={13} className="text-[var(--ok)]" />
-              Ships in 2 to 4 days
+              Printed in {product.leadTimeDays} to {product.leadTimeDays + 2} days
             </span>
           </div>
         </div>

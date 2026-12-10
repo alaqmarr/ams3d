@@ -348,7 +348,7 @@ export default function AdminSettingsPage() {
               }
             />
             <Input
-              label="Developed / Built by credit"
+              label="Development partner credit"
               value={config.brand.developedBy}
               onChange={(e) =>
                 setConfig({

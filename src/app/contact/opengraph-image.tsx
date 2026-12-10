@@ -16,16 +16,24 @@ export default async function ContactOgImage() {
     120
   );
 
+  const locationParts = [
+    config.contact.addressLine,
+    config.contact.city,
+    config.contact.pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return new ImageResponse(
     (
       <BrandedOgCard
         businessName={config.brand.businessName}
-        eyebrow={`Studio · ${config.contact.city}`}
+        eyebrow={config.contact.city || "Contact"}
         title={`Contact ${config.brand.businessName}`}
-        subtitle={`${config.contact.addressLine}, ${config.contact.city} ${config.contact.pincode}. ${config.contact.hoursWeekday}`}
+        subtitle={`${locationParts}. ${config.contact.hoursWeekday}`}
         domain={`${domain}/contact`}
         logoDataUri={logoDataUri}
-        tags={[config.contact.email, config.contact.phone, "Studio Pickup Available"]}
+        tags={[config.contact.email, config.contact.phone, "Local Pickup by Appointment"]}
         accentColor={config.theme.accent || "#EA5B0C"}
       />
     ),

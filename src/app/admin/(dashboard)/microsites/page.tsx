@@ -1033,9 +1033,14 @@ export default function AdminMicrositesPage() {
               {/* Reviews */}
               <div className="space-y-3 pt-4 border-t border-[var(--border)]">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display font-semibold text-base text-[var(--ink)]">
-                    Customer Reviews ({testimonials.length})
-                  </h3>
+                  <div>
+                    <h3 className="font-display font-semibold text-base text-[var(--ink)]">
+                      Customer Reviews ({testimonials.length})
+                    </h3>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      Only add real customer feedback you have permission to share. Leave empty to hide this section.
+                    </p>
+                  </div>
                   <Button
                     type="button"
                     variant="secondary"

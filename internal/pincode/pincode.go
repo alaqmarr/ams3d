@@ -178,7 +178,7 @@ func Validate(ctx context.Context, rawPin string, subtotalPaise int) (Validation
 		return ValidationResult{
 			Serviceable:     false,
 			Pincode:         pin,
-			Message:         fmt.Sprintf("Delivery is not yet active for PIN code %s. Contact studio support for a custom courier quote.", pin),
+			Message:         fmt.Sprintf("Delivery is not yet active for PIN code %s. Message on WhatsApp or email for a manual courier quote.", pin),
 			ShippingMethods: emptyMethods,
 		}, nil
 	}

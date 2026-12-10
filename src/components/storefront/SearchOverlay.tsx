@@ -202,7 +202,7 @@ export function SearchOverlay({
                 No items matched &ldquo;{trimmed}&rdquo;
               </div>
               <p className="text-xs text-[var(--ink-muted)]">
-                We print custom ideas too. Message us directly on WhatsApp or explore the main categories below.
+                Custom ideas are welcome too. Send a message on WhatsApp or browse the categories below.
               </p>
               <a
                 href={customWaUrl}

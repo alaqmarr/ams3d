@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     config,
     title: "Request a Custom 3D Print",
     description:
-      "Send a 3D file, logo artwork, or ask for a quote on bulk custom 3D prints.",
+      "Send a 3D file, logo artwork, or custom idea for a quote on personalized 3D prints.",
     path: "/custom-order",
     ogImagePath: "/custom-order/opengraph-image",
   });
@@ -53,7 +53,7 @@ export default async function CustomOrderPage() {
             Request a custom 3D print
           </h1>
           <p className="mt-2.5 text-base text-[var(--ink-muted)] max-w-[65ch]">
-            Need a custom logo embossed, a prototype bracket, or 50 personalized nameplates for your team? Share your specs below.
+            Have a 3D file, custom logo plaque, or a small batch of personalized gifts in mind? Share the details below.
           </p>
         </div>
 

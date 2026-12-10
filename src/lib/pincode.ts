@@ -131,7 +131,7 @@ export async function validatePincode(params: {
       extraFeePaise: 0,
       etaDays: null,
       matchedRule: "",
-      message: `Delivery is not yet active for PIN code ${pincode}. Contact studio support for a custom courier quote.`,
+      message: `Delivery is not yet active for PIN code ${pincode}. Message on WhatsApp or email for a manual courier quote.`,
       shippingMethods: [],
     };
   }

@@ -95,7 +95,7 @@ export default async function ProductsPage({
               Custom 3D print shop
             </h1>
             <p className="mt-2.5 text-base text-[var(--ink-on-dark-muted)] max-w-2xl">
-              Pick your text, colors, and size to order online, or message us on WhatsApp for custom changes.
+              Pick your text, colors, and size to order online, or message on WhatsApp for custom changes.
             </p>
           </div>
           <a

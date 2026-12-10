@@ -63,12 +63,13 @@ export function CustomOrderClient({
       setSubmittedId(data.id);
       sileo.success({
         title: "Custom request received",
-        description: "Our print engineers will review your specs shortly.",
+        description:
+          "Your request is in. I'll review the details and reply soon with print time and pricing.",
       });
     } catch {
       sileo.error({
         title: "Network error",
-        description: "Unable to reach studio server.",
+        description: "Unable to reach the server. Please try again.",
       });
     } finally {
       setSubmitting(false);
@@ -100,7 +101,7 @@ export function CustomOrderClient({
           Quote request logged
         </h2>
         <p className="text-sm text-[var(--ink-muted)] max-w-md">
-          Reference <span className="font-mono font-semibold text-[var(--ink)]">{submittedId.slice(0, 8).toUpperCase()}</span>. We will email or message you with filament advice, print time, and pricing.
+          Reference <span className="font-mono font-semibold text-[var(--ink)]">{submittedId.slice(0, 8).toUpperCase()}</span>. I&apos;ll email or message you with material options, print time, and pricing.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
           <a href={liveWaUrl} target="_blank" rel="noopener noreferrer">
@@ -168,7 +169,7 @@ export function CustomOrderClient({
         required
         value={projectTitle}
         onChange={(e) => setProjectTitle(e.target.value)}
-        placeholder="e.g. 25x Dual-color company desk nameplates"
+        placeholder="e.g. Custom two-color desk nameplate or small gift set"
       />
 
       <Textarea

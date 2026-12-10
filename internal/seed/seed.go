@@ -74,10 +74,10 @@ func SeedStarterCatalog(ctx context.Context) (*StarterSummary, error) {
 		minD, maxD, pickup   int
 		sort                 int
 	}{
-		{"ship-standard", "Standard Tracked Courier", "standard", "Insured surface & air courier in custom foam-lined box.", 7900, 199900, 3, 6, 0, 1},
-		{"ship-express", "Express Priority Print & Air Ship", "express", "Jumps print queue and dispatches via express air courier.", 19900, nil, 2, 3, 0, 2},
-		{"ship-hyperlocal", "Local Rider Delivery", "hyperlocal", "Same-day rider delivery in metro zones once your print is ready.", 12000, 249900, 1, 2, 0, 3},
-		{"ship-pickup", "Pickup at Workshop", "pickup", "Pick up your order directly from our AMS 3D Printing workshop.", 0, 0, 1, 2, 1, 4},
+		{"ship-standard", "Standard Tracked Courier", "standard", "Tracked courier delivery in protective packaging.", 7900, 199900, 3, 6, 0, 1},
+		{"ship-express", "Priority Print & Express Courier", "express", "Prioritized printing with faster courier dispatch.", 19900, nil, 2, 3, 0, 2},
+		{"ship-hyperlocal", "Local Delivery (Same City)", "hyperlocal", "Local rider delivery once your print is ready.", 12000, 249900, 1, 2, 0, 3},
+		{"ship-pickup", "Local Pickup", "pickup", "Pick up directly by appointment once your print is ready.", 0, 0, 1, 2, 1, 4},
 	}
 	for _, s := range ships {
 		_, _ = conn.Exec(`

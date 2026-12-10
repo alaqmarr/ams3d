@@ -145,7 +145,7 @@ export function Footer({ config }: { config: SiteConfig }) {
           &copy; {new Date().getFullYear()} {brand.businessName}. All rights reserved.
         </span>
         <span>
-          Built by{" "}
+          Development partner:{" "}
           <strong className="text-white font-medium">
             {brand.developedBy || "RapidShift Labs"}
           </strong>

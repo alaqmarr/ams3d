@@ -463,7 +463,7 @@ export function CheckoutClient({
           Order confirmed
         </h1>
         <p className="text-base text-[var(--ink-muted)] max-w-md">
-          Thank you for ordering with {config.brand.businessName}. We will check your custom details and start printing your order soon.
+          Thank you for ordering from {config.brand.businessName}. Your custom details will be checked and printing will start soon.
         </p>
 
         <div className="w-full max-w-md rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-4 flex items-center justify-between gap-3">
@@ -693,11 +693,11 @@ export function CheckoutClient({
 
           {!pinValidation ? (
             <p className="text-sm text-[var(--ink-muted)]">
-              Enter and verify your PIN code above to unlock available courier and studio pickup methods.
+              Enter and verify your PIN code above to unlock available courier and local pickup options.
             </p>
           ) : !pinValidation.serviceable ? (
             <p className="text-sm text-[var(--danger)]">
-              We do not deliver automatically to this PIN code yet. Message us on WhatsApp or email for a manual delivery check.
+              Automatic courier rates aren&apos;t set for this PIN code yet. Message on WhatsApp or email for a manual delivery check.
             </p>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -788,7 +788,7 @@ export function CheckoutClient({
                   className="accent-[var(--accent)]"
                 />
                 <span className="text-sm font-medium text-[var(--ink)]">
-                  Direct Studio UPI
+                  Direct UPI
                 </span>
               </label>
             </div>

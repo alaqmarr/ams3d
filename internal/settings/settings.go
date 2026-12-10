@@ -155,7 +155,7 @@ func DefaultSiteConfig() SiteConfig {
 			Email:            "hello@ams4printing.com",
 			Phone:            "+91 00000 00000",
 			WhatsappNumber:   "910000000000",
-			AddressLine:      "Studio 14, Makers Industrial Estate",
+			AddressLine:      "",
 			City:             "Secunderabad",
 			State:            "Telangana",
 			Pincode:          "500015",
@@ -163,7 +163,7 @@ func DefaultSiteConfig() SiteConfig {
 			StudioLat:        17.4399,
 			StudioLng:        78.4983,
 			HoursWeekday:     "Mon to Sat: 9:30 AM to 7:00 PM",
-			HoursWeekend:     "Sunday: Custom Orders Only",
+			HoursWeekend:     "Sunday: Messages & Pickup by Appointment",
 			GstNumber:        "",
 			InstagramUrl:     "https://instagram.com/ams3d.in",
 			InstagramHandles: []string{"ams3d.in", "ams3d.store", "ams3d.shop"},
@@ -181,36 +181,36 @@ func DefaultSiteConfig() SiteConfig {
 			AccentHover:   "#C94A06",
 		},
 		Homepage: HomepageConfig{
-			AnnouncementBar:    "Custom 3D prints shipped across India in 2 to 4 working days",
+			AnnouncementBar:    "Custom 3D prints made to order in {city} · Shipped across India",
 			HeroTitle:          "Custom 3D prints made with your name",
 			HeroSubtitle:       "Multi-color nameplates, custom gifts, and desk items printed to order in {city}.",
 			HeroPrimaryCta:     "Shop all items",
 			HeroSecondaryCta:   "Request a custom print",
-			HeroDefaultText:    "Aarav Studio",
+			HeroDefaultText:    "Your Name",
 			FeaturedHeading:    "Popular prints",
 			FeaturedSubheading: "Pick an item, choose your colors, and add your own name or artwork.",
 			FilamentHeading:    "Colors you can pick",
-			FilamentSubheading: "Every color is kept dry so each print comes out clean and even.",
-			ProcessHeading:     "How we make your order",
+			FilamentSubheading: "PLA+, PETG, Silk, and Wood-Fill filaments printed to order.",
+			ProcessHeading:     "How your order is made",
 			ProcessSteps: []ProcessStep{
-				{Title: "Pick colors & text", Description: "Type your name, pick a size and colors, or upload your logo on the product page."},
-				{Title: "Design & file check", Description: "We check your text, thickness, and color layout before we start printing."},
-				{Title: "Print & quality check", Description: "We print your item in multi-color, inspect it by hand, and pack it safely in foam."},
+				{Title: "Pick colors & text", Description: "Type your name, pick a size and colors, or upload a reference image on the product page."},
+				{Title: "Design & file check", Description: "Your text, sizing, and color layout are checked before printing starts."},
+				{Title: "Printed & checked by hand", Description: "Printed to order in multi-color, checked by hand, and packed safely for delivery."},
 				{Title: "PIN code & map delivery", Description: "Enter your PIN code and drop a map pin at checkout so delivery reaches your door."},
 			},
-			CustomCtaHeading: "Need a custom design, logo, or bulk order?",
-			CustomCtaBody:    "Send your 3D file or a simple sketch and we will share material options and a clear price.",
+			CustomCtaHeading: "Need a custom design, logo, or small batch?",
+			CustomCtaBody:    "Send your 3D file or a simple sketch for material options and an honest quote.",
 			Faqs: []FaqItem{
-				{Question: "How long does a custom 3D printed order take to ship?", Answer: "Most custom items print within 2 to 4 working days before dispatch."},
+				{Question: "How long does a custom 3D printed order take to ship?", Answer: "Most single custom items take 2 to 4 working days to print before dispatch. Multi-item or custom-designed orders may take a little longer."},
 				{Question: "Can I preview colors and custom text before ordering?", Answer: "Yes. Customizable listings let you choose base and accent colors, enter text, or attach reference files."},
 				{Question: "Why does checkout ask for a map pin alongside my PIN code?", Answer: "Dropping a map pin helps the courier find exact buildings, apartments, and tech parks without confusion."},
-				{Question: "Do you handle corporate gifting or bulk orders?", Answer: "Yes. Send your quantity and design notes through our custom request form or directly on WhatsApp."},
+				{Question: "Can I order a small batch or custom gift set?", Answer: "Yes, small batches and custom gift sets are welcome. Share your quantity and timeline on WhatsApp or via the custom request form to check lead time."},
 			},
 		},
 		Seo: SeoConfig{
 			SiteUrl:         siteURL,
 			MetaTitle:       "AMS 3D Printing | Custom Personalized 3D Printed Items",
-			MetaDescription: "Order custom 3D printed nameplates, gifts, cultural pieces, and studio stands with your text, colors, and size.",
+			MetaDescription: "Order custom 3D printed nameplates, gifts, cultural pieces, and desk stands with your text, colors, and size.",
 			Keywords:        "AMS 3D Printing, custom 3D printing, personalized 3D nameplates, custom 3D gifts, 3D print service India",
 			OgImageUrl:      "",
 		},
@@ -222,8 +222,8 @@ func DefaultSiteConfig() SiteConfig {
 			HeroSubtitle:   "Custom calligraphy frames, sacred symbols, festive lanterns, family nameplates, and gifts for Islamic, Christian, Sikh, Hindu, Buddhist, Jain, and regional traditions.",
 			HeroImageUrl:   "/showcase/cultural-plaque.jpg",
 			HeroStripLeft:  "Smooth 0.12 mm finish · Matte white, walnut & silk gold",
-			HeroStripRight: "Custom scripts, family names & bulk festival gifts on WhatsApp",
-			WhatsappPrompt: "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts",
+			HeroStripRight: "Custom scripts, family names & gift orders on WhatsApp",
+			WhatsappPrompt: "custom cultural or faith items, calligraphy frames, family nameplates, or personalized gifts",
 			HomeHeading:    "Cultural, faith & heritage 3D prints",
 			HomeBody:       "Custom calligraphy plaques, festive lanterns, faith keepsakes, and family nameplates for all traditions, printed with crisp detail in matte white, walnut, and silk gold.",
 			HomeCtaLabel:   "Browse Cultural Collection",
@@ -258,9 +258,11 @@ var (
 	reCityTokenSingle = regexp.MustCompile(`(?i)\{city\}`)
 	reLegacyInCity    = regexp.MustCompile(`(?i)\bin\s+(Bengaluru|Bangalore)\b`)
 	reLegacyGear      = regexp.MustCompile(`(?i)precision studio gear extruded to order`)
+	reLegacyStands    = regexp.MustCompile(`(?i)\bstudio stands\b`)
 	reLegacyExtruded  = regexp.MustCompile(`(?i)extruded to order`)
 	reLegacyDispatch  = regexp.MustCompile(`(?i)dispatched across India in 3[–-]5 working days`)
 	reLegacyTradition = regexp.MustCompile(`(?i)across all traditions\s*[—–]\s*printed`)
+	reLegacyMachines  = regexp.MustCompile(`(?i)calibrated multi-color machines|protective foam`)
 )
 
 func resolveDynamicCopy(text, city string) string {
@@ -280,6 +282,7 @@ func resolveDynamicCopy(text, city string) string {
 	}
 
 	out = reLegacyGear.ReplaceAllString(out, "desk items printed to order")
+	out = reLegacyStands.ReplaceAllString(out, "desk stands")
 	out = reLegacyExtruded.ReplaceAllString(out, "printed to order")
 	out = reLegacyDispatch.ReplaceAllString(out, "shipped across India in 2 to 4 working days")
 	out = reLegacyTradition.ReplaceAllString(out, "for all traditions, printed")
@@ -288,6 +291,12 @@ func resolveDynamicCopy(text, city string) string {
 
 func normalizeConfig(cfg *SiteConfig) {
 	def := DefaultSiteConfig()
+	if strings.EqualFold(strings.TrimSpace(cfg.Contact.AddressLine), "Studio 14, Makers Industrial Estate") {
+		cfg.Contact.AddressLine = ""
+	}
+	if strings.EqualFold(strings.TrimSpace(cfg.Contact.HoursWeekend), "Sunday: Custom Print Queue Only") {
+		cfg.Contact.HoursWeekend = "Sunday: Messages & Pickup by Appointment"
+	}
 	if len(cfg.Contact.InstagramHandles) == 0 {
 		cfg.Contact.InstagramHandles = def.Contact.InstagramHandles
 	}
@@ -309,8 +318,27 @@ func normalizeConfig(cfg *SiteConfig) {
 	for i := range cfg.Homepage.ProcessSteps {
 		if cfg.Homepage.ProcessSteps[i].Title == "File check & slicing" {
 			cfg.Homepage.ProcessSteps[i].Title = "Design & file check"
-			cfg.Homepage.ProcessSteps[i].Description = "We check your text, thickness, and color layout before we start printing."
+			cfg.Homepage.ProcessSteps[i].Description = "Your text, sizing, and color layout are checked before printing starts."
+		} else if cfg.Homepage.ProcessSteps[i].Title == "Print & inspection" || reLegacyMachines.MatchString(cfg.Homepage.ProcessSteps[i].Description) {
+			cfg.Homepage.ProcessSteps[i].Title = "Printed & checked by hand"
+			cfg.Homepage.ProcessSteps[i].Description = "Printed to order in multi-color, checked by hand, and packed safely for delivery."
 		}
+	}
+
+	if cfg.Homepage.ProcessHeading == "How an order gets printed" || cfg.Homepage.ProcessHeading == "How we make your order" {
+		cfg.Homepage.ProcessHeading = "How your order is made"
+	}
+	if cfg.Homepage.FilamentSubheading == "All spools stay in dry storage for clean walls and consistent color." {
+		cfg.Homepage.FilamentSubheading = "PLA+, PETG, Silk, and Wood-Fill filaments printed to order."
+	}
+	if cfg.Homepage.CustomCtaHeading == "Need a custom part, logo, or bulk batch?" {
+		cfg.Homepage.CustomCtaHeading = "Need a custom design, logo, or small batch?"
+	}
+	if cfg.Homepage.CustomCtaBody == "Send your STL file or sketch for material advice and an itemized quote." {
+		cfg.Homepage.CustomCtaBody = "Send your 3D file or a simple sketch for material options and an honest quote."
+	}
+	if cfg.Homepage.HeroDefaultText == "Aarav Studio" {
+		cfg.Homepage.HeroDefaultText = "Your Name"
 	}
 
 	cfg.Homepage.AnnouncementBar = resolveDynamicCopy(cfg.Homepage.AnnouncementBar, city)

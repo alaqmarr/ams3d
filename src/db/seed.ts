@@ -291,9 +291,9 @@ export async function seedStarterCatalog(): Promise<{
       name: "Personalized 3D Raised Keychain Tag",
       slug: "personalized-3d-raised-keychain-tag",
       shortDescription:
-        "Durable PETG multi-color keychain tag with your custom name, handle, or vehicle plate.",
+        "Strong PETG multi-color keychain tag with your custom name, handle, or vehicle plate.",
       description:
-        "Engineered in impact-resistant PETG with a chamfered perimeter ring and solid stainless split ring included. Ideal for daily keys, studio bags, and batch event favors.",
+        "Printed in durable PETG with a smooth border and metal split ring included. Ideal for daily keys, bags, and custom gift sets.",
       basePricePaise: 24900,
       compareAtPricePaise: 34900,
       sku: "AMS-KC-02",
@@ -314,7 +314,7 @@ export async function seedStarterCatalog(): Promise<{
           weightGrams: 35,
         },
         {
-          name: "Couple / Team Twin Pack (2×)",
+          name: "Couple / Gift Twin Pack (2×)",
           sku: "AMS-KC-02-2",
           priceDeltaPaise: 19900,
           dimensionsMm: "65 × 24 × 5 mm (×2)",
@@ -335,7 +335,7 @@ export async function seedStarterCatalog(): Promise<{
           label: "Name or Custom Word",
           fieldType: "text" as const,
           required: true,
-          placeholder: "e.g. RAPIDSHIFT",
+          placeholder: "e.g. AARYAN",
           helpText: "Up to 14 characters for maximum legibility.",
           maxLength: 14,
           priceDeltaPaise: 0,
@@ -377,9 +377,9 @@ export async function seedStarterCatalog(): Promise<{
       name: "Custom Name Headphone & Controller Stand",
       slug: "custom-name-headphone-stand",
       shortDescription:
-        "Weighted architectural desk stand with an engraved custom nameplate badge on the base.",
+        "Contoured desk headphone stand with a raised custom name badge on the base.",
       description:
-        "Contoured top cradle protects headband padding while the weighted hexagonal base stores dongles or earbuds and carries your custom 3D printed name badge.",
+        "Curved top cradle supports headband padding while the hexagonal base holds small accessories and displays your custom 3D printed name badge.",
       basePricePaise: 129900,
       compareAtPricePaise: 159900,
       sku: "AMS-ST-03",
@@ -414,7 +414,7 @@ export async function seedStarterCatalog(): Promise<{
           label: "Custom Base Badge Name",
           fieldType: "text" as const,
           required: true,
-          placeholder: "e.g. Studio Desk 01",
+          placeholder: "e.g. Rohan's Desk",
           helpText: "Inlaid flush into the front chamfer of the base.",
           maxLength: 20,
           priceDeltaPaise: 0,
@@ -441,7 +441,7 @@ export async function seedStarterCatalog(): Promise<{
       shortDescription:
         "Four-sided 3D relief photo lamp printed in warm alabaster with USB-C warm LED core.",
       description:
-        "Upload up to four photographs or memories and we convert tonal depth into precision 0.12mm backlit relief panels. Looks sculptural unlit and glows warmly when switched on.",
+        "Upload up to four photographs and your images are converted into detailed 0.12 mm backlit relief panels. Looks clean unlit and glows warmly with the LED on.",
       basePricePaise: 169900,
       compareAtPricePaise: 199900,
       sku: "AMS-LP-04",
@@ -509,12 +509,12 @@ export async function seedStarterCatalog(): Promise<{
     {
       id: "prod-modular-caddy",
       categoryId: "cat-desk-gear",
-      name: "Precision Modular Desk Valet Tray",
+      name: "Modular Desk Valet Tray",
       slug: "precision-modular-desk-valet-tray",
       shortDescription:
-        "Ribbed catch-all organizer for pens, SD cards, AirPods, and calipers with custom monogram.",
+        "Ribbed catch-all organizer for pens, SD cards, and earbuds with a custom monogram.",
       description:
-        "Designed with chamfered internal pockets and cork-padded feet so small studio tools stay quiet and organized.",
+        "Designed with divided compartments to keep pens, cables, and everyday pocket items tidy on your desk.",
       basePricePaise: 84900,
       compareAtPricePaise: null,
       sku: "AMS-DK-05",
@@ -563,9 +563,9 @@ export async function seedStarterCatalog(): Promise<{
       name: "Architectural Fluted Planter & Drip Tray",
       slug: "architectural-fluted-planter",
       shortDescription:
-        "Watertight PETG fluted planter with matching drainage saucer and optional custom label.",
+        "Sturdy PETG fluted planter with matching drip saucer and optional custom label.",
       description:
-        "Thick 4-wall PETG construction holds moisture reliably while highlighting crisp vertical flutes and a removable slotted saucer.",
+        "Thick-wall PETG construction holds up well to indoor watering with vertical flutes and a removable slotted saucer.",
       basePricePaise: 79900,
       compareAtPricePaise: 99900,
       sku: "AMS-PL-06",
@@ -586,7 +586,7 @@ export async function seedStarterCatalog(): Promise<{
           weightGrams: 220,
         },
         {
-          name: "Desk Studio Pot (135 mm Ø)",
+          name: "Medium Desk Pot (135 mm Ø)",
           sku: "AMS-PL-06-M",
           priceDeltaPaise: 35000,
           dimensionsMm: "135 × 135 × 125 mm",
@@ -665,7 +665,7 @@ export async function seedStarterCatalog(): Promise<{
       name: "Lotus Mandala Festive Diya Lantern",
       slug: "lotus-mandala-festive-diya-lantern",
       shortDescription:
-        "Geometric carved lotus shadow lantern engineered for warm LED diyas and Diwali decor.",
+        "Geometric lotus shadow lantern printed for warm LED diyas and Diwali decor.",
       description:
         "Delicate lattice geometry projects crisp mandala shadow patterns across walls and tables. Includes a recessed LED tealight cup so the filament never experiences open flame heat.",
       basePricePaise: 84900,
@@ -718,7 +718,7 @@ export async function seedStarterCatalog(): Promise<{
       shortDescription:
         "Walnut wood-fill and silk gold entrance nameplate framed by a sculpted lotus arch.",
       description:
-        "Designed for apartment doors and home foyers. Combines a scalloped traditional arch silhouette with weather-resistant backing and custom raised family lettering.",
+        "Designed for apartment doors and home foyers. Combines a traditional arch frame with a solid backing panel and custom raised family lettering.",
       basePricePaise: 149900,
       compareAtPricePaise: 189900,
       sku: "AMS-CL-03",
@@ -922,7 +922,7 @@ export async function seedStarterCatalog(): Promise<{
       id: "ship-standard",
       name: "Standard Tracked Courier",
       code: "standard",
-      description: "Insured surface & air courier in custom foam-lined box.",
+      description: "Tracked courier delivery in protective packaging.",
       ratePaise: 7900,
       freeAbovePaise: 199900,
       minDays: 3,
@@ -933,9 +933,9 @@ export async function seedStarterCatalog(): Promise<{
     },
     {
       id: "ship-express",
-      name: "Express Priority Print & Air Ship",
+      name: "Priority Print & Express Courier",
       code: "express",
-      description: "Jumps print queue and dispatches via express air courier.",
+      description: "Prioritized printing with faster courier dispatch.",
       ratePaise: 19900,
       freeAbovePaise: null,
       minDays: 2,
@@ -946,9 +946,9 @@ export async function seedStarterCatalog(): Promise<{
     },
     {
       id: "ship-hyperlocal",
-      name: "Metro Hyperlocal Courier",
+      name: "Local Delivery (Same City)",
       code: "hyperlocal",
-      description: "Same-day rider dispatch once your print finishes curing.",
+      description: "Local rider delivery once your print is ready.",
       ratePaise: 12000,
       freeAbovePaise: 249900,
       minDays: 1,
@@ -959,9 +959,9 @@ export async function seedStarterCatalog(): Promise<{
     },
     {
       id: "ship-pickup",
-      name: "Local Studio Pickup",
+      name: "Local Pickup",
       code: "pickup",
-      description: "Collect directly from our AMS 3D Printing studio counter.",
+      description: "Pick up directly by appointment once your print is ready.",
       ratePaise: 0,
       freeAbovePaise: 0,
       minDays: 1,

@@ -154,7 +154,7 @@ export default async function HomePage() {
     config.contact,
     buildGeneralEnquiryMessage(
       config.brand.businessName,
-      "printing a 3D file, bulk corporate gifts, or a custom logo desk item"
+      "printing a 3D file, custom gifts, or a custom logo desk item"
     )
   );
 
@@ -542,7 +542,7 @@ export default async function HomePage() {
               Frequently asked questions
             </h2>
             <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
-              Simple answers on delivery time, color choices, PIN codes, and bulk orders.
+              Simple answers on print time, color choices, PIN codes, and custom orders.
             </p>
           </Reveal>
           <Reveal delay={0.07} className="lg:col-span-8">

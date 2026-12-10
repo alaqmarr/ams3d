@@ -24,7 +24,7 @@ export function HeroShowcase({
 }) {
   const [mode, setMode] = useState<"photo" | "studio3d">("photo");
   const [nameText, setNameText] = useState(
-    config.homepage.heroDefaultText || "Aarav Studio"
+    config.homepage.heroDefaultText || "Your Name"
   );
   const [subtitleText, setSubtitleText] = useState("Custom 3D Print");
 
@@ -149,7 +149,7 @@ export function HeroShowcase({
               Try your name in 3D
             </h1>
             <p className="text-sm sm:text-base text-[var(--ink-on-dark-muted)] max-w-[44ch]">
-              Type your name, pick your colors, and see how it looks right away. Then buy online or send it to us on WhatsApp.
+              Type your name, pick your colors, and see how it looks right away. Then buy online or send it on WhatsApp.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -284,7 +284,7 @@ export function HeroShowcase({
             <span className="text-[var(--ink-on-dark-muted)]">colors fused in, never painted</span>
           </div>
           <div>
-            <span className="font-mono font-semibold text-white">2 to 4 day print</span>{" "}
+            <span className="font-mono font-semibold text-white">Printed to order</span>{" "}
             <span className="text-[var(--ink-on-dark-muted)]">ships across India</span>
           </div>
         </div>

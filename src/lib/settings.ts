@@ -124,7 +124,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     email: "hello@ams4printing.com",
     phone: "+91 00000 00000",
     whatsappNumber: "910000000000",
-    addressLine: "Studio 14, Makers Industrial Estate",
+    addressLine: "",
     city: "Secunderabad",
     state: "Telangana",
     pincode: "500015",
@@ -132,7 +132,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     studioLat: 17.4399,
     studioLng: 78.4983,
     hoursWeekday: "Mon to Sat: 9:30 AM to 7:00 PM",
-    hoursWeekend: "Sunday: Custom Orders Only",
+    hoursWeekend: "Sunday: Messages & Pickup by Appointment",
     gstNumber: "",
     instagramUrl: "https://instagram.com/ams3d.in",
     instagramHandles: ["ams3d.in", "ams3d.store", "ams3d.shop"],
@@ -150,35 +150,35 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     accentHover: "#C94A06",
   },
   homepage: {
-    announcementBar: "Custom 3D prints shipped across India in 2 to 4 working days",
+    announcementBar: "Custom 3D prints made to order in {city} · Shipped across India",
     heroTitle: "Custom 3D prints made with your name",
     heroSubtitle:
       "Multi-color nameplates, custom gifts, and desk items printed to order in {city}.",
     heroPrimaryCta: "Shop all items",
     heroSecondaryCta: "Request a custom print",
-    heroDefaultText: "Aarav Studio",
+    heroDefaultText: "Your Name",
     featuredHeading: "Popular prints",
     featuredSubheading:
       "Pick an item, choose your colors, and add your own name or artwork.",
     filamentHeading: "Colors you can pick",
     filamentSubheading:
-      "Every color is kept dry so each print comes out clean and even.",
-    processHeading: "How we make your order",
+      "PLA+, PETG, Silk, and Wood-Fill filaments printed to order.",
+    processHeading: "How your order is made",
     processSteps: [
       {
         title: "Pick colors & text",
         description:
-          "Type your name, pick a size and colors, or upload your logo on the product page.",
+          "Type your name, pick a size and colors, or upload a reference image on the product page.",
       },
       {
         title: "Design & file check",
         description:
-          "We check your text, thickness, and color layout before we start printing.",
+          "Your text, sizing, and color layout are checked before printing starts.",
       },
       {
-        title: "Print & quality check",
+        title: "Printed & checked by hand",
         description:
-          "We print your item in multi-color, inspect it by hand, and pack it safely in foam.",
+          "Printed to order in multi-color, checked by hand, and packed safely for delivery.",
       },
       {
         title: "PIN code & map delivery",
@@ -186,14 +186,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           "Enter your PIN code and drop a map pin at checkout so delivery reaches your door.",
       },
     ],
-    customCtaHeading: "Need a custom design, logo, or bulk order?",
+    customCtaHeading: "Need a custom design, logo, or small batch?",
     customCtaBody:
-      "Send your 3D file or a simple sketch and we will share material options and a clear price.",
+      "Send your 3D file or a simple sketch for material options and an honest quote.",
     faqs: [
       {
         question: "How long does a custom 3D printed order take to ship?",
         answer:
-          "Most custom items print within 2 to 4 working days before dispatch.",
+          "Most single custom items take 2 to 4 working days to print before dispatch. Multi-item or custom-designed orders may take a little longer.",
       },
       {
         question: "Can I preview colors and custom text before ordering?",
@@ -206,9 +206,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
           "Dropping a map pin helps the courier find exact buildings, apartments, and tech parks without confusion.",
       },
       {
-        question: "Do you handle corporate gifting or bulk orders?",
+        question: "Can I order a small batch or custom gift set?",
         answer:
-          "Yes. Send your quantity and design notes through our custom request form or directly on WhatsApp.",
+          "Yes, small batches and custom gift sets are welcome. Share your quantity and timeline on WhatsApp or via the custom request form to check lead time.",
       },
     ],
   },
@@ -216,7 +216,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://ams4printing.com",
     metaTitle: "AMS 3D Printing | Custom Personalized 3D Printed Items",
     metaDescription:
-      "Order custom 3D printed nameplates, gifts, cultural pieces, and studio stands with your text, colors, and size.",
+      "Order custom 3D printed nameplates, gifts, cultural pieces, and desk stands with your text, colors, and size.",
     keywords:
       "AMS 3D Printing, custom 3D printing, personalized 3D nameplates, custom 3D gifts, 3D print service India",
     ogImageUrl: "",
@@ -232,9 +232,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     heroStripLeft:
       "Smooth 0.12 mm finish · Matte white, walnut & silk gold",
     heroStripRight:
-      "Custom scripts, family names & bulk festival gifts on WhatsApp",
+      "Custom scripts, family names & gift orders on WhatsApp",
     whatsappPrompt:
-      "custom cultural or faith items, calligraphy frames, family nameplates, or festive bulk gifts",
+      "custom cultural or faith items, calligraphy frames, family nameplates, or personalized gifts",
     homeHeading: "Cultural, faith & heritage 3D prints",
     homeBody:
       "Custom calligraphy plaques, festive lanterns, faith keepsakes, and family nameplates for all traditions, printed with crisp detail in matte white, walnut, and silk gold.",
@@ -367,6 +367,7 @@ function resolveDynamicCopy(text: string, city: string): string {
 
   out = out
     .replace(/precision studio gear extruded to order/gi, "desk items printed to order")
+    .replace(/\bstudio stands\b/gi, "desk stands")
     .replace(/extruded to order/gi, "printed to order")
     .replace(/dispatched across India in 3[–-]5 working days/gi, "shipped across India in 2 to 4 working days")
     .replace(/across all traditions\s*[—–]\s*printed/gi, "for all traditions, printed");
@@ -375,7 +376,7 @@ function resolveDynamicCopy(text: string, city: string): string {
 }
 
 function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
-  const contact = {
+  const rawContact = {
     ...DEFAULT_SITE_CONFIG.contact,
     ...(stored.contact || {}),
     instagramHandles:
@@ -383,20 +384,38 @@ function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
         ? stored.contact.instagramHandles
         : DEFAULT_SITE_CONFIG.contact.instagramHandles,
   };
+  if (/^studio 14,\s*makers industrial estate$/i.test((rawContact.addressLine || "").trim())) {
+    rawContact.addressLine = "";
+  }
+  if (/^sunday:\s*custom print queue only$/i.test((rawContact.hoursWeekend || "").trim())) {
+    rawContact.hoursWeekend = "Sunday: Messages & Pickup by Appointment";
+  }
+  const contact = rawContact;
   const city = contact.city || DEFAULT_SITE_CONFIG.contact.city;
 
   const rawProcessSteps = stored.homepage?.processSteps?.length
     ? stored.homepage.processSteps
     : DEFAULT_SITE_CONFIG.homepage.processSteps;
-  const processSteps = rawProcessSteps.map((step) =>
-    step.title === "File check & slicing"
-      ? {
-          title: "Design & file check",
-          description:
-            "We check your text, thickness, and color layout before we start printing.",
-        }
-      : step
-  );
+  const processSteps = rawProcessSteps.map((step) => {
+    if (step.title === "File check & slicing") {
+      return {
+        title: "Design & file check",
+        description:
+          "Your text, sizing, and color layout are checked before printing starts.",
+      };
+    }
+    if (
+      step.title === "Print & inspection" ||
+      /calibrated multi-color machines|protective foam/i.test(step.description)
+    ) {
+      return {
+        title: "Printed & checked by hand",
+        description:
+          "Printed to order in multi-color, checked by hand, and packed safely for delivery.",
+      };
+    }
+    return step;
+  });
 
   const homepageRaw = {
     ...DEFAULT_SITE_CONFIG.homepage,
@@ -406,6 +425,32 @@ function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
       ? stored.homepage.faqs
       : DEFAULT_SITE_CONFIG.homepage.faqs,
   };
+  if (
+    homepageRaw.processHeading === "How an order gets printed" ||
+    homepageRaw.processHeading === "How we make your order"
+  ) {
+    homepageRaw.processHeading = "How your order is made";
+  }
+  if (
+    homepageRaw.filamentSubheading ===
+    "All spools stay in dry storage for clean walls and consistent color."
+  ) {
+    homepageRaw.filamentSubheading =
+      "PLA+, PETG, Silk, and Wood-Fill filaments printed to order.";
+  }
+  if (homepageRaw.customCtaHeading === "Need a custom part, logo, or bulk batch?") {
+    homepageRaw.customCtaHeading = "Need a custom design, logo, or small batch?";
+  }
+  if (
+    homepageRaw.customCtaBody ===
+    "Send your STL file or sketch for material advice and an itemized quote."
+  ) {
+    homepageRaw.customCtaBody =
+      "Send your 3D file or a simple sketch for material options and an honest quote.";
+  }
+  if (homepageRaw.heroDefaultText === "Aarav Studio") {
+    homepageRaw.heroDefaultText = "Your Name";
+  }
 
   const culturalRaw = {
     ...DEFAULT_SITE_CONFIG.cultural,

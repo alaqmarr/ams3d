@@ -19,13 +19,13 @@ export default async function CustomOrderOgImage() {
     (
       <BrandedOgCard
         businessName={config.brand.businessName}
-        eyebrow="Bespoke & Bulk Studio"
+        eyebrow="Custom 3D Prints"
         title="Request a Custom 3D Print Quote"
-        subtitle="Upload STL, 3MF, or logo artwork for engineering review, multi-color printing, and itemized pricing."
+        subtitle="Send an STL, 3MF, or logo sketch for a quick print check, color options, and a clear quote."
         domain={`${domain}/custom-order`}
         logoDataUri={logoDataUri}
         photoDataUri={photoDataUri}
-        tags={["STL / 3MF Ready", "Team & Event Batches", "WhatsApp Direct"]}
+        tags={["STL / 3MF Ready", "Small Batches", "WhatsApp Direct"]}
         accentColor={config.theme.accent || "#EA5B0C"}
       />
     ),

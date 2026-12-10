@@ -148,7 +148,7 @@ export function CulturalCatalogClient({
                 ? `Custom ${activeTradition.label} pieces made to order`
                 : "No matching items found"
             }
-            description="Reset the filter above, or message us directly on WhatsApp with your calligraphy, emblem, script, or family plaque design."
+            description="Reset the filter above, or send a message on WhatsApp with your calligraphy, emblem, script, or family plaque design."
           />
           <a
             href={bulkWaUrl}

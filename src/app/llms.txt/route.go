@@ -34,12 +34,18 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	b.WriteString("# " + cfg.Brand.BusinessName + "\n\n")
 	b.WriteString("> " + cfg.Brand.Tagline + ". " + cfg.Seo.MetaDescription + "\n\n")
 
-	b.WriteString("## Studio & Contact Details\n")
+	b.WriteString("## Contact & Workshop Details\n")
 	b.WriteString("- Website: " + base + "/\n")
-	b.WriteString(fmt.Sprintf("- Location: %s, %s, %s %s, %s\n", cfg.Contact.AddressLine, cfg.Contact.City, cfg.Contact.State, cfg.Contact.Pincode, cfg.Contact.Country))
+	locParts := make([]string, 0, 5)
+	for _, part := range []string{cfg.Contact.AddressLine, cfg.Contact.City, cfg.Contact.State, cfg.Contact.Pincode, cfg.Contact.Country} {
+		if strings.TrimSpace(part) != "" {
+			locParts = append(locParts, strings.TrimSpace(part))
+		}
+	}
+	b.WriteString("- Location: " + strings.Join(locParts, ", ") + "\n")
 	b.WriteString("- Email: " + cfg.Contact.Email + "\n")
 	b.WriteString("- Phone / WhatsApp: " + cfg.Contact.Phone + " / +" + cfg.Contact.WhatsappNumber + "\n")
-	b.WriteString("- Studio Hours: " + cfg.Contact.HoursWeekday + " | " + cfg.Contact.HoursWeekend + "\n")
+	b.WriteString("- Working Hours: " + cfg.Contact.HoursWeekday + " | " + cfg.Contact.HoursWeekend + "\n")
 	if len(cfg.Contact.InstagramHandles) > 0 {
 		b.WriteString("- Instagram: @" + strings.Join(cfg.Contact.InstagramHandles, ", @") + "\n")
 	}
@@ -52,7 +58,7 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	}
 	b.WriteString("- Request Custom 3D Print Quote (STL/3MF/Logo): " + base + "/custom-order\n")
 	b.WriteString("- Track Live Print Order: " + base + "/track-order\n")
-	b.WriteString("- Studio Address & Map Pin: " + base + "/contact\n\n")
+	b.WriteString("- Pickup Address & Map Pin: " + base + "/contact\n\n")
 
 	if len(categories) > 0 {
 		b.WriteString("## Product Categories\n")

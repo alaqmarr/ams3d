@@ -400,7 +400,7 @@ export function HeroMicrositeClient({
             <Reveal>
               <div className="mb-8">
                 <span className="font-script text-2xl text-[var(--accent)] block">
-                  Real buyer feedback
+                  Customer feedback
                 </span>
                 <h2 className="font-display font-bold text-3xl text-[var(--ink)]">
                   What customers say
@@ -475,7 +475,7 @@ export function HeroMicrositeClient({
               Main Catalog
             </a>
           )}
-          <span>Built by {config.brand.developedBy || "RapidShift Labs"}</span>
+          <span>Development partner: {config.brand.developedBy || "RapidShift Labs"}</span>
         </div>
       </footer>
 

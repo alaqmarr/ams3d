@@ -20,14 +20,14 @@ const QUICK_TOPICS = [
     hint: "Fast quote, size check & color advice",
   },
   {
-    label: "Cultural & Festive Bulk Order",
-    topic: "cultural or faith items, calligraphy plaques, or festive bulk gifts",
+    label: "Cultural & Custom Gift Order",
+    topic: "cultural or faith items, calligraphy plaques, or personalized gifts",
     hint: "Calligraphy plaques, lanterns, family gifts",
   },
   {
-    label: "Talk to Us Directly",
+    label: "Chat Directly",
     topic: "a custom 3D printed order",
-    hint: "Pricing, delivery time & custom sizing",
+    hint: "Pricing, print time & color options",
   },
 ];
 
@@ -51,7 +51,7 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
           <motion.div
             key="wa-concierge-popover"
             role="dialog"
-            aria-label="Chat with us on WhatsApp"
+            aria-label="Chat on WhatsApp"
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
@@ -119,7 +119,7 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Chat with us on WhatsApp"
+        aria-label="Chat on WhatsApp"
         className="btn-press min-h-[46px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-black/15 shadow-[var(--shadow-lg)] inline-flex items-center gap-2.5 cursor-pointer"
       >
         <IconWhatsApp size={19} />

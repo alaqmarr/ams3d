@@ -30,7 +30,7 @@ function isLightHex(hex: string): boolean {
 
 export function Live3DPreview({
   preset = "nameplate",
-  primaryText = "Aarav Studio",
+  primaryText = "Your Name",
   subtitleText = "",
   baseHex = "#1B1A18",
   baseName = "Carbon Black",
@@ -84,7 +84,7 @@ export function Live3DPreview({
         compact ? "p-4" : "p-6 sm:p-8"
       }`}
     >
-      {/* Calibrated build-plate grid */}
+      {/* Print-plate grid */}
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-45 pointer-events-none"

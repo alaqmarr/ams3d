@@ -160,7 +160,7 @@ export function SetupWizardClient() {
                 required
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
-                placeholder="Studio Owner Name"
+                placeholder="Owner Name"
               />
               <Input
                 label="Admin email"
@@ -247,10 +247,10 @@ export function SetupWizardClient() {
                 />
               </div>
               <Input
-                label="Studio street address"
+                label="Street address (optional)"
                 value={addressLine}
                 onChange={(e) => setAddressLine(e.target.value)}
-                placeholder="Studio 14, Makers Industrial Estate"
+                placeholder="e.g. Street / Flat / Locality"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
@@ -375,7 +375,7 @@ export function SetupWizardClient() {
         </div>
 
         <p className="text-center text-xs text-[var(--ink-muted)]">
-          Built by RapidShift Labs · SQLite WAL + 50MB Redis ready
+          Development partner: RapidShift Labs · SQLite WAL + 50MB Redis ready
         </p>
       </div>
     </div>

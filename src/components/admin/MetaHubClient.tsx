@@ -145,7 +145,7 @@ export function MetaHubClient({
       ? `${firstProd.name}, printed to order in ${studioCity} by ${businessName} (${formatMoney(
           firstProd.basePricePaise,
           currencySymbol
-        )}).\n\nPersonalize colors & text or order on WhatsApp directly from our shop (${firstProd.sku}).`
+        )}).\n\nPersonalize colors & text or order on WhatsApp directly from the shop (${firstProd.sku}).`
       : ""
   );
   const [pubHashtags, setPubHashtags] = useState(
@@ -202,7 +202,7 @@ export function MetaHubClient({
         `${p.name}, printed to order in ${studioCity} by ${businessName} (${formatMoney(
           p.basePricePaise,
           currencySymbol
-        )}).\n\nPersonalize colors & text or order on WhatsApp directly from our shop (${p.sku}).`
+        )}).\n\nPersonalize colors & text or order on WhatsApp directly from the shop (${p.sku}).`
       );
     }
   };
@@ -1142,7 +1142,7 @@ export function MetaHubClient({
                                       `Order or customize this piece directly here: ${siteUrl.replace(
                                         /\/+$/,
                                         ""
-                                      )}/products/${activeCommentPost.productSlug} or message us on WhatsApp for custom colors.`
+                                      )}/products/${activeCommentPost.productSlug} or message on WhatsApp for custom colors.`
                                     )
                                   }
                                 >

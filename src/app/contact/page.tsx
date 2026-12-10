@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig();
   return buildPageMetadata({
     config,
-    title: "Contact Studio & Location",
+    title: "Contact & Location",
     description:
-      "Reach our custom 3D printing studio, view studio hours, and check pickup coordinates.",
+      "Reach AMS 3D Printing, view working hours, and check local pickup details.",
     path: "/contact",
     ogImagePath: "/contact/opengraph-image",
   });
@@ -57,7 +57,7 @@ export default async function ContactPage() {
       {
         "@type": "ListItem",
         position: 2,
-        name: "Studio & Contact",
+        name: "Contact",
         item: toAbsoluteUrl(baseSiteUrl, "/contact"),
       },
     ],
@@ -79,7 +79,7 @@ export default async function ContactPage() {
             Contact {brand.businessName}
           </h1>
           <p className="mt-2.5 text-base text-[var(--ink-muted)]">
-            Reach our print studio in {contact.city} by email, phone, or WhatsApp, or check the studio map below before pickup.
+            Reach {brand.businessName} in {contact.city} by email, phone, or WhatsApp, or check the map below for local pickup.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ export default async function ContactPage() {
           <Reveal className="lg:col-span-5 flex flex-col gap-6 min-w-0">
             <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4">
               <h2 className="font-display font-semibold text-xl text-[var(--ink)]">
-                Studio details
+                Contact details
               </h2>
               <div className="space-y-3 text-sm">
                 <div>
@@ -122,7 +122,7 @@ export default async function ContactPage() {
                   </div>
                 )}
                 <div>
-                  <div className="text-xs text-[var(--ink-muted)]">Studio address</div>
+                  <div className="text-xs text-[var(--ink-muted)]">Pickup &amp; workshop address</div>
                   <p className="text-[var(--ink)]">
                     {[
                       contact.addressLine,
@@ -179,7 +179,7 @@ export default async function ContactPage() {
                 .join(", ")}
               readOnly
               heightClass="h-[260px]"
-              title={`${brand.businessName} Studio Location`}
+              title={`${brand.businessName} Location`}
             />
           </Reveal>
 
