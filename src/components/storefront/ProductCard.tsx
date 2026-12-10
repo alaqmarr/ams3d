@@ -100,7 +100,7 @@ export function ProductCard({
         </Link>
 
         {discountPct > 0 && (
-          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white text-[11px] font-mono font-bold shadow-sm">
+          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--accent)] text-white text-xs font-mono font-bold shadow-sm">
             Save {discountPct}%
           </span>
         )}
@@ -111,7 +111,7 @@ export function ProductCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`View ${product.name} post on Instagram`}
-            className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-black/75 hover:bg-[var(--surface-dark)] text-white text-[11px] font-medium inline-flex items-center gap-1.5 backdrop-blur-sm border border-white/15"
+            className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-black/75 hover:bg-[var(--surface-dark)] text-white text-xs font-medium inline-flex items-center gap-1.5 backdrop-blur-sm border border-white/15"
           >
             <IconInstagram size={12} />
             <span>See on IG</span>
@@ -138,7 +138,7 @@ export function ProductCard({
         )}
 
         {product.colors.length > 0 && (
-          <div className="flex items-center gap-1.5 pt-1">
+          <div className="flex items-center flex-wrap gap-1 pt-0.5">
             {product.colors.slice(0, 6).map((c) => {
               const active = c.id === selectedColor?.id;
               return (
@@ -148,13 +148,17 @@ export function ProductCard({
                   title={`${c.name} (${c.materialType})`}
                   aria-label={`Preview ${product.name} in ${c.name}`}
                   onClick={() => setSelectedColorId(c.id)}
-                  className={`w-5 h-5 rounded-full border cursor-pointer transition-transform duration-150 ${
-                    active
-                      ? "ring-2 ring-[var(--accent)] ring-offset-1 scale-110 border-black/25"
-                      : "border-black/20 hover:scale-105"
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-full cursor-pointer group"
+                >
+                  <span
+                    className={`w-5 h-5 rounded-full border transition-transform duration-150 ${
+                      active
+                        ? "ring-2 ring-[var(--accent)] ring-offset-1 scale-110 border-black/25"
+                        : "border-black/20 group-hover:scale-105"
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                </button>
               );
             })}
             {product.colors.length > 6 && (
@@ -178,7 +182,7 @@ export function ProductCard({
                   </span>
                 )}
             </div>
-            <span className="text-[11px] font-mono text-[var(--ink-muted)]">
+            <span className="text-xs font-mono text-[var(--ink-muted)]">
               {product.leadTimeDays}d print
             </span>
           </div>

@@ -95,11 +95,11 @@ export function FilamentAtelierWall({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[var(--ink-on-dark-muted)]">
+                    <span className="font-mono text-xs text-[var(--ink-on-dark-muted)]">
                       0{idx + 1}
                     </span>
                     {isSelected && (
-                      <span className="text-[11px] font-mono text-[var(--accent)]">
+                      <span className="text-xs font-mono font-medium text-[var(--accent-on-dark)]">
                         Selected
                       </span>
                     )}
@@ -119,7 +119,7 @@ export function FilamentAtelierWall({
                     <div className="text-xs text-[var(--ink-on-dark-muted)] mt-0.5 truncate">
                       {c.materialType} · {c.finish}
                     </div>
-                    <div className="text-[11px] font-mono text-[var(--ink-on-dark-muted)] mt-1">
+                    <div className="text-xs font-mono text-[var(--ink-on-dark-muted)] mt-1">
                       {c.hex.toUpperCase()}
                     </div>
                   </div>
@@ -129,7 +129,7 @@ export function FilamentAtelierWall({
           </div>
 
           {/* Active Spool Specification Bench */}
-          <div className="lg:col-span-4 rounded-[var(--radius-md)] border border-white/10 bg-white/[0.04] p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-4 pt-6 border-t border-white/10 lg:pt-0 lg:border-t-0 lg:border-l lg:border-white/10 lg:pl-8 flex flex-col justify-between gap-6">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={activeColor.id}

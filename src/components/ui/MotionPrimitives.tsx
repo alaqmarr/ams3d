@@ -41,7 +41,7 @@ export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 18,
+  y = 14,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -52,10 +52,10 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: reduce ? 0 : y }}
+      initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: reduce ? 0.16 : 0.46, delay: reduce ? 0 : delay, ease: EASE_OUT }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: reduce ? 0.16 : 0.42, delay: reduce ? 0 : delay, ease: EASE_OUT }}
       className={className}
     >
       {children}
@@ -81,10 +81,10 @@ export function StaggerItem({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: reduce ? 0 : 14 }}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06 }}
-      transition={{ duration: reduce ? 0.14 : 0.38, delay, ease: EASE_OUT }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: reduce ? 0.14 : 0.36, delay, ease: EASE_OUT }}
       className={className}
     >
       {children}
@@ -93,18 +93,25 @@ export function StaggerItem({
 }
 
 /**
- * Non-blocking route arrival transition inside StorefrontShell.
+ * Non-blocking client route arrival transition inside StorefrontShell.
+ * Renders at opacity 1 on SSR/first mount so initial paint is never hidden.
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
+  const [animateNav, setAnimateNav] = React.useState(false);
+
+  React.useEffect(() => {
+    const id = window.requestAnimationFrame(() => setAnimateNav(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: reduce ? 0 : 6 }}
+      initial={animateNav && !reduce ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0.12 : 0.24, ease: EASE_OUT }}
+      transition={{ duration: reduce ? 0.12 : 0.22, ease: EASE_OUT }}
     >
       {children}
     </motion.div>

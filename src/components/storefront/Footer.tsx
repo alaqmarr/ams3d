@@ -38,38 +38,38 @@ export function Footer({ config }: { config: SiteConfig }) {
           )}
         </div>
 
-        <div className="md:col-span-3 flex flex-col gap-3 text-sm">
+        <div className="md:col-span-3 flex flex-col gap-1.5 text-sm">
           <div className="font-display font-semibold text-white mb-1">
             Quick Links
           </div>
-          <Link href="/products" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/products" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Shop All Items
           </Link>
-          <Link href="/cultural" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/cultural" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Cultural Collection
           </Link>
-          <Link href="/custom-order" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/custom-order" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Request Custom Print
           </Link>
-          <Link href="/track-order" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/track-order" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Track Order
           </Link>
-          <Link href="/contact" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/contact" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Contact &amp; Hours
           </Link>
-          <Link href="/admin" className="text-[var(--ink-on-dark-muted)] hover:text-white">
+          <Link href="/admin" className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white">
             Admin Panel
           </Link>
         </div>
 
-        <div className="md:col-span-4 flex flex-col gap-3 text-sm">
+        <div className="md:col-span-4 flex flex-col gap-1.5 text-sm">
           <div className="font-display font-semibold text-white mb-1">
             Direct Contact &amp; Social
           </div>
           {contact.email && (
             <a
               href={`mailto:${contact.email}`}
-              className="text-[var(--ink-on-dark-muted)] hover:text-white break-all"
+              className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white break-all"
             >
               {contact.email}
             </a>
@@ -77,7 +77,7 @@ export function Footer({ config }: { config: SiteConfig }) {
           {contact.phone && (
             <a
               href={`tel:${contact.phone.replace(/\s+/g, "")}`}
-              className="font-mono text-[var(--ink-on-dark-muted)] hover:text-white"
+              className="py-1 inline-flex items-center font-mono text-[var(--ink-on-dark-muted)] hover:text-white"
             >
               {contact.phone}
             </a>
@@ -87,7 +87,7 @@ export function Footer({ config }: { config: SiteConfig }) {
               href={`https://wa.me/${contact.whatsappNumber.replace(/[^\d]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--accent)] hover:underline font-medium"
+              className="py-1 inline-flex items-center text-[var(--accent-on-dark)] hover:underline font-medium"
             >
               Message on WhatsApp
             </a>
@@ -109,7 +109,7 @@ export function Footer({ config }: { config: SiteConfig }) {
                         href={`https://instagram.com/${clean}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--ink-on-dark-muted)] hover:text-white underline"
+                        className="py-1 inline-flex items-center text-[var(--ink-on-dark-muted)] hover:text-white underline"
                       >
                         @{clean}
                       </a>

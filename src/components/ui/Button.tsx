@@ -55,7 +55,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`btn-press inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`btn-press max-w-full inline-flex items-center justify-center gap-2 font-medium text-center leading-snug whitespace-normal sm:whitespace-nowrap cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...rest}
     >
       {loading && (

@@ -14,8 +14,9 @@
   --ink-on-dark-muted: #B8B2A6;
   --border: #DCD6CA;
   --border-strong: #C2BAA9;
-  --accent: #EA5B0C;
-  --accent-hover: #C94A06;
+  --accent: #C44300;
+  --accent-hover: #A63800;
+  --accent-on-dark: #FF8C42;
   --accent-soft: #FBECE6;
   --ok: #1B6B46;
   --ok-soft: #E8F4ED;
@@ -99,6 +100,14 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
   overflow-wrap: break-word;
   min-width: 0;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .font-editorial {
@@ -305,6 +314,18 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-sans) !important;
   z-index: 1 !important;
   background: var(--surface-subtle) !important;
+}
+
+.leaflet-bar a {
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+@media (max-width: 1023px) {
+  body[data-sticky-buybar="true"] .wa-float-root {
+    display: none;
+  }
 }
 
 /* Subtle skeleton shimmer */

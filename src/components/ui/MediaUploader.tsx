@@ -86,7 +86,7 @@ export function MediaUploader({
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="btn-press min-h-[44px] px-4 rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--surface-subtle)] text-sm font-medium text-[var(--ink)] inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+          className="btn-press max-w-full min-h-[44px] px-4 py-2 rounded-[var(--radius-md)] border border-dashed border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--surface-subtle)] text-sm font-medium text-[var(--ink)] text-left inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
         >
           <IconUpload size={16} />
           <span>{uploading ? "Uploading…" : label}</span>

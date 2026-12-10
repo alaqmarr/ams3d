@@ -134,7 +134,7 @@ export function HeroShowcase({
                 </a>
                 <Link
                   href="/cultural"
-                  className="text-sm font-medium text-white/90 hover:text-white underline underline-offset-4 px-2 py-2"
+                  className="text-sm font-medium text-white/90 hover:text-white underline underline-offset-4 px-2 py-2.5 inline-flex items-center"
                 >
                   Browse Cultural Collection
                 </Link>
@@ -293,7 +293,7 @@ export function HeroShowcase({
           <button
             type="button"
             onClick={() => setMode("photo")}
-            className={`px-3 py-1.5 text-xs font-medium rounded-[var(--radius-sm)] cursor-pointer transition-colors duration-150 ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-[var(--radius-sm)] cursor-pointer transition-colors duration-150 ${
               mode === "photo"
                 ? "bg-[var(--accent)] text-white"
                 : "text-white/75 hover:text-white"
@@ -304,7 +304,7 @@ export function HeroShowcase({
           <button
             type="button"
             onClick={() => setMode("studio3d")}
-            className={`px-3 py-1.5 text-xs font-medium rounded-[var(--radius-sm)] cursor-pointer transition-colors duration-150 ${
+            className={`min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-[var(--radius-sm)] cursor-pointer transition-colors duration-150 ${
               mode === "studio3d"
                 ? "bg-[var(--accent)] text-white"
                 : "text-white/75 hover:text-white"

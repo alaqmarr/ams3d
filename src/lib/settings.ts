@@ -146,8 +146,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     ink: "#161513",
     inkMuted: "#5C5850",
     border: "#DCD6CA",
-    accent: "#EA5B0C",
-    accentHover: "#C94A06",
+    accent: "#C44300",
+    accentHover: "#A63800",
   },
   homepage: {
     announcementBar: "Custom 3D prints made to order in {city} · Shipped across India",
@@ -465,10 +465,18 @@ function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
     ...(stored.seo || {}),
   };
 
+  const mergedTheme = { ...DEFAULT_SITE_CONFIG.theme, ...(stored.theme || {}) };
+  if (/^#ea5b0c$/i.test((mergedTheme.accent || "").trim())) {
+    mergedTheme.accent = "#C44300";
+  }
+  if (/^#c94a06$/i.test((mergedTheme.accentHover || "").trim())) {
+    mergedTheme.accentHover = "#A63800";
+  }
+
   return {
     brand: { ...DEFAULT_SITE_CONFIG.brand, ...(stored.brand || {}) },
     contact,
-    theme: { ...DEFAULT_SITE_CONFIG.theme, ...(stored.theme || {}) },
+    theme: mergedTheme,
     homepage: {
       ...homepageRaw,
       announcementBar: resolveDynamicCopy(homepageRaw.announcementBar, city),

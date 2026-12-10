@@ -329,7 +329,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/products"
-              className="group text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] inline-flex items-center gap-1.5"
+              className="group py-2 text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] inline-flex items-center gap-1.5"
             >
               <span>See all items ({allProducts.length})</span>
               <IconArrowRight size={15} className="arrow-nudge" />
@@ -375,7 +375,7 @@ export default async function HomePage() {
                       {config.cultural.traditions.slice(0, 6).map((tr) => (
                         <span
                           key={tr.id}
-                          className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/85 border border-white/10"
+                          className="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/85 border border-white/10"
                         >
                           {tr.label}
                         </span>

@@ -54,10 +54,10 @@ export function Navbar({
         cityLabel={`${config.contact.city}, ${config.contact.pincode}`}
       />
 
-      <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <div className="w-full px-3 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
-          className="inline-flex items-center min-h-[44px] min-w-0 shrink-0"
+          className="inline-flex items-center min-h-[44px] min-w-0 shrink"
         >
           <BrandLogo
             businessName={config.brand.businessName}
@@ -68,7 +68,7 @@ export function Navbar({
 
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-7 h-16"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 h-16"
         >
           {navLinks.map((link) => {
             const active =
@@ -78,7 +78,7 @@ export function Navbar({
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative h-full px-0.5 inline-flex items-center text-[15px] font-medium transition-colors duration-150 ${
+                className={`relative h-full px-0.5 inline-flex items-center whitespace-nowrap shrink-0 text-[15px] font-medium transition-colors duration-150 ${
                   active
                     ? "text-[var(--ink)]"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -97,15 +97,15 @@ export function Navbar({
           })}
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search products"
-            className="btn-press min-h-[40px] px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-2 cursor-pointer"
+            className="btn-press min-h-[40px] px-2.5 sm:px-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] inline-flex items-center gap-2 cursor-pointer"
           >
             <IconSearch size={16} />
-            <span className="hidden lg:inline text-xs font-mono border border-[var(--border)] rounded px-1.5 py-0.5 bg-[var(--bg)]">
+            <span className="hidden xl:inline text-xs font-mono border border-[var(--border)] rounded px-1.5 py-0.5 bg-[var(--bg)]">
               /
             </span>
           </button>
@@ -114,7 +114,7 @@ export function Navbar({
             href={directWaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium items-center gap-2"
+            className="hidden lg:inline-flex btn-press min-h-[40px] px-3.5 xl:px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium items-center gap-2 whitespace-nowrap shrink-0"
           >
             <IconWhatsApp size={16} />
             <span>WhatsApp</span>
@@ -124,7 +124,7 @@ export function Navbar({
             type="button"
             onClick={openCart}
             aria-label={`Open cart (${totalCount} items)`}
-            className="btn-press relative min-h-[40px] min-w-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center gap-2 hover:bg-[var(--surface-subtle)] cursor-pointer"
+            className="btn-press relative min-h-[40px] min-w-[40px] px-2.5 sm:px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center gap-1.5 sm:gap-2 hover:bg-[var(--surface-subtle)] cursor-pointer shrink-0"
           >
             <IconCart size={17} />
             <motion.span
@@ -143,7 +143,7 @@ export function Navbar({
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
             aria-expanded={mobileOpen}
-            className="md:hidden btn-press min-h-[40px] min-w-[40px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center cursor-pointer"
+            className="lg:hidden btn-press min-h-[40px] min-w-[40px] rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center cursor-pointer shrink-0"
           >
             <IconMenu size={19} />
           </button>

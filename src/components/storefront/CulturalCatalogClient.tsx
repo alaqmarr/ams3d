@@ -82,7 +82,7 @@ export function CulturalCatalogClient({
     >
       {/* Spacious Cultural Filter & Search Card */}
       <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] flex flex-col gap-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             {filterTabs.map((f) => {
               const active = filter === f.id;
@@ -103,15 +103,15 @@ export function CulturalCatalogClient({
             })}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative min-w-[240px]">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
+            <div className="relative min-w-0 flex-1 sm:min-w-[220px]">
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search faith, script, or plaque…"
                 aria-label="Search cultural collection"
-                className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] text-sm text-[var(--ink)]"
+                className="w-full min-h-[40px] pl-9 pr-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
               />
               <IconSearch
                 size={15}
@@ -123,7 +123,7 @@ export function CulturalCatalogClient({
               href={bulkWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0"
+              className="btn-press min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-sm font-medium inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
             >
               <IconWhatsApp size={16} />
               <span>WhatsApp Custom Request</span>

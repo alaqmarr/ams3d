@@ -107,6 +107,17 @@ export function ProductCustomizerClient({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (showStickyMobileBar) {
+      document.body.dataset.stickyBuybar = "true";
+    } else {
+      delete document.body.dataset.stickyBuybar;
+    }
+    return () => {
+      delete document.body.dataset.stickyBuybar;
+    };
+  }, [showStickyMobileBar]);
+
   const handleShare = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
     if (!url) return;
@@ -327,14 +338,14 @@ export function ProductCustomizerClient({
             <span className="text-xs font-mono text-[var(--ink-muted)]">
               Preview
             </span>
-            <div className="inline-flex border border-[var(--border-strong)] bg-[var(--surface)] p-0.5">
+            <div className="inline-flex rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] p-0.5">
               <button
                 type="button"
                 onClick={() => setVisualMode("photo")}
-                className={`px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   visualMode === "photo"
                     ? "bg-[var(--surface-dark)] text-white"
-                    : "text-[var(--ink-muted)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 Product Photos
@@ -342,10 +353,10 @@ export function ProductCustomizerClient({
               <button
                 type="button"
                 onClick={() => setVisualMode("preview3d")}
-                className={`px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium cursor-pointer transition-colors ${
                   visualMode === "preview3d"
                     ? "bg-[var(--surface-dark)] text-white"
-                    : "text-[var(--ink-muted)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 Live 3D Preview
@@ -417,7 +428,7 @@ export function ProductCustomizerClient({
                     setActiveImageUrl(img.url);
                     setVisualMode("photo");
                   }}
-                  className={`w-20 h-20 overflow-hidden border shrink-0 cursor-pointer ${
+                  className={`w-20 h-20 rounded-[var(--radius-sm)] overflow-hidden border shrink-0 cursor-pointer ${
                     active
                       ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30"
                       : "border-[var(--border)] opacity-80 hover:opacity-100"
@@ -521,18 +532,18 @@ export function ProductCustomizerClient({
                     type="button"
                     disabled={!v.inStock}
                     onClick={() => setSelectedVariantId(v.id)}
-                    className={`btn-press text-left p-3.5 border cursor-pointer transition-colors duration-150 ${
+                    className={`btn-press text-left p-3.5 rounded-[var(--radius-md)] border cursor-pointer transition-colors duration-150 ${
                       active
                         ? "border-[var(--accent)] bg-[var(--accent-soft)]/50"
                         : "border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--ink-muted)]"
                     } disabled:opacity-50`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[var(--ink)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-semibold text-[var(--ink)] min-w-0">
                         {v.name}
                       </span>
                       {v.priceDeltaPaise !== 0 && (
-                        <span className="text-xs font-mono text-[var(--ink-muted)] tabular-nums">
+                        <span className="text-xs font-mono text-[var(--ink-muted)] tabular-nums whitespace-nowrap shrink-0 mt-0.5">
                           +{formatMoney(v.priceDeltaPaise, currencySymbol)}
                         </span>
                       )}
@@ -573,7 +584,7 @@ export function ProductCustomizerClient({
                     key={c.id}
                     type="button"
                     onClick={() => handleSelectColor(c.id)}
-                    className={`btn-press min-h-[40px] px-3 py-1.5 border inline-flex items-center gap-2 text-sm cursor-pointer ${
+                    className={`btn-press min-h-[40px] px-3 py-1.5 rounded-[var(--radius-md)] border inline-flex items-center gap-2 text-sm cursor-pointer ${
                       active
                         ? "border-[var(--ink)] bg-[var(--bg)] ring-2 ring-[var(--accent)]/35 font-medium"
                         : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--border-strong)]"
@@ -593,7 +604,7 @@ export function ProductCustomizerClient({
 
         {/* Dynamic Admin-Defined Customization Options */}
         {product.customOptions.length > 0 && (
-          <div className="border border-[var(--border)] bg-[var(--bg)] p-5 flex flex-col gap-4">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-5 flex flex-col gap-4">
             <div className="font-display font-semibold text-base text-[var(--ink)]">
               Personalize your print
             </div>
@@ -705,7 +716,7 @@ export function ProductCustomizerClient({
                             key={ch.value}
                             type="button"
                             onClick={() => setVal(ch.value)}
-                            className={`btn-press min-h-[40px] px-3.5 border text-sm cursor-pointer ${choiceFontClass} ${
+                            className={`btn-press min-h-[40px] px-3.5 rounded-[var(--radius-md)] border text-sm cursor-pointer ${choiceFontClass} ${
                               selected
                                 ? "bg-[var(--surface-dark)] text-white border-[var(--surface-dark)]"
                                 : "bg-[var(--surface)] text-[var(--ink)] border-[var(--border-strong)]"
@@ -744,7 +755,7 @@ export function ProductCustomizerClient({
                             key={ch.value}
                             type="button"
                             onClick={() => setVal(ch.value)}
-                            className={`btn-press min-h-[40px] px-3 border text-sm inline-flex items-center gap-2 cursor-pointer ${
+                            className={`btn-press min-h-[40px] px-3 rounded-[var(--radius-md)] border text-sm inline-flex items-center gap-2 cursor-pointer ${
                               selected
                                 ? "border-[var(--accent)] bg-[var(--accent-soft)]/50 font-medium"
                                 : "border-[var(--border)] bg-[var(--surface)]"
@@ -776,7 +787,7 @@ export function ProductCustomizerClient({
                 return (
                   <label
                     key={opt.id}
-                    className="flex items-start gap-3 p-3.5 border border-[var(--border)] bg-[var(--surface)] cursor-pointer"
+                    className="flex items-start gap-3 p-3.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -963,7 +974,7 @@ export function ProductCustomizerClient({
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
             {product.description}
           </p>
-          <dl className="grid grid-cols-2 gap-3 text-sm border border-[var(--border)] bg-[var(--bg)] p-4">
+          <dl className="grid grid-cols-2 gap-3 text-sm rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-4">
             <div>
               <dt className="text-xs text-[var(--ink-muted)]">Weight</dt>
               <dd className="font-mono font-medium text-[var(--ink)] tabular-nums">

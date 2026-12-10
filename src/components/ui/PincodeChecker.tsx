@@ -67,7 +67,10 @@ export function PincodeChecker({
         <span>Check delivery to your PIN code</span>
       </div>
 
-      <form onSubmit={checkPin} className="flex flex-col sm:flex-row gap-2">
+      <form
+        onSubmit={checkPin}
+        className={`flex flex-col ${compact ? "xl:flex-row" : "sm:flex-row"} gap-2`}
+      >
         <input
           type="text"
           inputMode="numeric"
@@ -76,7 +79,7 @@ export function PincodeChecker({
           onChange={(e) => setPincode(e.target.value)}
           placeholder="Enter PIN code (e.g. 500015)"
           aria-label="Postal PIN code"
-          className="flex-1 min-h-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)]/70"
+          className="min-w-0 w-full flex-1 min-h-[44px] px-3.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
         />
         <Button type="submit" variant="secondary" loading={loading}>
           Verify PIN

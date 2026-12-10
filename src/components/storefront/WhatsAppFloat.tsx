@@ -45,7 +45,7 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
   }, [open]);
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+    <div className="wa-float-root fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -120,10 +120,10 @@ export function WhatsAppFloat({ config }: { config: SiteConfig }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Chat on WhatsApp"
-        className="btn-press min-h-[46px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-black/15 shadow-[var(--shadow-lg)] inline-flex items-center gap-2.5 cursor-pointer"
+        className="btn-press w-12 h-12 rounded-full justify-center px-0 sm:w-auto sm:h-auto sm:min-h-[46px] sm:px-4 sm:rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-black/15 shadow-[var(--shadow-lg)] inline-flex items-center gap-2.5 cursor-pointer"
       >
-        <IconWhatsApp size={19} />
-        <span className="text-sm font-semibold">Chat on WhatsApp</span>
+        <IconWhatsApp size={21} />
+        <span className="hidden sm:inline text-sm font-semibold">Chat on WhatsApp</span>
       </button>
     </div>
   );

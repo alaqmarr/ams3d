@@ -17,11 +17,11 @@ export function BrandLogo({
 
   if (activeLogo) {
     return (
-      <span className="inline-flex items-center gap-2.5 min-w-0">
+      <span className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
         <img
           src={activeLogo}
           alt={businessName}
-          className={`h-10 w-10 sm:h-11 sm:w-11 rounded-full object-cover shrink-0 ${
+          className={`h-9 w-9 sm:h-11 sm:w-11 rounded-full object-cover shrink-0 ${
             dark
               ? "ring-1 ring-white/15 bg-[#141413]"
               : "ring-1 ring-black/10 bg-white"
@@ -29,7 +29,7 @@ export function BrandLogo({
         />
         {!compact && (
           <span
-            className={`font-display font-bold tracking-tight text-base sm:text-lg truncate ${
+            className={`font-display font-bold tracking-tight text-sm sm:text-lg truncate ${
               dark ? "text-[var(--ink-on-dark)]" : "text-[var(--ink)]"
             }`}
           >
@@ -41,7 +41,7 @@ export function BrandLogo({
   }
 
   return (
-    <span className="inline-flex items-center gap-2.5 min-w-0">
+    <span className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
       <svg
         width="34"
         height="34"
@@ -49,7 +49,7 @@ export function BrandLogo({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 w-8 h-8 sm:w-[34px] sm:h-[34px]"
       >
         <rect
           x="1"
@@ -77,7 +77,7 @@ export function BrandLogo({
       </svg>
       {!compact && (
         <span
-          className={`font-display font-bold tracking-tight text-[17px] sm:text-lg truncate ${
+          className={`font-display font-bold tracking-tight text-sm sm:text-lg truncate ${
             dark ? "text-[var(--ink-on-dark)]" : "text-[var(--ink)]"
           }`}
         >

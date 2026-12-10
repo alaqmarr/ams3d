@@ -177,8 +177,8 @@ func DefaultSiteConfig() SiteConfig {
 			Ink:           "#161513",
 			InkMuted:      "#5C5850",
 			Border:        "#DCD6CA",
-			Accent:        "#EA5B0C",
-			AccentHover:   "#C94A06",
+			Accent:        "#C44300",
+			AccentHover:   "#A63800",
 		},
 		Homepage: HomepageConfig{
 			AnnouncementBar:    "Custom 3D prints made to order in {city} · Shipped across India",
@@ -336,6 +336,12 @@ func normalizeConfig(cfg *SiteConfig) {
 	}
 	if cfg.Homepage.CustomCtaBody == "Send your STL file or sketch for material advice and an itemized quote." {
 		cfg.Homepage.CustomCtaBody = "Send your 3D file or a simple sketch for material options and an honest quote."
+	}
+	if strings.EqualFold(strings.TrimSpace(cfg.Theme.Accent), "#EA5B0C") {
+		cfg.Theme.Accent = "#C44300"
+	}
+	if strings.EqualFold(strings.TrimSpace(cfg.Theme.AccentHover), "#C94A06") {
+		cfg.Theme.AccentHover = "#A63800"
 	}
 	if cfg.Homepage.HeroDefaultText == "Aarav Studio" {
 		cfg.Homepage.HeroDefaultText = "Your Name"
