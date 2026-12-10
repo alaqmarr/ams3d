@@ -75,7 +75,7 @@ export function CommandPalette() {
         onClick={() => setOpen(false)}
       />
       <div className="relative z-10 w-full max-w-lg rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] overflow-hidden">
-        <div className="flex items-center gap-2.5 px-4 border-b border-[var(--border)]">
+        <div className="flex items-center gap-2.5 px-4 border-b border-[var(--border)] focus-within:border-[var(--accent)] transition-colors">
           <IconSearch size={18} className="text-[var(--ink-muted)] shrink-0" />
           <input
             autoFocus
@@ -98,7 +98,7 @@ export function CommandPalette() {
               }
             }}
             placeholder="Jump to admin screen..."
-            className="w-full min-h-[48px] bg-transparent text-base text-[var(--ink)] outline-none"
+            className="input-bare w-full min-h-[48px] bg-transparent text-base text-[var(--ink)] outline-none"
           />
           <kbd className="text-xs font-mono text-[var(--ink-muted)] px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)]">
             ESC

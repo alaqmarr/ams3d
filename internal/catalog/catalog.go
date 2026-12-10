@@ -397,11 +397,12 @@ func scanRawProducts(rows *sql.Rows) []rawProduct {
 }
 
 const selectProductColumns = `
-	id, category_id, name, slug, short_description, description,
-	base_price_paise, compare_at_price_paise, sku, lead_time_days, weight_grams,
-	is_customizable, show_3d_preview, is_cultural, cultural_tradition, preview_preset,
-	featured, active, seo_title, seo_description,
-	instagram_post_url, instagram_media_id, meta_catalog_item_id
+	id, category_id,
+	COALESCE(name, ''), COALESCE(slug, ''), COALESCE(short_description, ''), COALESCE(description, ''),
+	COALESCE(base_price_paise, 0), compare_at_price_paise, COALESCE(sku, ''), COALESCE(lead_time_days, 2), COALESCE(weight_grams, 0),
+	COALESCE(is_customizable, 0), COALESCE(show_3d_preview, 0), COALESCE(is_cultural, 0), COALESCE(cultural_tradition, ''), COALESCE(preview_preset, 'general'),
+	COALESCE(featured, 0), COALESCE(active, 1), COALESCE(seo_title, ''), COALESCE(seo_description, ''),
+	COALESCE(instagram_post_url, ''), COALESCE(instagram_media_id, ''), COALESCE(meta_catalog_item_id, '')
 `
 
 // GetActiveProducts returns hydrated active products matching optional filters.

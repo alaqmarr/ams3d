@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   IconArrowRight,
@@ -51,31 +51,51 @@ export function SearchOverlay({
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<SearchProduct[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 0);
-    if (loaded) {
-      return () => window.clearTimeout(focusTimer);
-    }
-    let cancelled = false;
+  const loadProducts = useCallback(() => {
+    setLoading(true);
+    setFetchError(false);
     fetch("/api/products")
-      .then((res) => (res.ok ? res.json() : { products: [] }))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((d) => {
-        if (cancelled) return;
-        setProducts(d.products || []);
+        setProducts(Array.isArray(d.products) ? d.products : []);
         setLoaded(true);
+        setLoading(false);
       })
       .catch(() => {
-        if (!cancelled) setLoaded(true);
+        setFetchError(true);
+        setLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 0);
+
+    if (!loaded && !loading) {
+      const fetchTimer = window.setTimeout(() => loadProducts(), 0);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.clearTimeout(focusTimer);
+        window.clearTimeout(fetchTimer);
+      };
+    }
+
     return () => {
-      cancelled = true;
+      document.body.style.overflow = prevOverflow;
       window.clearTimeout(focusTimer);
     };
-  }, [open, loaded]);
+  }, [open, loaded, loading, loadProducts]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -130,13 +150,15 @@ export function SearchOverlay({
   if (!open) return null;
 
   const trimmed = query.trim();
+  const shortQuery =
+    trimmed.length > 26 ? `${trimmed.slice(0, 23).trim()}...` : trimmed;
   const safeHighlight = Math.min(highlightIdx, Math.max(0, matches.length - 1));
 
   const customWaUrl = buildWhatsAppUrl(
     contact,
     buildGeneralEnquiryMessage(
       businessName,
-      trimmed ? `custom 3D print for "${trimmed}"` : "a custom 3D print"
+      trimmed ? `a custom 3D print like "${trimmed}"` : "a custom 3D print"
     )
   );
 
@@ -153,11 +175,11 @@ export function SearchOverlay({
       />
 
       <div className="relative z-10 w-full max-w-2xl rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-lg)] overflow-hidden">
-        <div className="flex items-center gap-3 px-4 border-b border-[var(--border)]">
+        <div className="flex items-center gap-3 px-4 sm:px-5 border-b border-[var(--border)] focus-within:border-[var(--accent)] transition-colors">
           <IconSearch size={18} className="text-[var(--ink-muted)] shrink-0" />
           <input
             ref={inputRef}
-            type="search"
+            type="text"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -177,48 +199,116 @@ export function SearchOverlay({
             }}
             placeholder="Search nameplates, keychains, calligraphy plaques, lamps..."
             aria-label="Search products"
-            className="w-full min-h-[52px] bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]/70"
+            className="input-bare w-full min-h-[54px] bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]/70"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setHighlightIdx(0);
+                inputRef.current?.focus();
+              }}
+              className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] px-2 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--surface-subtle)] cursor-pointer shrink-0"
+            >
+              Clear
+            </button>
+          )}
+          <kbd className="hidden sm:inline-flex items-center text-[11px] font-mono text-[var(--ink-muted)] px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--bg)] shrink-0">
+            ESC
+          </kbd>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close search"
-            className="p-1.5 rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] cursor-pointer"
+            className="p-1.5 rounded-[var(--radius-sm)] text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] cursor-pointer shrink-0"
           >
             <IconClose size={17} />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto scroll-contain divide-y divide-[var(--border)]">
-          {!loaded ? (
+        <div className="max-h-[60vh] overflow-y-auto scroll-contain">
+          {loading || (!loaded && !fetchError) ? (
             <div className="p-4 space-y-2.5">
-              <div className="h-12 rounded-[var(--radius-sm)] skeleton" />
-              <div className="h-12 rounded-[var(--radius-sm)] skeleton" />
-              <div className="h-12 rounded-[var(--radius-sm)] skeleton" />
+              <div className="h-14 rounded-[var(--radius-sm)] skeleton" />
+              <div className="h-14 rounded-[var(--radius-sm)] skeleton" />
+              <div className="h-14 rounded-[var(--radius-sm)] skeleton" />
             </div>
-          ) : matches.length === 0 ? (
+          ) : fetchError ? (
             <div className="p-7 text-center space-y-3">
-              <div className="text-sm font-medium text-[var(--ink)]">
-                No items matched &ldquo;{trimmed}&rdquo;
+              <div className="text-sm font-semibold text-[var(--ink)]">
+                Could not load items right now
               </div>
-              <p className="text-xs text-[var(--ink-muted)]">
-                Custom ideas are welcome too. Send a message on WhatsApp or browse the categories below.
+              <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
+                Please try again or browse one of the sections below.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={loadProducts}
+                  className="btn-press inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[var(--ink)] text-xs font-semibold cursor-pointer"
+                >
+                  Try again
+                </button>
+                <a
+                  href={customWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleClose}
+                  className="btn-press inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-xs font-semibold"
+                >
+                  <IconWhatsApp size={15} />
+                  <span>Ask on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          ) : !trimmed && matches.length === 0 ? (
+            <div className="p-7 text-center space-y-3">
+              <div className="text-sm font-semibold text-[var(--ink)]">
+                Browse below or request a custom print
+              </div>
+              <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
+                No catalog items are listed right now. Message on WhatsApp with your idea, photo, or 3D file anytime.
               </p>
               <a
                 href={customWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleClose}
-                className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-xs font-semibold"
+                className="btn-press inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-xs font-semibold"
               >
                 <IconWhatsApp size={15} />
-                <span>Ask for &ldquo;{trimmed}&rdquo; on WhatsApp</span>
+                <span>Ask for a Custom Print on WhatsApp</span>
+              </a>
+            </div>
+          ) : matches.length === 0 ? (
+            <div className="p-7 text-center space-y-3">
+              <div className="text-sm font-semibold text-[var(--ink)]">
+                No items matched &ldquo;{trimmed}&rdquo;
+              </div>
+              <p className="text-xs text-[var(--ink-muted)] max-w-md mx-auto">
+                Custom ideas are welcome too. Send a message on WhatsApp or browse the sections below.
+              </p>
+              <a
+                href={customWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleClose}
+                className="btn-press inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[var(--radius-md)] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-xs font-semibold"
+              >
+                <IconWhatsApp size={15} />
+                <span>Ask about &ldquo;{shortQuery}&rdquo; on WhatsApp</span>
               </a>
             </div>
           ) : (
             <div>
-              <div className="px-4 py-2 text-[11px] font-mono uppercase tracking-wide text-[var(--ink-muted)] bg-[var(--bg)]">
-                {trimmed ? `Matching items (${matches.length})` : "Popular items"}
+              <div className="px-4 py-2 text-[11px] font-mono uppercase tracking-wide text-[var(--ink-muted)] bg-[var(--bg)] border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <span>
+                  {trimmed ? `Matching items (${matches.length})` : "Popular items"}
+                </span>
+                <span className="hidden sm:inline text-[10px]">
+                  &uarr;&darr; to navigate &middot; Enter to open &middot; Esc to close
+                </span>
               </div>
               <div className="divide-y divide-[var(--border)]">
                 {matches.map((p, idx) => {
@@ -266,13 +356,13 @@ export function SearchOverlay({
             </div>
           )}
 
-          <div className="p-3 bg-[var(--bg)] grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="p-4 bg-[var(--bg)] border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {QUICK_LINKS.map((ql) => (
               <button
                 key={ql.href}
                 type="button"
                 onClick={() => navigateTo(ql.href)}
-                className="p-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-left cursor-pointer"
+                className="p-2.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]/40 text-left cursor-pointer transition-colors"
               >
                 <div className="text-xs font-semibold text-[var(--ink)] truncate">
                   {ql.label}
