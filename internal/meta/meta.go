@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"ams3d/internal/cache"
 	"ams3d/internal/catalog"
 	"ams3d/internal/crypto"
 	"ams3d/internal/db"
@@ -233,6 +234,9 @@ func SaveCredentials(in PartialCredsInput) error {
 		VALUES (?, ?, ?)
 		ON CONFLICT(key) DO UPDATE SET encrypted_value = excluded.encrypted_value, updated_at = excluded.updated_at
 	`, metaSecretKey, enc, time.Now().Unix())
+	if err == nil {
+		cache.InvalidatePrefix(context.Background(), "meta:")
+	}
 	return err
 }
 
@@ -242,6 +246,9 @@ func ClearCredentials() error {
 		return err
 	}
 	_, err = conn.Exec(`DELETE FROM integration_secrets WHERE key = ?`, metaSecretKey)
+	if err == nil {
+		cache.InvalidatePrefix(context.Background(), "meta:")
+	}
 	return err
 }
 

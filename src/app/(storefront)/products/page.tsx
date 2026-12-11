@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CatalogClient } from "@/components/storefront/CatalogClient";
 import { Button } from "@/components/ui/Button";
 import { IconWhatsApp } from "@/components/ui/Icons";
@@ -79,7 +78,7 @@ export default async function ProductsPage({
   );
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
@@ -112,6 +111,7 @@ export default async function ProductsPage({
         </div>
 
         <CatalogClient
+          key={`${category}:${q}`}
           products={products}
           categories={categories}
           currencySymbol={config.brand.currencySymbol}
@@ -121,6 +121,6 @@ export default async function ProductsPage({
           businessName={config.brand.businessName}
         />
       </section>
-    </StorefrontShell>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { asc, desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { announcementBanners } from "@/db/schema";
@@ -24,39 +25,43 @@ export interface PublicBanner {
 
 const BANNERS_CACHE_KEY = "banners:active:v1";
 
+const getAllBannersCached = cache(async (): Promise<PublicBanner[]> => {
+  const cached = await cacheGet<PublicBanner[]>(BANNERS_CACHE_KEY);
+  if (cached) return cached;
+
+  const db = getDb();
+  const rows = db
+    .select()
+    .from(announcementBanners)
+    .orderBy(asc(announcementBanners.sortOrder), desc(announcementBanners.createdAt))
+    .all();
+
+  const list: PublicBanner[] = rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    badge: r.badge,
+    couponCode: r.couponCode,
+    ctaLabel: r.ctaLabel,
+    ctaUrl: r.ctaUrl,
+    placement: r.placement,
+    tone: r.tone,
+    bgColor: r.bgColor,
+    textColor: r.textColor,
+    startsAt: r.startsAt instanceof Date ? r.startsAt.toISOString() : null,
+    endsAt: r.endsAt instanceof Date ? r.endsAt.toISOString() : null,
+    showCountdown: Boolean(r.showCountdown),
+    dismissible: Boolean(r.dismissible),
+    sortOrder: r.sortOrder,
+    active: Boolean(r.active),
+  }));
+  await cacheSet(BANNERS_CACHE_KEY, list, 120);
+  return list;
+});
+
 export async function getActiveBanners(
   placement?: "top_bar" | "hero_strip" | "checkout_notice"
 ): Promise<PublicBanner[]> {
-  let list = await cacheGet<PublicBanner[]>(BANNERS_CACHE_KEY);
-  if (!list) {
-    const db = getDb();
-    const rows = db
-      .select()
-      .from(announcementBanners)
-      .orderBy(asc(announcementBanners.sortOrder), desc(announcementBanners.createdAt))
-      .all();
-
-    list = rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      badge: r.badge,
-      couponCode: r.couponCode,
-      ctaLabel: r.ctaLabel,
-      ctaUrl: r.ctaUrl,
-      placement: r.placement,
-      tone: r.tone,
-      bgColor: r.bgColor,
-      textColor: r.textColor,
-      startsAt: r.startsAt instanceof Date ? r.startsAt.toISOString() : null,
-      endsAt: r.endsAt instanceof Date ? r.endsAt.toISOString() : null,
-      showCountdown: Boolean(r.showCountdown),
-      dismissible: Boolean(r.dismissible),
-      sortOrder: r.sortOrder,
-      active: Boolean(r.active),
-    }));
-    await cacheSet(BANNERS_CACHE_KEY, list, 120);
-  }
-
+  const list = await getAllBannersCached();
   const nowMs = Date.now();
   return list.filter((b) => {
     if (!b.active) return false;

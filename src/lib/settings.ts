@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getDb } from "@/db";
 import { siteSettings } from "@/db/schema";
 import { cacheGet, cacheSet, cacheInvalidatePrefix } from "@/lib/redis";
@@ -496,7 +497,7 @@ function mergeConfig(stored: Partial<SiteConfig>): SiteConfig {
   };
 }
 
-export async function getSiteConfig(): Promise<SiteConfig> {
+export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   const cached = await cacheGet<SiteConfig>(SETTINGS_CACHE_KEY);
   if (cached) return cached;
 
@@ -515,7 +516,7 @@ export async function getSiteConfig(): Promise<SiteConfig> {
   const merged = mergeConfig(partial as Partial<SiteConfig>);
   await cacheSet(SETTINGS_CACHE_KEY, merged, 300);
   return merged;
-}
+});
 
 export async function saveSiteConfigSection<K extends keyof SiteConfig>(
   section: K,

@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CheckoutClient } from "@/components/storefront/CheckoutClient";
 import { getActiveBanners } from "@/lib/promotions";
 import { getSiteConfig } from "@/lib/settings";
@@ -19,8 +18,7 @@ export default async function CheckoutPage() {
   ]);
 
   return (
-    <StorefrontShell config={config}>
-      <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-12">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-12">
         <div className="mb-8">
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[var(--ink)]">
             Checkout &amp; delivery pin
@@ -32,6 +30,5 @@ export default async function CheckoutPage() {
 
         <CheckoutClient config={config} checkoutBanners={checkoutBanners} />
       </section>
-    </StorefrontShell>
   );
 }

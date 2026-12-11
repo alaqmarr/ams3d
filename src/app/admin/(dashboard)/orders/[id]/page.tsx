@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { sileo } from "sileo";
@@ -74,12 +74,34 @@ export default function AdminOrderDetailPage() {
   const [trackingUrl, setTrackingUrl] = useState("");
   const [adminNotes, setAdminNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loadingOrder, setLoadingOrder] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
-  useEffect(() => {
-    const load = async () => {
-      const res = await fetch(`/api/admin/orders/${params.id}`);
-      if (!res.ok) return;
-      const data = await res.json();
+  const fetchOrderData = useCallback(async () => {
+    const res = await fetch(`/api/admin/orders/${params.id}`);
+    if (!res.ok) {
+      return {
+        ok: false as const,
+        error:
+          res.status === 404
+            ? "Order not found or may have been deleted."
+            : "Could not load order details right now.",
+      };
+    }
+    const data = await res.json();
+    return { ok: true as const, data };
+  }, [params.id]);
+
+  const loadOrder = async () => {
+    setLoadingOrder(true);
+    setLoadError("");
+    try {
+      const result = await fetchOrderData();
+      if (!result.ok) {
+        setLoadError(result.error);
+        return;
+      }
+      const { data } = result;
       setOrder(data.order);
       setItems(data.items || []);
       setStatus(data.order.status);
@@ -87,9 +109,42 @@ export default function AdminOrderDetailPage() {
       setTrackingNumber(data.order.trackingNumber || "");
       setTrackingUrl(data.order.trackingUrl || "");
       setAdminNotes(data.order.adminNotes || "");
+    } catch {
+      setLoadError("Network error while loading order details.");
+    } finally {
+      setLoadingOrder(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetchOrderData()
+      .then((result) => {
+        if (!active) return;
+        if (!result.ok) {
+          setLoadError(result.error);
+          return;
+        }
+        const { data } = result;
+        setOrder(data.order);
+        setItems(data.items || []);
+        setStatus(data.order.status);
+        setPaymentStatus(data.order.paymentStatus);
+        setTrackingNumber(data.order.trackingNumber || "");
+        setTrackingUrl(data.order.trackingUrl || "");
+        setAdminNotes(data.order.adminNotes || "");
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadError("Network error while loading order details.");
+      })
+      .finally(() => {
+        if (active) setLoadingOrder(false);
+      });
+    return () => {
+      active = false;
     };
-    void load();
-  }, [params.id]);
+  }, [fetchOrderData]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,10 +173,33 @@ export default function AdminOrderDetailPage() {
     }
   };
 
-  if (!order) {
+  if (loadingOrder) {
     return (
       <div className="p-8 text-sm text-[var(--ink-muted)]">
         Loading order details...
+      </div>
+    );
+  }
+
+  if (loadError || !order) {
+    return (
+      <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-4 max-w-lg mx-auto my-8">
+        <div className="font-display font-semibold text-xl text-[var(--ink)]">
+          Order unavailable
+        </div>
+        <p className="text-sm text-[var(--ink-muted)]">
+          {loadError || "Could not find this order."}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/admin/orders">
+            <Button variant="secondary" size="sm">
+              &larr; Back to orders
+            </Button>
+          </Link>
+          <Button variant="accent" size="sm" onClick={() => void loadOrder()}>
+            Retry
+          </Button>
+        </div>
       </div>
     );
   }

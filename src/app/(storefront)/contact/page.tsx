@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
 import { MapPinPicker } from "@/components/ui/MapPinPicker";
 import { Reveal } from "@/components/ui/MotionPrimitives";
@@ -64,7 +63,7 @@ export default async function ContactPage() {
   };
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
@@ -192,6 +191,6 @@ export default async function ContactPage() {
           </Reveal>
         </div>
       </section>
-    </StorefrontShell>
+    </>
   );
 }

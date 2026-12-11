@@ -98,6 +98,7 @@ type HydratedProduct struct {
 	InstagramPostUrl    string                 `json:"instagramPostUrl"`
 	InstagramMediaId    string                 `json:"instagramMediaId"`
 	MetaCatalogItemId   string                 `json:"metaCatalogItemId"`
+	UpdatedAt           string                 `json:"updatedAt"`
 	Images              []HydratedImage        `json:"images"`
 	Variants            []HydratedVariant      `json:"variants"`
 	CustomOptions       []HydratedCustomOption `json:"customOptions"`
@@ -213,6 +214,7 @@ type rawProduct struct {
 	basePrice, leadTime, weight                        int
 	comparePrice                                       sql.NullInt64
 	isCust, show3d, isCultural, featured, active       int
+	updatedAt                                          int64
 }
 
 func hydrateProductList(conn *sql.DB, baseRows []rawProduct) []HydratedProduct {
@@ -370,6 +372,7 @@ func hydrateProductList(conn *sql.DB, baseRows []rawProduct) []HydratedProduct {
 			InstagramPostUrl:    p.igPostUrl,
 			InstagramMediaId:    p.igMediaId,
 			MetaCatalogItemId:   p.metaCatId,
+			UpdatedAt:           formatUnixUTC(p.updatedAt),
 			Images:              imgs,
 			Variants:            vars,
 			CustomOptions:       opts,
@@ -377,6 +380,13 @@ func hydrateProductList(conn *sql.DB, baseRows []rawProduct) []HydratedProduct {
 		})
 	}
 	return out
+}
+
+func formatUnixUTC(sec int64) string {
+	if sec > 0 {
+		return time.Unix(sec, 0).UTC().Format(time.RFC3339)
+	}
+	return time.Now().UTC().Format(time.RFC3339)
 }
 
 func scanRawProducts(rows *sql.Rows) []rawProduct {
@@ -388,7 +398,7 @@ func scanRawProducts(rows *sql.Rows) []rawProduct {
 			&p.basePrice, &p.comparePrice, &p.sku, &p.leadTime, &p.weight,
 			&p.isCust, &p.show3d, &p.isCultural, &p.culturalTradition, &p.previewPreset,
 			&p.featured, &p.active, &p.seoTitle, &p.seoDesc,
-			&p.igPostUrl, &p.igMediaId, &p.metaCatId,
+			&p.igPostUrl, &p.igMediaId, &p.metaCatId, &p.updatedAt,
 		); err == nil {
 			list = append(list, p)
 		}
@@ -402,7 +412,7 @@ const selectProductColumns = `
 	COALESCE(base_price_paise, 0), compare_at_price_paise, COALESCE(sku, ''), COALESCE(lead_time_days, 2), COALESCE(weight_grams, 0),
 	COALESCE(is_customizable, 0), COALESCE(show_3d_preview, 0), COALESCE(is_cultural, 0), COALESCE(cultural_tradition, ''), COALESCE(preview_preset, 'general'),
 	COALESCE(featured, 0), COALESCE(active, 1), COALESCE(seo_title, ''), COALESCE(seo_description, ''),
-	COALESCE(instagram_post_url, ''), COALESCE(instagram_media_id, ''), COALESCE(meta_catalog_item_id, '')
+	COALESCE(instagram_post_url, ''), COALESCE(instagram_media_id, ''), COALESCE(meta_catalog_item_id, ''), COALESCE(updated_at, 0)
 `
 
 // GetActiveProducts returns hydrated active products matching optional filters.

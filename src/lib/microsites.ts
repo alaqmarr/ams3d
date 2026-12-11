@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { productMicrosites } from "@/db/schema";
@@ -90,32 +91,36 @@ function mapRow(row: typeof productMicrosites.$inferSelect): HydratedMicrosite {
   };
 }
 
-export async function getMicrositeBySubdomain(
-  subdomain: string,
-  includeInactive = false
-): Promise<HydratedMicrosite | null> {
-  const clean = subdomain.trim().toLowerCase();
-  if (!clean) return null;
-  const db = getDb();
-  const row = db
-    .select()
-    .from(productMicrosites)
-    .where(eq(productMicrosites.subdomain, clean))
-    .get();
-  if (!row) return null;
-  if (!includeInactive && !row.active) return null;
-  return mapRow(row);
-}
+export const getMicrositeBySubdomain = cache(
+  async (
+    subdomain: string,
+    includeInactive = false
+  ): Promise<HydratedMicrosite | null> => {
+    const clean = subdomain.trim().toLowerCase();
+    if (!clean) return null;
+    const db = getDb();
+    const row = db
+      .select()
+      .from(productMicrosites)
+      .where(eq(productMicrosites.subdomain, clean))
+      .get();
+    if (!row) return null;
+    if (!includeInactive && !row.active) return null;
+    return mapRow(row);
+  }
+);
 
-export async function getActiveMicrosites(): Promise<HydratedMicrosite[]> {
-  const db = getDb();
-  const rows = db
-    .select()
-    .from(productMicrosites)
-    .where(eq(productMicrosites.active, true))
-    .all();
-  return rows.map(mapRow);
-}
+export const getActiveMicrosites = cache(
+  async (): Promise<HydratedMicrosite[]> => {
+    const db = getDb();
+    const rows = db
+      .select()
+      .from(productMicrosites)
+      .where(eq(productMicrosites.active, true))
+      .all();
+    return rows.map(mapRow);
+  }
+);
 
 export function getRootDomainFromSiteUrl(siteUrl?: string): string {
   const raw = (siteUrl || "https://ams4printing.com").trim();

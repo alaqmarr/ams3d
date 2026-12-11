@@ -2,10 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { ProductCustomizerClient } from "@/components/storefront/ProductCustomizerClient";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { getActiveProducts, getProductBySlug } from "@/lib/catalog";
+import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { buildPageMetadata, getPriceValidUntilDate, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
 
@@ -47,19 +46,16 @@ export default async function ProductDetailPage({
   searchParams: Promise<{ text?: string }>;
 }) {
   const [{ slug }, { text = "" }] = await Promise.all([params, searchParams]);
-  const [config, product, allProducts] = await Promise.all([
+  const [config, product] = await Promise.all([
     getSiteConfig(),
     getProductBySlug(slug),
-    getActiveProducts(),
   ]);
 
   if (!product) {
     notFound();
   }
 
-  const related = allProducts
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+  const related = await getRelatedProducts(product.id, product.categorySlug, 4);
 
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const absProductUrl = toAbsoluteUrl(baseSiteUrl, `/products/${product.slug}`);
@@ -154,7 +150,7 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -212,6 +208,6 @@ export default async function ProductDetailPage({
           </section>
         )}
       </div>
-    </StorefrontShell>
+    </>
   );
 }

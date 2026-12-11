@@ -116,7 +116,9 @@ export async function cacheSet(
 ): Promise<void> {
   const fullKey = `ams3d:${key}`;
   const serialized = JSON.stringify(value);
-  setFallback(fullKey, serialized, ttlSeconds);
+  if (key.startsWith("rl:")) {
+    setFallback(fullKey, serialized, ttlSeconds);
+  }
 
   const client = getRedisClient();
   if (client && client.status === "ready") {

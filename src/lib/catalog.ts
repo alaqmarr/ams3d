@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -104,7 +105,7 @@ export interface HydratedProduct {
   colors: HydratedColor[];
 }
 
-export async function getActiveCategories() {
+export const getActiveCategories = cache(async () => {
   const cached = await cacheGet<
     Array<{
       id: string;
@@ -119,7 +120,14 @@ export async function getActiveCategories() {
 
   const db = getDb();
   const rows = db
-    .select()
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      description: categories.description,
+      imageUrl: categories.imageUrl,
+      sortOrder: categories.sortOrder,
+    })
     .from(categories)
     .where(eq(categories.active, true))
     .orderBy(asc(categories.sortOrder), asc(categories.name))
@@ -127,9 +135,9 @@ export async function getActiveCategories() {
 
   await cacheSet("categories:active", rows, 300);
   return rows;
-}
+});
 
-export async function getActiveColors(): Promise<HydratedColor[]> {
+export const getActiveColors = cache(async (): Promise<HydratedColor[]> => {
   const cached = await cacheGet<HydratedColor[]>("colors:active");
   if (cached) return cached;
 
@@ -143,7 +151,7 @@ export async function getActiveColors(): Promise<HydratedColor[]> {
 
   await cacheSet("colors:active", rows, 300);
   return rows;
-}
+});
 
 function hydrateProductList(
   productRows: Array<typeof products.$inferSelect>
@@ -189,22 +197,73 @@ function hydrateProductList(
     .all();
   const colorMap = new Map(allFilamentColors.map((c) => [c.id, c]));
 
+  const imagesByProduct = new Map<string, HydratedImage[]>();
+  for (const img of allImages) {
+    const bucket = imagesByProduct.get(img.productId) || [];
+    bucket.push({
+      id: img.id,
+      url: img.url,
+      alt: img.alt,
+      colorId: img.colorId,
+      sortOrder: img.sortOrder,
+    });
+    imagesByProduct.set(img.productId, bucket);
+  }
+
+  const variantsByProduct = new Map<string, HydratedVariant[]>();
+  for (const v of allVariants) {
+    const bucket = variantsByProduct.get(v.productId) || [];
+    bucket.push({
+      id: v.id,
+      name: v.name,
+      sku: v.sku,
+      priceDeltaPaise: v.priceDeltaPaise,
+      dimensionsMm: v.dimensionsMm,
+      weightGrams: v.weightGrams,
+      inStock: v.inStock,
+      sortOrder: v.sortOrder,
+    });
+    variantsByProduct.set(v.productId, bucket);
+  }
+
+  const optionsByProduct = new Map<string, HydratedCustomOption[]>();
+  for (const opt of allOptions) {
+    const bucket = optionsByProduct.get(opt.productId) || [];
+    bucket.push({
+      id: opt.id,
+      fieldKey: opt.fieldKey,
+      label: opt.label,
+      fieldType: opt.fieldType,
+      required: opt.required,
+      placeholder: opt.placeholder,
+      helpText: opt.helpText,
+      maxLength: opt.maxLength,
+      priceDeltaPaise: opt.priceDeltaPaise,
+      choices: safeParseChoices(opt.choicesJson),
+      sortOrder: opt.sortOrder,
+    });
+    optionsByProduct.set(opt.productId, bucket);
+  }
+
+  const colorsByProduct = new Map<string, HydratedColor[]>();
+  for (const pc of allProductColors) {
+    const c = colorMap.get(pc.colorId);
+    if (!c) continue;
+    const bucket = colorsByProduct.get(pc.productId) || [];
+    bucket.push({
+      id: c.id,
+      name: c.name,
+      hex: c.hex,
+      materialType: c.materialType,
+      finish: c.finish,
+      surchargePaise: c.surchargePaise,
+      inStock: c.inStock,
+    });
+    colorsByProduct.set(pc.productId, bucket);
+  }
+
   return productRows.map((p) => {
     const cat = p.categoryId ? catMap.get(p.categoryId) : undefined;
-    const pColors = allProductColors
-      .filter((pc) => pc.productId === p.id)
-      .map((pc) => colorMap.get(pc.colorId))
-      .filter((c): c is NonNullable<typeof c> => Boolean(c))
-      .map((c) => ({
-        id: c.id,
-        name: c.name,
-        hex: c.hex,
-        materialType: c.materialType,
-        finish: c.finish,
-        surchargePaise: c.surchargePaise,
-        inStock: c.inStock,
-      }));
-
     return {
       id: p.id,
       categoryId: p.categoryId,
@@ -235,114 +294,97 @@ function hydrateProductList(
         p.updatedAt instanceof Date
           ? p.updatedAt.toISOString()
           : new Date().toISOString(),
-      images: allImages
-        .filter((img) => img.productId === p.id)
-        .map((img) => ({
-          id: img.id,
-          url: img.url,
-          alt: img.alt,
-          colorId: img.colorId,
-          sortOrder: img.sortOrder,
-        })),
-      variants: allVariants
-        .filter((v) => v.productId === p.id)
-        .map((v) => ({
-          id: v.id,
-          name: v.name,
-          sku: v.sku,
-          priceDeltaPaise: v.priceDeltaPaise,
-          dimensionsMm: v.dimensionsMm,
-          weightGrams: v.weightGrams,
-          inStock: v.inStock,
-          sortOrder: v.sortOrder,
-        })),
-      customOptions: allOptions
-        .filter((opt) => opt.productId === p.id)
-        .map((opt) => ({
-          id: opt.id,
-          fieldKey: opt.fieldKey,
-          label: opt.label,
-          fieldType: opt.fieldType,
-          required: opt.required,
-          placeholder: opt.placeholder,
-          helpText: opt.helpText,
-          maxLength: opt.maxLength,
-          priceDeltaPaise: opt.priceDeltaPaise,
-          choices: safeParseChoices(opt.choicesJson),
-          sortOrder: opt.sortOrder,
-        })),
-      colors: pColors,
+      images: imagesByProduct.get(p.id) || [],
+      variants: variantsByProduct.get(p.id) || [],
+      customOptions: optionsByProduct.get(p.id) || [],
+      colors: colorsByProduct.get(p.id) || [],
     };
   });
 }
 
-export async function getActiveProducts(opts?: {
-  featuredOnly?: boolean;
-  categorySlug?: string;
-  culturalOnly?: boolean;
-}): Promise<HydratedProduct[]> {
-  const cacheKey = `products:list:${opts?.featuredOnly ? "feat" : "all"}:${opts?.culturalOnly ? "cult" : "any"}:${opts?.categorySlug || "all"}`;
-  const cached = await cacheGet<HydratedProduct[]>(cacheKey);
+const ALL_PRODUCTS_CACHE_KEY = "products:list:all:any:all";
+
+export const getAllActiveProducts = cache(async (): Promise<HydratedProduct[]> => {
+  const cached = await cacheGet<HydratedProduct[]>(ALL_PRODUCTS_CACHE_KEY);
   if (cached) return cached;
 
   const db = getDb();
-  let rows = db
+  const rows = db
     .select()
     .from(products)
     .where(eq(products.active, true))
     .orderBy(desc(products.featured), desc(products.createdAt))
     .all();
 
-  if (opts?.featuredOnly) {
-    rows = rows.filter((r) => r.featured);
-  }
+  const hydrated = hydrateProductList(rows);
+  await cacheSet(ALL_PRODUCTS_CACHE_KEY, hydrated, 300);
+  return hydrated;
+});
 
-  let hydrated = hydrateProductList(rows);
+export async function getActiveProducts(opts?: {
+  featuredOnly?: boolean;
+  categorySlug?: string;
+  culturalOnly?: boolean;
+}): Promise<HydratedProduct[]> {
+  let list = await getAllActiveProducts();
+  if (opts?.featuredOnly) {
+    list = list.filter((p) => p.featured);
+  }
   if (opts?.categorySlug) {
-    hydrated = hydrated.filter((p) => p.categorySlug === opts.categorySlug);
+    list = list.filter((p) => p.categorySlug === opts.categorySlug);
   }
   if (opts?.culturalOnly) {
-    hydrated = hydrated.filter(
-      (p) => p.isCultural || p.categorySlug === "cultural"
-    );
+    list = list.filter((p) => p.isCultural || p.categorySlug === "cultural");
   }
-
-  await cacheSet(cacheKey, hydrated, 300);
-  return hydrated;
+  return list;
 }
 
-export async function getProductBySlug(
-  slug: string
-): Promise<HydratedProduct | null> {
-  const cacheKey = `products:slug:${slug}`;
-  const cached = await cacheGet<HydratedProduct>(cacheKey);
-  if (cached) return cached;
+export async function getRelatedProducts(
+  excludeProductId: string,
+  categorySlug: string,
+  limit = 4
+): Promise<HydratedProduct[]> {
+  const all = await getAllActiveProducts();
+  const candidates = all.filter((p) => p.id !== excludeProductId);
+  if (!categorySlug) return candidates.slice(0, limit);
 
-  const db = getDb();
-  const row = db
-    .select()
-    .from(products)
-    .where(eq(products.slug, slug))
-    .get();
+  const sameCat = candidates.filter((p) => p.categorySlug === categorySlug);
+  const others = candidates.filter((p) => p.categorySlug !== categorySlug);
+  return [...sameCat, ...others].slice(0, limit);
+}
 
-  if (!row || !row.active) return null;
-  const hydrated = hydrateProductList([row])[0] || null;
-  if (hydrated) {
-    await cacheSet(cacheKey, hydrated, 300);
+export const getProductBySlug = cache(
+  async (slug: string): Promise<HydratedProduct | null> => {
+    const cacheKey = `products:slug:${slug}`;
+    const cached = await cacheGet<HydratedProduct>(cacheKey);
+    if (cached) return cached;
+
+    const db = getDb();
+    const row = db
+      .select()
+      .from(products)
+      .where(eq(products.slug, slug))
+      .get();
+
+    if (!row || !row.active) return null;
+    const hydrated = hydrateProductList([row])[0] || null;
+    if (hydrated) {
+      await cacheSet(cacheKey, hydrated, 300);
+    }
+    return hydrated;
   }
-  return hydrated;
-}
+);
 
-export async function getProductById(
-  id: string
-): Promise<HydratedProduct | null> {
-  const db = getDb();
-  const row = db.select().from(products).where(eq(products.id, id)).get();
-  if (!row) return null;
-  return hydrateProductList([row])[0] || null;
-}
+export const getProductById = cache(
+  async (id: string): Promise<HydratedProduct | null> => {
+    const db = getDb();
+    const row = db.select().from(products).where(eq(products.id, id)).get();
+    if (!row) return null;
+    return hydrateProductList([row])[0] || null;
+  }
+);
 
-export async function getActiveShippingMethods() {
+export const getActiveShippingMethods = cache(async () => {
   const cached = await cacheGet<Array<typeof shippingMethods.$inferSelect>>(
     "shipping:methods"
   );
@@ -358,7 +400,7 @@ export async function getActiveShippingMethods() {
 
   await cacheSet("shipping:methods", rows, 300);
   return rows;
-}
+});
 
 export async function invalidateCatalogCaches(): Promise<void> {
   await Promise.all([

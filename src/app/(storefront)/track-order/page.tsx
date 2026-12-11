@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { TrackOrderClient } from "@/components/storefront/TrackOrderClient";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
@@ -52,7 +51,7 @@ export default async function TrackOrderPage({
   };
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -68,10 +67,11 @@ export default async function TrackOrderPage({
         </div>
 
         <TrackOrderClient
+          key={order}
           initialOrderNumber={order}
           currencySymbol={config.brand.currencySymbol}
         />
       </section>
-    </StorefrontShell>
+    </>
   );
 }

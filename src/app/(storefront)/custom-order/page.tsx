@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
 import { getActiveColors } from "@/lib/catalog";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
@@ -42,7 +41,7 @@ export default async function CustomOrderPage() {
   };
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -63,6 +62,6 @@ export default async function CustomOrderPage() {
           businessName={config.brand.businessName}
         />
       </section>
-    </StorefrontShell>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cache } from "react";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/db/schema";
 import { getActiveProducts, invalidateCatalogCaches } from "@/lib/catalog";
 import { decryptSecret, encryptSecret, maskSecret } from "@/lib/crypto";
+import { cacheGet, cacheSet, cacheInvalidatePrefix } from "@/lib/redis";
 import { getSiteConfig } from "@/lib/settings";
 
 const META_SECRET_KEY = "meta_config";
@@ -73,7 +75,7 @@ function sanitizeAdAccountId(raw: string): string {
   return clean.startsWith("act_") ? clean : `act_${clean}`;
 }
 
-export async function getMetaCredentials(): Promise<MetaCredentials> {
+export const getMetaCredentials = cache(async (): Promise<MetaCredentials> => {
   try {
     const db = getDb();
     const row = db
@@ -113,13 +115,22 @@ export async function getMetaCredentials(): Promise<MetaCredentials> {
     capiTestEventCode: (process.env.META_CAPI_TEST_CODE || "").trim(),
     autoTagProductOnPublish: true,
   };
-}
+});
 
-export async function getPublicMetaPixelId(): Promise<string> {
+const META_PIXEL_CACHE_KEY = "meta:pixel_id:v1";
+
+export const getPublicMetaPixelId = cache(async (): Promise<string> => {
+  const cached = await cacheGet<{ pixelId: string }>(META_PIXEL_CACHE_KEY);
+  if (cached && typeof cached.pixelId === "string") {
+    return cached.pixelId;
+  }
+
   const creds = await getMetaCredentials();
   const clean = (creds.pixelId || "").trim();
-  return /^\d{6,25}$/.test(clean) ? clean : "";
-}
+  const pixelId = /^\d{6,25}$/.test(clean) ? clean : "";
+  await cacheSet(META_PIXEL_CACHE_KEY, { pixelId }, 300);
+  return pixelId;
+});
 
 export async function getMaskedMetaStatus(): Promise<MaskedMetaStatus> {
   const c = await getMetaCredentials();
@@ -205,6 +216,8 @@ export async function saveMetaCredentials(
       set: { encryptedValue, updatedAt: now },
     })
     .run();
+
+  await cacheInvalidatePrefix("meta:");
 }
 
 export async function clearMetaCredentials(): Promise<void> {
@@ -212,6 +225,8 @@ export async function clearMetaCredentials(): Promise<void> {
   db.delete(integrationSecrets)
     .where(eq(integrationSecrets.key, META_SECRET_KEY))
     .run();
+
+  await cacheInvalidatePrefix("meta:");
 }
 
 async function metaGraphFetch<T = Record<string, unknown>>(

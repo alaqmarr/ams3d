@@ -30,6 +30,14 @@ export default async function AdminProductsPage() {
   ]);
 
   const catMap = new Map(cats.map((c) => [c.id, c.name]));
+  const variantCountMap = new Map<string, number>();
+  for (const v of vars) {
+    variantCountMap.set(v.productId, (variantCountMap.get(v.productId) || 0) + 1);
+  }
+  const optionCountMap = new Map<string, number>();
+  for (const o of opts) {
+    optionCountMap.set(o.productId, (optionCountMap.get(o.productId) || 0) + 1);
+  }
 
   const initialProducts: AdminProductRow[] = rows.map((p) => ({
     id: p.id,
@@ -43,8 +51,8 @@ export default async function AdminProductsPage() {
     isCultural: Boolean(p.isCultural),
     show3dPreview: Boolean(p.show3dPreview),
     featured: Boolean(p.featured),
-    variantCount: vars.filter((v) => v.productId === p.id).length,
-    optionCount: opts.filter((o) => o.productId === p.id).length,
+    variantCount: variantCountMap.get(p.id) || 0,
+    optionCount: optionCountMap.get(p.id) || 0,
   }));
 
   return (

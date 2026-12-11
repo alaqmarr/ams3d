@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { HeroShowcase } from "@/components/storefront/HeroShowcase";
 import { FilamentAtelierWall } from "@/components/storefront/FilamentAtelierWall";
 import { ProductCard } from "@/components/storefront/ProductCard";
@@ -41,21 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [
-    config,
-    featuredProducts,
-    allProducts,
-    culturalProducts,
-    categories,
-    colors,
-  ] = await Promise.all([
+  const [config, allProducts, categories, colors] = await Promise.all([
     getSiteConfig(),
-    getActiveProducts({ featuredOnly: true }),
     getActiveProducts(),
-    getActiveProducts({ culturalOnly: true }),
     getActiveCategories(),
     getActiveColors(),
   ]);
+
+  const featuredProducts = allProducts.filter((p) => p.featured);
+  const culturalProducts = allProducts.filter(
+    (p) => p.isCultural || p.categorySlug === "cultural"
+  );
 
   const orderedPool = [
     ...featuredProducts,
@@ -159,7 +154,7 @@ export default async function HomePage() {
   );
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
@@ -550,6 +545,6 @@ export default async function HomePage() {
           </Reveal>
         </section>
       )}
-    </StorefrontShell>
+    </>
   );
 }

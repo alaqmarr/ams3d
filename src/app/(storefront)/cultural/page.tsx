@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { StorefrontShell } from "@/components/storefront/StorefrontShell";
 import { CulturalCatalogClient } from "@/components/storefront/CulturalCatalogClient";
 import { Button } from "@/components/ui/Button";
 import { IconArrowRight, IconWhatsApp } from "@/components/ui/Icons";
@@ -74,7 +73,7 @@ export default async function CulturalPage() {
   );
 
   return (
-    <StorefrontShell config={config}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(culturalJsonLd) }}
@@ -142,6 +141,6 @@ export default async function CulturalPage() {
         businessName={config.brand.businessName}
         culturalConfig={config.cultural}
       />
-    </StorefrontShell>
+    </>
   );
 }
