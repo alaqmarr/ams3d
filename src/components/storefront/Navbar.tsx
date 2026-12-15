@@ -9,7 +9,7 @@ import { Drawer } from "@/components/ui/Drawer";
 import { IconCart, IconMenu, IconSearch, IconWhatsApp } from "@/components/ui/Icons";
 import { ScrollProgressBar } from "@/components/ui/MotionPrimitives";
 import { TopAnnouncementBar } from "./AnnouncementBar";
-import { SearchOverlay } from "./SearchOverlay";
+import { SearchOverlay, type SearchProduct } from "./SearchOverlay";
 import { useCart } from "@/lib/cart-context";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { PublicBanner } from "@/lib/promotions";
@@ -18,9 +18,11 @@ import type { SiteConfig } from "@/lib/settings";
 export function Navbar({
   config,
   topBanners = [],
+  searchProducts,
 }: {
   config: SiteConfig;
   topBanners?: PublicBanner[];
+  searchProducts?: SearchProduct[];
 }) {
   const pathname = usePathname();
   const { totalCount, openCart } = useCart();
@@ -160,6 +162,7 @@ export function Navbar({
         currencySymbol={config.brand.currencySymbol}
         contact={config.contact}
         businessName={config.brand.businessName}
+        initialProducts={searchProducts}
       />
 
       <Drawer

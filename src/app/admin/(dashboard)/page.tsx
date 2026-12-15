@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { getDb, getSqliteHealth } from "@/db";
@@ -18,10 +18,11 @@ import { getMaskedR2Status } from "@/lib/storage";
 import { formatMoney } from "@/lib/format";
 import { Badge } from "@/components/ui/Primitives";
 import { Button } from "@/components/ui/Button";
+import { KpiCardsSkeleton, TableRowsSkeleton } from "@/components/ui/Skeletons";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOverviewPage() {
+async function OverviewDashboardData() {
   const db = getDb();
   const [config, redisHealth, r2Status] = await Promise.all([
     getSiteConfig(),
@@ -105,41 +106,7 @@ export default async function AdminOverviewPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
-            Studio operations overview
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)] mt-1">
-            Press <kbd className="font-mono text-xs px-1.5 py-0.5 border border-[var(--border)] rounded bg-[var(--surface)]">Ctrl+K</kbd> anytime to jump between admin screens.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          <Link href="/admin/analytics">
-            <Button variant="secondary" size="sm">
-              Site analytics
-            </Button>
-          </Link>
-          <Link href="/admin/microsites">
-            <Button variant="secondary" size="sm">
-              Hero domains
-            </Button>
-          </Link>
-          <Link href="/admin/products/new">
-            <Button variant="accent" size="sm">
-              New 3D product
-            </Button>
-          </Link>
-          <Link href="/admin/settings">
-            <Button variant="secondary" size="sm">
-              Brand &amp; R2 settings
-            </Button>
-          </Link>
-        </div>
-      </div>
-
+    <>
       {/* KPI Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -321,6 +288,57 @@ export default async function AdminOverviewPage() {
           </div>
         )}
       </div>
+    </>
+  );
+}
+
+export default function AdminOverviewPage() {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
+            Studio operations overview
+          </h1>
+          <p className="text-sm text-[var(--ink-muted)] mt-1">
+            Press <kbd className="font-mono text-xs px-1.5 py-0.5 border border-[var(--border)] rounded bg-[var(--surface)]">Ctrl+K</kbd> anytime to jump between admin screens.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/admin/analytics">
+            <Button variant="secondary" size="sm">
+              Site analytics
+            </Button>
+          </Link>
+          <Link href="/admin/microsites">
+            <Button variant="secondary" size="sm">
+              Hero domains
+            </Button>
+          </Link>
+          <Link href="/admin/products/new">
+            <Button variant="accent" size="sm">
+              New 3D product
+            </Button>
+          </Link>
+          <Link href="/admin/settings">
+            <Button variant="secondary" size="sm">
+              Brand &amp; R2 settings
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="space-y-6">
+            <KpiCardsSkeleton count={4} />
+            <TableRowsSkeleton rows={5} />
+          </div>
+        }
+      >
+        <OverviewDashboardData />
+      </Suspense>
     </div>
   );
 }

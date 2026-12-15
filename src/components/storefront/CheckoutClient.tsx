@@ -25,27 +25,8 @@ import {
 } from "@/lib/analytics-client";
 import { buildCartEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { PincodeValidationResult } from "@/lib/pincode";
-import type { PublicBanner } from "@/lib/promotions";
+import type { PublicBanner, PublicCouponOffer } from "@/lib/promotions";
 import type { SiteConfig } from "@/lib/settings";
-
-interface PublicCouponOffer {
-  id: string;
-  code: string;
-  title: string;
-  description: string;
-  discountType: "percent" | "fixed" | "free_shipping";
-  discountValue: number;
-  maxDiscountPaise: number | null;
-  minOrderPaise: number;
-  endsAt: string | null;
-  maxTotalUses: number | null;
-  usedCount: number;
-  remainingUses?: number | null;
-  maxUsesPerUser: number | null;
-  firstOrderOnly: boolean;
-  culturalOnly: boolean;
-  autoApply: boolean;
-}
 
 interface AppliedCouponState {
   code: string;
@@ -59,9 +40,11 @@ interface AppliedCouponState {
 export function CheckoutClient({
   config,
   checkoutBanners = [],
+  initialOffers,
 }: {
   config: SiteConfig;
   checkoutBanners?: PublicBanner[];
+  initialOffers?: PublicCouponOffer[];
 }) {
   const { items, subtotalPaise, clearCart, hydrated } = useCart();
   const currency = config.brand.currencySymbol;
@@ -107,7 +90,9 @@ export function CheckoutClient({
   } | null>(null);
 
   // Dynamic Coupons State
-  const [availableOffers, setAvailableOffers] = useState<PublicCouponOffer[]>([]);
+  const [availableOffers, setAvailableOffers] = useState<PublicCouponOffer[]>(
+    initialOffers || []
+  );
   const [couponInput, setCouponInput] = useState(() => {
     if (typeof window === "undefined") return "";
     const q = new URLSearchParams(window.location.search).get("coupon") || "";
@@ -282,6 +267,7 @@ export function CheckoutClient({
   };
 
   useEffect(() => {
+    if (initialOffers !== undefined) return;
     let activeFlag = true;
     fetch("/api/coupons/validate")
       .then((res) => (res.ok ? res.json() : { coupons: [] }))
@@ -293,7 +279,7 @@ export function CheckoutClient({
     return () => {
       activeFlag = false;
     };
-  }, []);
+  }, [initialOffers]);
 
   useEffect(() => {
     if (!hydrated || items.length === 0) return;

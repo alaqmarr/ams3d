@@ -1,11 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { CatalogClient } from "@/components/storefront/CatalogClient";
 import { Button } from "@/components/ui/Button";
 import { IconWhatsApp } from "@/components/ui/Icons";
+import { CatalogGridSkeleton } from "@/components/ui/Skeletons";
 import { getActiveCategories, getActiveProducts } from "@/lib/catalog";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -31,14 +32,15 @@ export async function generateMetadata({
   });
 }
 
-export default async function ProductsPage({
+async function ProductsCatalogSection({
   searchParams,
+  config,
 }: {
   searchParams: Promise<{ category?: string; q?: string }>;
+  config: SiteConfig;
 }) {
-  const [{ category = "", q = "" }, config, products, categories] = await Promise.all([
+  const [{ category = "", q = "" }, products, categories] = await Promise.all([
     searchParams,
-    getSiteConfig(),
     getActiveProducts(),
     getActiveCategories(),
   ]);
@@ -60,6 +62,35 @@ export default async function ProductsPage({
       })),
     },
   };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
+      />
+      <CatalogClient
+        key={`${category}:${q}`}
+        products={products}
+        categories={categories}
+        currencySymbol={config.brand.currencySymbol}
+        initialCategory={category}
+        initialQuery={q}
+        contact={config.contact}
+        businessName={config.brand.businessName}
+      />
+    </>
+  );
+}
+
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const config = await getSiteConfig();
+
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -79,10 +110,6 @@ export default async function ProductsPage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -110,16 +137,9 @@ export default async function ProductsPage({
           </a>
         </div>
 
-        <CatalogClient
-          key={`${category}:${q}`}
-          products={products}
-          categories={categories}
-          currencySymbol={config.brand.currencySymbol}
-          initialCategory={category}
-          initialQuery={q}
-          contact={config.contact}
-          businessName={config.brand.businessName}
-        />
+        <Suspense fallback={<CatalogGridSkeleton count={8} columns={4} />}>
+          <ProductsCatalogSection searchParams={searchParams} config={config} />
+        </Suspense>
       </section>
     </>
   );

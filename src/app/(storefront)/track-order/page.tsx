@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { TrackOrderClient } from "@/components/storefront/TrackOrderClient";
+import { FormCardSkeleton } from "@/components/ui/Skeletons";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getSiteConfig } from "@/lib/settings";
 
@@ -26,15 +27,29 @@ export async function generateMetadata({
   });
 }
 
+async function TrackOrderSection({
+  searchParams,
+  currencySymbol,
+}: {
+  searchParams: Promise<{ order?: string }>;
+  currencySymbol: string;
+}) {
+  const { order = "" } = await searchParams;
+  return (
+    <TrackOrderClient
+      key={order}
+      initialOrderNumber={order}
+      currencySymbol={currencySymbol}
+    />
+  );
+}
+
 export default async function TrackOrderPage({
   searchParams,
 }: {
   searchParams: Promise<{ order?: string }>;
 }) {
-  const [{ order = "" }, config] = await Promise.all([
-    searchParams,
-    getSiteConfig(),
-  ]);
+  const config = await getSiteConfig();
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -66,11 +81,12 @@ export default async function TrackOrderPage({
           </p>
         </div>
 
-        <TrackOrderClient
-          key={order}
-          initialOrderNumber={order}
-          currencySymbol={config.brand.currencySymbol}
-        />
+        <Suspense fallback={<FormCardSkeleton />}>
+          <TrackOrderSection
+            searchParams={searchParams}
+            currencySymbol={config.brand.currencySymbol}
+          />
+        </Suspense>
       </section>
     </>
   );

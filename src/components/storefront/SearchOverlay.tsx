@@ -12,7 +12,7 @@ import { formatMoney } from "@/lib/format";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { SiteConfig } from "@/lib/settings";
 
-interface SearchProduct {
+export interface SearchProduct {
   id: string;
   name: string;
   slug: string;
@@ -39,6 +39,7 @@ export function SearchOverlay({
   currencySymbol = "₹",
   contact,
   businessName = "AMS 3D Printing",
+  initialProducts,
 }: {
   open: boolean;
   onClose: () => void;
@@ -46,11 +47,12 @@ export function SearchOverlay({
   currencySymbol?: string;
   contact?: SiteConfig["contact"];
   businessName?: string;
+  initialProducts?: SearchProduct[];
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [products, setProducts] = useState<SearchProduct[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [products, setProducts] = useState<SearchProduct[]>(initialProducts || []);
+  const [loaded, setLoaded] = useState(Boolean(initialProducts));
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);

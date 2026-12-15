@@ -1,12 +1,13 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CulturalCatalogClient } from "@/components/storefront/CulturalCatalogClient";
 import { Button } from "@/components/ui/Button";
 import { IconArrowRight, IconWhatsApp } from "@/components/ui/Icons";
+import { CatalogGridSkeleton } from "@/components/ui/Skeletons";
 import { getActiveProducts } from "@/lib/catalog";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 import { buildGeneralEnquiryMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +26,10 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function CulturalPage() {
-  const [config, culturalProducts] = await Promise.all([
-    getSiteConfig(),
-    getActiveProducts({ culturalOnly: true }),
-  ]);
-
+async function CulturalGridSection({ config }: { config: SiteConfig }) {
+  const culturalProducts = await getActiveProducts({ culturalOnly: true });
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
+
   const culturalJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -49,6 +47,28 @@ export default async function CulturalPage() {
       })),
     },
   };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(culturalJsonLd) }}
+      />
+      <CulturalCatalogClient
+        products={culturalProducts}
+        currencySymbol={config.brand.currencySymbol}
+        contact={config.contact}
+        businessName={config.brand.businessName}
+        culturalConfig={config.cultural}
+      />
+    </>
+  );
+}
+
+export default async function CulturalPage() {
+  const config = await getSiteConfig();
+
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -74,10 +94,6 @@ export default async function CulturalPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(culturalJsonLd) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -107,7 +123,7 @@ export default async function CulturalPage() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a href="#cultural-grid">
                 <Button variant="accent" size="lg">
-                  <span>See all {culturalProducts.length} items</span>
+                  <span>Explore collection</span>
                   <IconArrowRight size={16} />
                 </Button>
               </a>
@@ -134,13 +150,9 @@ export default async function CulturalPage() {
       </section>
 
       {/* Interactive Full-Width Cultural Grid */}
-      <CulturalCatalogClient
-        products={culturalProducts}
-        currencySymbol={config.brand.currencySymbol}
-        contact={config.contact}
-        businessName={config.brand.businessName}
-        culturalConfig={config.cultural}
-      />
+      <Suspense fallback={<CatalogGridSkeleton count={6} columns={3} />}>
+        <CulturalGridSection config={config} />
+      </Suspense>
     </>
   );
 }

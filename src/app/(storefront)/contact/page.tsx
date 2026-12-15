@@ -1,11 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
 import { MapPinPicker } from "@/components/ui/MapPinPicker";
 import { Reveal } from "@/components/ui/MotionPrimitives";
+import { FormCardSkeleton } from "@/components/ui/Skeletons";
 import { getActiveColors } from "@/lib/catalog";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,19 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+async function ContactInquirySection({ config }: { config: SiteConfig }) {
+  const colors = await getActiveColors();
+  return (
+    <CustomOrderClient
+      colors={colors}
+      contact={config.contact}
+      businessName={config.brand.businessName}
+    />
+  );
+}
+
 export default async function ContactPage() {
-  const [config, colors] = await Promise.all([
-    getSiteConfig(),
-    getActiveColors(),
-  ]);
+  const config = await getSiteConfig();
   const { contact, brand } = config;
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const contactJsonLd = {
@@ -183,11 +192,9 @@ export default async function ContactPage() {
           </Reveal>
 
           <Reveal delay={0.08} className="lg:col-span-7 min-w-0">
-            <CustomOrderClient
-              colors={colors}
-              contact={config.contact}
-              businessName={brand.businessName}
-            />
+            <Suspense fallback={<FormCardSkeleton />}>
+              <ContactInquirySection config={config} />
+            </Suspense>
           </Reveal>
         </div>
       </section>

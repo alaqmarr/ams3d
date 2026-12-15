@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { HeroShowcase } from "@/components/storefront/HeroShowcase";
@@ -8,6 +8,12 @@ import { Accordion } from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
 import { PincodeChecker } from "@/components/ui/PincodeChecker";
 import { Reveal, StaggerItem } from "@/components/ui/MotionPrimitives";
+import {
+  CatalogGridSkeleton,
+  FilamentWallSkeleton,
+  HeroShowcaseSkeleton,
+  SpotlightProductSkeleton,
+} from "@/components/ui/Skeletons";
 import { IconArrowRight, IconWhatsApp } from "@/components/ui/Icons";
 import {
   getActiveCategories,
@@ -16,7 +22,7 @@ import {
 } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 import {
   buildGeneralEnquiryMessage,
   buildProductEnquiryMessage,
@@ -39,12 +45,39 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function HomePage() {
-  const [config, allProducts, categories, colors] = await Promise.all([
-    getSiteConfig(),
+async function HomeHeroSection({ config }: { config: SiteConfig }) {
+  const [colors, allProducts] = await Promise.all([
+    getActiveColors(),
+    getActiveProducts(),
+  ]);
+  const featuredProducts = allProducts.filter((p) => p.featured);
+  const orderedPool = [
+    ...featuredProducts,
+    ...allProducts.filter((p) => !featuredProducts.some((f) => f.id === p.id)),
+  ];
+  const heroTargetSlug =
+    orderedPool.find((p) => p.previewPreset === "nameplate")?.slug ||
+    orderedPool[0]?.slug;
+
+  return (
+    <HeroShowcase
+      config={config}
+      colors={colors}
+      targetProductSlug={heroTargetSlug}
+    />
+  );
+}
+
+async function HomeCatalogSections({
+  config,
+  culturalWaUrl,
+}: {
+  config: SiteConfig;
+  culturalWaUrl: string;
+}) {
+  const [allProducts, categories] = await Promise.all([
     getActiveProducts(),
     getActiveCategories(),
-    getActiveColors(),
   ]);
 
   const featuredProducts = allProducts.filter((p) => p.featured);
@@ -61,7 +94,6 @@ export default async function HomePage() {
     orderedPool.find((p) => !p.isCultural && p.images.length > 0) ||
     orderedPool[0];
 
-  // Exclude spotlightProduct so it doesn't repeat directly beneath itself, and fill balanced 8-card grid
   const galleryCandidates = orderedPool.filter(
     (p) => p.id !== spotlightProduct?.id
   );
@@ -69,112 +101,8 @@ export default async function HomePage() {
     galleryCandidates.length >= 8 ? galleryCandidates : orderedPool
   ).slice(0, 8);
 
-  const heroTargetSlug =
-    orderedPool.find((p) => p.previewPreset === "nameplate")?.slug ||
-    orderedPool[0]?.slug;
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: config.homepage.faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
-
-  const sameAs = [
-    ...(config.contact.instagramHandles || []).map(
-      (h) => `https://instagram.com/${h.replace(/^@/, "")}`
-    ),
-    ...(config.contact.youtubeUrl ? [config.contact.youtubeUrl] : []),
-  ];
-
-  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
-  const logoFullUrl = toAbsoluteUrl(baseSiteUrl, "/icons/icon-512.png");
-
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    url: `${baseSiteUrl}/`,
-    name: config.brand.businessName,
-    alternateName: ["AMS3D", "AMS4Printing", ...(config.contact.instagramHandles || [])],
-    inLanguage: "en-IN",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${baseSiteUrl}/products?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-
-  const orgJsonLd = {
-    "@context": "https://schema.org",
-    "@type": ["Organization", "LocalBusiness"],
-    name: config.brand.businessName,
-    url: `${baseSiteUrl}/`,
-    logo: {
-      "@type": "ImageObject",
-      url: logoFullUrl,
-      width: 512,
-      height: 512,
-    },
-    image: logoFullUrl,
-    email: config.contact.email,
-    telephone: config.contact.phone,
-    areaServed: "IN",
-    ...(sameAs.length > 0 ? { sameAs } : {}),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: config.contact.addressLine,
-      addressLocality: config.contact.city,
-      addressRegion: config.contact.state,
-      postalCode: config.contact.pincode,
-      addressCountry: config.contact.country,
-    },
-  };
-
-  const culturalWaUrl = buildWhatsAppUrl(
-    config.contact,
-    buildGeneralEnquiryMessage(
-      config.brand.businessName,
-      config.cultural.whatsappPrompt ||
-        "custom cultural or faith items, calligraphy plaques, family nameplates, or festive bulk gifts"
-    )
-  );
-
-  const bespokeWaUrl = buildWhatsAppUrl(
-    config.contact,
-    buildGeneralEnquiryMessage(
-      config.brand.businessName,
-      "printing a 3D file, custom gifts, or a custom logo desk item"
-    )
-  );
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
-      {/* 1. Full-Bleed Cinematic Studio Hero (100% Display Width) */}
-      <HeroShowcase
-        config={config}
-        colors={colors}
-        targetProductSlug={heroTargetSlug}
-      />
-
       {/* 2. Separated Studio Spotlight + Studio Lines Index */}
       {(spotlightProduct || categories.length > 0) && (
         <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-14 lg:py-20">
@@ -182,80 +110,80 @@ export default async function HomePage() {
             {spotlightProduct && (
               <Reveal className="lg:col-span-7 min-w-0 flex">
                 <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] grid grid-cols-1 md:grid-cols-12 min-w-0">
-                <Link
-                  href={`/products/${spotlightProduct.slug}`}
-                  className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[400px] overflow-hidden bg-[var(--surface-subtle)] block"
-                >
-                  {spotlightProduct.images[0]?.url ? (
-                    <img
-                      src={spotlightProduct.images[0].url}
-                      alt={spotlightProduct.name}
-                      className="img-zoom w-full h-full object-cover"
-                    />
-                  ) : null}
-                </Link>
+                  <Link
+                    href={`/products/${spotlightProduct.slug}`}
+                    className="md:col-span-7 relative aspect-[4/3] md:aspect-auto md:min-h-[400px] overflow-hidden bg-[var(--surface-subtle)] block"
+                  >
+                    {spotlightProduct.images[0]?.url ? (
+                      <img
+                        src={spotlightProduct.images[0].url}
+                        alt={spotlightProduct.name}
+                        className="img-zoom w-full h-full object-cover"
+                      />
+                    ) : null}
+                  </Link>
 
-                <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-t md:border-t-0 md:border-l border-[var(--border)] bg-[var(--surface)] min-w-0">
-                  <div>
-                    <span className="font-mono text-xs text-[var(--accent)]">
-                      Featured · {spotlightProduct.sku}
-                    </span>
-                    <h2 className="mt-2.5 font-display font-bold text-2xl sm:text-3xl text-[var(--ink)] leading-tight">
-                      {spotlightProduct.name}
-                    </h2>
-                    <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
-                      {spotlightProduct.shortDescription}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex items-baseline justify-between border-t border-[var(--border)] pt-4">
-                      <span className="text-xs text-[var(--ink-muted)]">
-                        Made to order
+                  <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-t md:border-t-0 md:border-l border-[var(--border)] bg-[var(--surface)] min-w-0">
+                    <div>
+                      <span className="font-mono text-xs text-[var(--accent)]">
+                        Featured · {spotlightProduct.sku}
                       </span>
-                      <span className="font-display font-bold text-2xl text-[var(--ink)] tabular-nums">
-                        {formatMoney(
-                          spotlightProduct.basePricePaise,
-                          config.brand.currencySymbol
-                        )}
-                      </span>
+                      <h2 className="mt-2.5 font-display font-bold text-2xl sm:text-3xl text-[var(--ink)] leading-tight">
+                        {spotlightProduct.name}
+                      </h2>
+                      <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
+                        {spotlightProduct.shortDescription}
+                      </p>
                     </div>
 
-                    <div className="flex flex-col gap-2.5">
-                      <Link
-                        href={`/products/${spotlightProduct.slug}`}
-                        className="w-full"
-                      >
-                        <Button variant="primary" fullWidth size="md">
-                          <span>Personalize &amp; Buy</span>
-                          <IconArrowRight size={15} />
-                        </Button>
-                      </Link>
-                      <a
-                        href={buildWhatsAppUrl(
-                          config.contact,
-                          buildProductEnquiryMessage({
-                            businessName: config.brand.businessName,
-                            productName: spotlightProduct.name,
-                            sku: spotlightProduct.sku,
-                            totalFormatted: formatMoney(
-                              spotlightProduct.basePricePaise,
-                              config.brand.currencySymbol
-                            ),
-                          })
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full"
-                      >
-                        <Button variant="whatsapp-outline" fullWidth size="md">
-                          <IconWhatsApp size={16} />
-                          <span>Order Custom on WhatsApp</span>
-                        </Button>
-                      </a>
+                    <div className="space-y-4">
+                      <div className="flex items-baseline justify-between border-t border-[var(--border)] pt-4">
+                        <span className="text-xs text-[var(--ink-muted)]">
+                          Made to order
+                        </span>
+                        <span className="font-display font-bold text-2xl text-[var(--ink)] tabular-nums">
+                          {formatMoney(
+                            spotlightProduct.basePricePaise,
+                            config.brand.currencySymbol
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col gap-2.5">
+                        <Link
+                          href={`/products/${spotlightProduct.slug}`}
+                          className="w-full"
+                        >
+                          <Button variant="primary" fullWidth size="md">
+                            <span>Personalize &amp; Buy</span>
+                            <IconArrowRight size={15} />
+                          </Button>
+                        </Link>
+                        <a
+                          href={buildWhatsAppUrl(
+                            config.contact,
+                            buildProductEnquiryMessage({
+                              businessName: config.brand.businessName,
+                              productName: spotlightProduct.name,
+                              sku: spotlightProduct.sku,
+                              totalFormatted: formatMoney(
+                                spotlightProduct.basePricePaise,
+                                config.brand.currencySymbol
+                              ),
+                            })
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full"
+                        >
+                          <Button variant="whatsapp-outline" fullWidth size="md">
+                            <IconWhatsApp size={16} />
+                            <span>Order Custom on WhatsApp</span>
+                          </Button>
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
                 </div>
               </Reveal>
             )}
@@ -263,43 +191,43 @@ export default async function HomePage() {
             {categories.length > 0 && (
               <Reveal delay={0.07} className="lg:col-span-5 min-w-0 flex">
                 <div className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-[var(--shadow-sm)] flex flex-col divide-y divide-[var(--border)] min-w-0">
-                <div className="px-6 py-5 bg-[var(--bg)] flex items-center justify-between gap-2">
-                  <span className="font-display font-semibold text-base text-[var(--ink)]">
-                    Browse by category
-                  </span>
-                  <span className="font-mono text-xs text-[var(--ink-muted)]">
-                    {categories.length} categories
-                  </span>
-                </div>
-                {categories.slice(0, 5).map((cat, idx) => (
-                  <Link
-                    key={cat.id}
-                    href={
-                      cat.slug === "cultural"
-                        ? "/cultural"
-                        : `/products?category=${encodeURIComponent(cat.slug)}`
-                    }
-                    className="flex-1 px-6 py-4 flex items-center justify-between gap-4 hover:bg-[var(--surface-dark)] hover:text-white transition-colors duration-150 group"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs text-[var(--accent)]">
-                          0{idx + 1}
-                        </span>
-                        <span className="font-display font-semibold text-lg">
-                          {cat.name}
-                        </span>
+                  <div className="px-6 py-5 bg-[var(--bg)] flex items-center justify-between gap-2">
+                    <span className="font-display font-semibold text-base text-[var(--ink)]">
+                      Browse by category
+                    </span>
+                    <span className="font-mono text-xs text-[var(--ink-muted)]">
+                      {categories.length} categories
+                    </span>
+                  </div>
+                  {categories.slice(0, 5).map((cat, idx) => (
+                    <Link
+                      key={cat.id}
+                      href={
+                        cat.slug === "cultural"
+                          ? "/cultural"
+                          : `/products?category=${encodeURIComponent(cat.slug)}`
+                      }
+                      className="flex-1 px-6 py-4 flex items-center justify-between gap-4 hover:bg-[var(--surface-dark)] hover:text-white transition-colors duration-150 group"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono text-xs text-[var(--accent)]">
+                            0{idx + 1}
+                          </span>
+                          <span className="font-display font-semibold text-lg">
+                            {cat.name}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-[var(--ink-muted)] group-hover:text-white/75 line-clamp-1 pl-7">
+                          {cat.description}
+                        </p>
                       </div>
-                      <p className="mt-0.5 text-xs text-[var(--ink-muted)] group-hover:text-white/75 line-clamp-1 pl-7">
-                        {cat.description}
-                      </p>
-                    </div>
-                    <IconArrowRight
-                      size={16}
-                      className="arrow-nudge shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
-                    />
-                  </Link>
-                ))}
+                      <IconArrowRight
+                        size={16}
+                        className="arrow-nudge shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)]"
+                      />
+                    </Link>
+                  ))}
                 </div>
               </Reveal>
             )}
@@ -435,17 +363,143 @@ export default async function HomePage() {
           </Reveal>
         </section>
       )}
+    </>
+  );
+}
+
+async function HomeFilamentSection({ config }: { config: SiteConfig }) {
+  const colors = await getActiveColors();
+  if (colors.length === 0) return null;
+  return (
+    <FilamentAtelierWall
+      colors={colors}
+      heading={config.homepage.filamentHeading}
+      subheading={config.homepage.filamentSubheading}
+      contact={config.contact}
+      businessName={config.brand.businessName}
+    />
+  );
+}
+
+export default async function HomePage() {
+  const config = await getSiteConfig();
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: config.homepage.faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+
+  const sameAs = [
+    ...(config.contact.instagramHandles || []).map(
+      (h) => `https://instagram.com/${h.replace(/^@/, "")}`
+    ),
+    ...(config.contact.youtubeUrl ? [config.contact.youtubeUrl] : []),
+  ];
+
+  const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
+  const logoFullUrl = toAbsoluteUrl(baseSiteUrl, "/icons/icon-512.png");
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    url: `${baseSiteUrl}/`,
+    name: config.brand.businessName,
+    alternateName: ["AMS3D", "AMS4Printing", ...(config.contact.instagramHandles || [])],
+    inLanguage: "en-IN",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${baseSiteUrl}/products?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["Organization", "LocalBusiness"],
+    name: config.brand.businessName,
+    url: `${baseSiteUrl}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: logoFullUrl,
+      width: 512,
+      height: 512,
+    },
+    image: logoFullUrl,
+    email: config.contact.email,
+    telephone: config.contact.phone,
+    areaServed: "IN",
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: config.contact.addressLine,
+      addressLocality: config.contact.city,
+      addressRegion: config.contact.state,
+      postalCode: config.contact.pincode,
+      addressCountry: config.contact.country,
+    },
+  };
+
+  const culturalWaUrl = buildWhatsAppUrl(
+    config.contact,
+    buildGeneralEnquiryMessage(
+      config.brand.businessName,
+      config.cultural.whatsappPrompt ||
+        "custom cultural or faith items, calligraphy plaques, family nameplates, or festive bulk gifts"
+    )
+  );
+
+  const bespokeWaUrl = buildWhatsAppUrl(
+    config.contact,
+    buildGeneralEnquiryMessage(
+      config.brand.businessName,
+      "printing a 3D file, custom gifts, or a custom logo desk item"
+    )
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
+      {/* 1. Full-Bleed Cinematic Studio Hero (100% Display Width) */}
+      <Suspense fallback={<HeroShowcaseSkeleton />}>
+        <HomeHeroSection config={config} />
+      </Suspense>
+
+      {/* 2-4. Studio Spotlight, Featured Grid & Cultural Showcase */}
+      <Suspense
+        fallback={
+          <>
+            <SpotlightProductSkeleton />
+            <CatalogGridSkeleton count={8} columns={4} />
+          </>
+        }
+      >
+        <HomeCatalogSections config={config} culturalWaUrl={culturalWaUrl} />
+      </Suspense>
 
       {/* 5. Interactive Dark Filament Specification Bench (Separated Card) */}
-      {colors.length > 0 && (
-        <FilamentAtelierWall
-          colors={colors}
-          heading={config.homepage.filamentHeading}
-          subheading={config.homepage.filamentSubheading}
-          contact={config.contact}
-          businessName={config.brand.businessName}
-        />
-      )}
+      <Suspense fallback={<FilamentWallSkeleton />}>
+        <HomeFilamentSection config={config} />
+      </Suspense>
 
       {/* 6. Direct WhatsApp Quotes + PIN Code Check */}
       <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-12 lg:py-16">

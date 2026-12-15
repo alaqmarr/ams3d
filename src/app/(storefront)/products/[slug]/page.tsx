@@ -1,12 +1,13 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductCustomizerClient } from "@/components/storefront/ProductCustomizerClient";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { RelatedProductsSkeleton } from "@/components/ui/Skeletons";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { buildPageMetadata, getPriceValidUntilDate, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,38 @@ export async function generateMetadata({
   });
 }
 
+async function RelatedProductsSection({
+  excludeId,
+  categorySlug,
+  config,
+}: {
+  excludeId: string;
+  categorySlug: string;
+  config: SiteConfig;
+}) {
+  const related = await getRelatedProducts(excludeId, categorySlug, 4);
+  if (related.length === 0) return null;
+
+  return (
+    <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-14 lg:py-20 space-y-8 border-t border-[var(--border)]">
+      <h2 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
+        More from {config.brand.businessName}
+      </h2>
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        {related.map((p) => (
+          <ProductCard
+            key={p.id}
+            product={p}
+            currencySymbol={config.brand.currencySymbol}
+            contact={config.contact}
+            businessName={config.brand.businessName}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default async function ProductDetailPage({
   params,
   searchParams,
@@ -54,8 +87,6 @@ export default async function ProductDetailPage({
   if (!product) {
     notFound();
   }
-
-  const related = await getRelatedProducts(product.id, product.categorySlug, 4);
 
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const absProductUrl = toAbsoluteUrl(baseSiteUrl, `/products/${product.slug}`);
@@ -189,24 +220,13 @@ export default async function ProductDetailPage({
           businessName={config.brand.businessName}
         />
 
-        {related.length > 0 && (
-          <section className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-14 lg:py-20 space-y-8 border-t border-[var(--border)]">
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
-              More from {config.brand.businessName}
-            </h2>
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-              {related.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  product={p}
-                  currencySymbol={config.brand.currencySymbol}
-                  contact={config.contact}
-                  businessName={config.brand.businessName}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        <Suspense fallback={<RelatedProductsSkeleton />}>
+          <RelatedProductsSection
+            excludeId={product.id}
+            categorySlug={product.categorySlug}
+            config={config}
+          />
+        </Suspense>
       </div>
     </>
   );

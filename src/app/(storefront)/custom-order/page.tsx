@@ -1,9 +1,10 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { CustomOrderClient } from "@/components/storefront/CustomOrderClient";
+import { FormCardSkeleton } from "@/components/ui/Skeletons";
 import { getActiveColors } from "@/lib/catalog";
 import { buildPageMetadata, resolveBaseUrl, toAbsoluteUrl } from "@/lib/seo";
-import { getSiteConfig } from "@/lib/settings";
+import { getSiteConfig, type SiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +20,19 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+async function CustomOrderFormSection({ config }: { config: SiteConfig }) {
+  const colors = await getActiveColors();
+  return (
+    <CustomOrderClient
+      colors={colors}
+      contact={config.contact}
+      businessName={config.brand.businessName}
+    />
+  );
+}
+
 export default async function CustomOrderPage() {
-  const [config, colors] = await Promise.all([
-    getSiteConfig(),
-    getActiveColors(),
-  ]);
+  const config = await getSiteConfig();
 
   const baseSiteUrl = resolveBaseUrl(config.seo.siteUrl);
   const breadcrumbJsonLd = {
@@ -56,11 +65,9 @@ export default async function CustomOrderPage() {
           </p>
         </div>
 
-        <CustomOrderClient
-          colors={colors}
-          contact={config.contact}
-          businessName={config.brand.businessName}
-        />
+        <Suspense fallback={<FormCardSkeleton />}>
+          <CustomOrderFormSection config={config} />
+        </Suspense>
       </section>
     </>
   );
