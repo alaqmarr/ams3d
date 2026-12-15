@@ -4,8 +4,8 @@ import {
   Instrument_Serif,
   DM_Sans,
   JetBrains_Mono,
-  Dancing_Script,
 } from "next/font/google";
+import localFont from "next/font/local";
 import React from "react";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -39,9 +39,10 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const dancingScript = Dancing_Script({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const southernBeach = localFont({
+  src: "./fonts/SouthernBeach.otf",
+  weight: "400",
+  style: "normal",
   variable: "--font-script-face",
   display: "swap",
 });
@@ -137,7 +138,7 @@ export default async function RootLayout({
     <html
       lang="en"
       style={themeVars}
-      className={`${bricolage.variable} ${instrumentSerif.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${dancingScript.variable}`}
+      className={`${bricolage.variable} ${instrumentSerif.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${southernBeach.variable}`}
     >
       <body className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a
