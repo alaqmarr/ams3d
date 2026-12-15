@@ -85,8 +85,27 @@ func POST(w http.ResponseWriter, r *http.Request) {
 			"ok": true, "productId": body.ProductID, "permalink": normURL, "posts": posts,
 		})
 
+	case "create_manual":
+		id, err := meta.CreateManualShowcasePost(r.Context(), body.ProductID, body.Permalink, body.ImageURL, body.MediaType, body.Caption, body.Hashtags, body.IgAccountHandle)
+		if err != nil {
+			httpx.WriteError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		posts, _, _ := meta.ListPostsAndCampaigns(r.Context())
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{
+			"ok": true, "id": id, "posts": posts,
+		})
+
 	case "unlink":
 		if err := meta.UnlinkInstagramPost(r.Context(), body.PostID, body.ProductID); err != nil {
+			httpx.WriteError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		posts, _, _ := meta.ListPostsAndCampaigns(r.Context())
+		httpx.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "posts": posts})
+
+	case "delete":
+		if err := meta.DeletePost(r.Context(), body.PostID); err != nil {
 			httpx.WriteError(w, http.StatusBadRequest, err.Error())
 			return
 		}

@@ -6,8 +6,12 @@ import { WhatsAppFloat } from "./WhatsAppFloat";
 import { MetaPixel } from "./MetaPixel";
 import { PageTransition } from "@/components/ui/MotionPrimitives";
 import { PromoStripBanner } from "./AnnouncementBar";
+import { InstagramShowcase } from "./InstagramShowcase";
 import { getActiveShippingMethods } from "@/lib/catalog";
-import { getPublicMetaPixelId } from "@/lib/meta";
+import {
+  getPublicInstagramShowcase,
+  getPublicMetaPixelId,
+} from "@/lib/meta";
 import { getActiveBanners } from "@/lib/promotions";
 import type { SiteConfig } from "@/lib/settings";
 
@@ -18,12 +22,13 @@ export async function StorefrontShell({
   config: SiteConfig;
   children: React.ReactNode;
 }) {
-  const [pixelId, topBanners, heroStripBanners, shippingMethods] =
+  const [pixelId, topBanners, heroStripBanners, shippingMethods, igShowcase] =
     await Promise.all([
       getPublicMetaPixelId(),
       getActiveBanners("top_bar"),
       getActiveBanners("hero_strip"),
       getActiveShippingMethods(),
+      getPublicInstagramShowcase(12),
     ]);
 
   const freeThresholds = shippingMethods
@@ -50,6 +55,14 @@ export async function StorefrontShell({
         )}
         <PageTransition>{children}</PageTransition>
       </main>
+      <InstagramShowcase
+        posts={igShowcase.posts}
+        isFallback={igShowcase.isFallback}
+        handles={config.contact.instagramHandles || []}
+        contact={config.contact}
+        businessName={config.brand.businessName}
+        currencySymbol={config.brand.currencySymbol}
+      />
       <Footer config={config} />
       <CartDrawer
         currencySymbol={config.brand.currencySymbol}

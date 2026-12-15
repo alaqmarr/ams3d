@@ -14,7 +14,7 @@ export function Footer({ config }: { config: SiteConfig }) {
   ].filter(Boolean);
 
   return (
-    <footer className="mt-12 w-full bg-[var(--surface-dark)] text-[var(--ink-on-dark)] border-t border-white/10">
+    <footer className="mt-0 w-full bg-[var(--surface-dark)] text-[var(--ink-on-dark)] border-t border-white/10">
       <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-14 py-14 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
         <div className="md:col-span-5 flex flex-col gap-4 min-w-0">
           <BrandLogo

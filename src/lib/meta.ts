@@ -502,6 +502,7 @@ export async function linkInstagramPostToProduct(opts: {
   }
 
   await invalidateCatalogCaches();
+  await cacheInvalidatePrefix("meta:");
   return { ok: true, productId: product.id, permalink: normalizedUrl };
 }
 
@@ -535,6 +536,7 @@ export async function unlinkInstagramPost(opts: {
       .run();
   }
   await invalidateCatalogCaches();
+  await cacheInvalidatePrefix("meta:");
   return { ok: true };
 }
 
@@ -666,6 +668,7 @@ export async function publishInstagramPost(input: {
         .run();
       await invalidateCatalogCaches();
     }
+    await cacheInvalidatePrefix("meta:");
 
     return {
       ok: true,
@@ -814,6 +817,7 @@ export async function syncInstagramMedia() {
   if (autoMatchedCount > 0) {
     await invalidateCatalogCaches();
   }
+  await cacheInvalidatePrefix("meta:");
 
   return { ok: true, syncedCount, autoMatchedCount };
 }
@@ -1214,6 +1218,145 @@ export async function sendMetaConversionEvent(input: {
 
   return { sent: true, eventsReceived: res.events_received ?? 1 };
 }
+
+export interface PublicInstagramPost {
+  id: string;
+  igAccountHandle: string;
+  permalink: string;
+  mediaType: "IMAGE" | "REELS" | "CAROUSEL_ALBUM";
+  imageUrl: string;
+  caption: string;
+  hashtags: string;
+  likesCount: number;
+  commentsCount: number;
+  publishedAt: string | null;
+  productId: string | null;
+  productName: string;
+  productSlug: string;
+  productPricePaise: number;
+  productImageUrl: string;
+}
+
+export interface PublicInstagramShowcase {
+  posts: PublicInstagramPost[];
+  isFallback: boolean;
+}
+
+const PUBLIC_IG_FEED_CACHE_KEY = "meta:public_feed:v1";
+
+export const getPublicInstagramShowcase = cache(
+  async (limit = 12): Promise<PublicInstagramShowcase> => {
+    const cached = await cacheGet<PublicInstagramShowcase>(PUBLIC_IG_FEED_CACHE_KEY);
+    if (cached && Array.isArray(cached.posts)) {
+      return {
+        isFallback: cached.isFallback,
+        posts: cached.posts.slice(0, limit),
+      };
+    }
+
+    const db = getDb();
+    const [config, activeProducts, rawPosts] = await Promise.all([
+      getSiteConfig(),
+      getActiveProducts(),
+      Promise.resolve(
+        db
+          .select()
+          .from(metaPosts)
+          .orderBy(desc(metaPosts.publishedAt), desc(metaPosts.createdAt))
+          .all()
+      ),
+    ]);
+
+    const prodMap = new Map(activeProducts.map((p) => [p.id, p]));
+    const handles = (
+      config.contact.instagramHandles && config.contact.instagramHandles.length > 0
+        ? config.contact.instagramHandles
+        : ["ams3d.in"]
+    ).map((h) => h.replace(/^@/, "").trim()).filter(Boolean);
+    const defaultHandle = handles[0] || "ams3d.in";
+
+    const curatedPosts: PublicInstagramPost[] = [];
+    for (const post of rawPosts) {
+      if (post.status !== "published" && post.status !== "synced") continue;
+      const prod = post.productId ? prodMap.get(post.productId) : undefined;
+      const resolvedImage =
+        (post.imageUrl || "").trim() || prod?.images[0]?.url || "";
+      if (!resolvedImage) continue;
+
+      const handle =
+        (post.igAccountHandle || "").replace(/^@/, "").trim() || defaultHandle;
+      const fallbackPermalink = `https://instagram.com/${handle}`;
+
+      curatedPosts.push({
+        id: post.id,
+        igAccountHandle: handle,
+        permalink: (post.permalink || "").trim() || fallbackPermalink,
+        mediaType: post.mediaType || "IMAGE",
+        imageUrl: resolvedImage,
+        caption:
+          (post.caption || "").trim() ||
+          prod?.shortDescription ||
+          prod?.name ||
+          "",
+        hashtags: (post.hashtags || "").trim(),
+        likesCount: Number(post.likesCount || 0),
+        commentsCount: Number(post.commentsCount || 0),
+        publishedAt:
+          post.publishedAt instanceof Date
+            ? post.publishedAt.toISOString()
+            : null,
+        productId: prod?.id || post.productId || null,
+        productName: prod?.name || "",
+        productSlug: prod?.slug || "",
+        productPricePaise: prod?.basePricePaise || 0,
+        productImageUrl: prod?.images[0]?.url || "",
+      });
+    }
+
+    let payload: PublicInstagramShowcase;
+    if (curatedPosts.length > 0) {
+      payload = {
+        isFallback: false,
+        posts: curatedPosts.slice(0, 24),
+      };
+    } else {
+      const showcaseProducts = activeProducts
+        .filter((p) => p.images.length > 0)
+        .slice(0, 6);
+      payload = {
+        isFallback: true,
+        posts: showcaseProducts.map((p, idx) => {
+          const handle = handles[idx % Math.max(1, handles.length)] || "ams3d.in";
+          return {
+            id: `studio-showcase-${p.id}`,
+            igAccountHandle: handle,
+            permalink:
+              (p.instagramPostUrl || "").trim() ||
+              `https://instagram.com/${handle}`,
+            mediaType: "IMAGE",
+            imageUrl: p.images[0].url,
+            caption: p.shortDescription || p.name,
+            hashtags: "",
+            likesCount: 0,
+            commentsCount: 0,
+            publishedAt: null,
+            productId: p.id,
+            productName: p.name,
+            productSlug: p.slug,
+            productPricePaise: p.basePricePaise,
+            productImageUrl: p.images[0].url,
+          };
+        }),
+      };
+    }
+
+    await cacheSet(PUBLIC_IG_FEED_CACHE_KEY, payload, 180);
+    return {
+      isFallback: payload.isFallback,
+      posts: payload.posts.slice(0, limit),
+    };
+  }
+);
 
 export async function listMetaPostsAndCampaigns() {
   const db = getDb();

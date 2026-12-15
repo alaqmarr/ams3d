@@ -617,7 +617,117 @@ func LinkInstagramPost(ctx context.Context, productID, permalink, igMediaID, ima
 	}
 
 	catalog.InvalidateCatalogCaches(ctx)
+	cache.InvalidatePrefix(ctx, "meta:")
 	return normURL, nil
+}
+
+// CreateManualShowcasePost adds a curated or manual Instagram post entry for storefront display.
+func CreateManualShowcasePost(ctx context.Context, productID, permalink, imageURL, mediaType, caption, hashtags, handle string) (string, error) {
+	conn, err := db.GetDB()
+	if err != nil {
+		return "", err
+	}
+
+	resolvedProductID := strings.TrimSpace(productID)
+	resolvedImg := strings.TrimSpace(imageURL)
+	var pName, pShort, fallbackImg string
+	if resolvedProductID != "" {
+		if err := conn.QueryRow(`SELECT name, short_description FROM products WHERE id = ?`, resolvedProductID).Scan(&pName, &pShort); err != nil {
+			resolvedProductID = ""
+		} else {
+			_ = conn.QueryRow(`SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order ASC LIMIT 1`, resolvedProductID).Scan(&fallbackImg)
+			if resolvedImg == "" {
+				resolvedImg = strings.TrimSpace(fallbackImg)
+			}
+		}
+	}
+	if resolvedImg == "" {
+		return "", errors.New("Upload or enter an image URL (or select a product with a photo).")
+	}
+
+	creds := GetCredentials()
+	h := strings.TrimPrefix(strings.TrimSpace(handle), "@")
+	if h == "" {
+		h = strings.TrimPrefix(strings.TrimSpace(creds.InstagramHandle), "@")
+	}
+	if h == "" {
+		h = "ams3d.in"
+	}
+
+	normURL := strings.TrimSpace(permalink)
+	if normURL == "" {
+		normURL = "https://instagram.com/" + h
+	} else if !strings.HasPrefix(normURL, "http://") && !strings.HasPrefix(normURL, "https://") {
+		normURL = "https://" + normURL
+	}
+
+	mt := strings.TrimSpace(mediaType)
+	switch mt {
+	case "REELS", "CAROUSEL_ALBUM", "IMAGE":
+	default:
+		mt = "IMAGE"
+	}
+
+	capText := strings.TrimSpace(caption)
+	if capText == "" {
+		capText = strings.TrimSpace(pShort)
+	}
+	if capText == "" {
+		capText = strings.TrimSpace(pName)
+	}
+
+	now := time.Now().Unix()
+	postID := uuid.NewString()
+	var pidArg any = nil
+	if resolvedProductID != "" {
+		pidArg = resolvedProductID
+	}
+
+	_, err = conn.Exec(`
+		INSERT INTO meta_posts (id, product_id, ig_account_handle, ig_media_id, permalink, media_type, image_url, caption, hashtags, status, published_at, created_at, updated_at)
+		VALUES (?, ?, ?, '', ?, ?, ?, ?, ?, 'synced', ?, ?, ?)
+	`, postID, pidArg, h, normURL, mt, resolvedImg, capText, strings.TrimSpace(hashtags), now, now, now)
+	if err != nil {
+		return "", err
+	}
+
+	if resolvedProductID != "" && (strings.Contains(normURL, "/p/") || strings.Contains(normURL, "/reel/")) {
+		_, _ = conn.Exec(`UPDATE products SET instagram_post_url = ?, updated_at = ? WHERE id = ?`, normURL, now, resolvedProductID)
+		catalog.InvalidateCatalogCaches(ctx)
+	}
+	cache.InvalidatePrefix(ctx, "meta:")
+	return postID, nil
+}
+
+// DeletePost removes a post from meta_posts and clears matching product link if set.
+func DeletePost(ctx context.Context, postID string) error {
+	cleanID := strings.TrimSpace(postID)
+	if cleanID == "" {
+		return errors.New("Post ID is required.")
+	}
+	conn, err := db.GetDB()
+	if err != nil {
+		return err
+	}
+
+	var linkedPID sql.NullString
+	var permalink string
+	_ = conn.QueryRow(`SELECT product_id, COALESCE(permalink, '') FROM meta_posts WHERE id = ? LIMIT 1`, cleanID).Scan(&linkedPID, &permalink)
+
+	if _, err := conn.Exec(`DELETE FROM meta_posts WHERE id = ?`, cleanID); err != nil {
+		return err
+	}
+
+	if linkedPID.Valid && linkedPID.String != "" {
+		var prodURL string
+		_ = conn.QueryRow(`SELECT COALESCE(instagram_post_url, '') FROM products WHERE id = ? LIMIT 1`, linkedPID.String).Scan(&prodURL)
+		if prodURL != "" && (prodURL == permalink || permalink == "") {
+			_, _ = conn.Exec(`UPDATE products SET instagram_post_url = '', instagram_media_id = '', updated_at = ? WHERE id = ?`, time.Now().Unix(), linkedPID.String)
+		}
+		catalog.InvalidateCatalogCaches(ctx)
+	}
+	cache.InvalidatePrefix(ctx, "meta:")
+	return nil
 }
 
 // UnlinkInstagramPost removes IG post/product associations.
@@ -639,6 +749,7 @@ func UnlinkInstagramPost(ctx context.Context, postID, productID string) error {
 		_, _ = conn.Exec(`UPDATE products SET instagram_post_url = '', instagram_media_id = '', updated_at = ? WHERE id = ?`, now, productID)
 	}
 	catalog.InvalidateCatalogCaches(ctx)
+	cache.InvalidatePrefix(ctx, "meta:")
 	return nil
 }
 
@@ -761,6 +872,7 @@ func PublishInstagramPost(ctx context.Context, productID, imageURL, mediaType, c
 		catalog.InvalidateCatalogCaches(ctx)
 		taggedSlug = linkedSlug
 	}
+	cache.InvalidatePrefix(ctx, "meta:")
 
 	res := map[string]any{
 		"ok":        true,
@@ -892,6 +1004,7 @@ func SyncInstagramMedia(ctx context.Context) (int, int, error) {
 	if autoMatchedCount > 0 {
 		catalog.InvalidateCatalogCaches(ctx)
 	}
+	cache.InvalidatePrefix(ctx, "meta:")
 	return syncedCount, autoMatchedCount, nil
 }
 

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Switch, Textarea } from "@/components/ui/Fields";
+import { MediaUploader } from "@/components/ui/MediaUploader";
+import { QuickDeleteButton } from "@/components/admin/QuickDeleteButton";
 import { Badge } from "@/components/ui/Primitives";
 import { Tabs } from "@/components/ui/Tabs";
 import {
@@ -162,6 +164,18 @@ export function MetaHubClient({
 
   // Sync & comments state
   const [syncingPosts, setSyncingPosts] = useState(false);
+  const [showManualForm, setShowManualForm] = useState(false);
+  const [manualHandle, setManualHandle] = useState(
+    initialStatus.instagramHandle || instagramHandles[0] || "ams3d.in"
+  );
+  const [manualPermalink, setManualPermalink] = useState("");
+  const [manualMediaType, setManualMediaType] = useState<
+    "IMAGE" | "REELS" | "CAROUSEL_ALBUM"
+  >("IMAGE");
+  const [manualProductId, setManualProductId] = useState("");
+  const [manualImageUrl, setManualImageUrl] = useState("");
+  const [manualCaption, setManualCaption] = useState("");
+  const [addingManual, setAddingManual] = useState(false);
   const [activeCommentPost, setActiveCommentPost] =
     useState<MetaPostItem | null>(null);
   const [comments, setComments] = useState<IgCommentItem[]>([]);
@@ -416,6 +430,62 @@ export function MetaHubClient({
       )
     );
     sileo.success({ title: "Instagram post tagged to product" });
+  };
+
+  const handleAddManualPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddingManual(true);
+    try {
+      const res = await fetch("/api/admin/meta/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_manual",
+          igAccountHandle: manualHandle,
+          permalink: manualPermalink,
+          mediaType: manualMediaType,
+          productId: manualProductId || undefined,
+          imageUrl: manualImageUrl,
+          caption: manualCaption,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        sileo.error({ title: data.error || "Could not add showcase post" });
+        return;
+      }
+      setPosts(data.posts || []);
+      setManualPermalink("");
+      setManualImageUrl("");
+      setManualCaption("");
+      setManualProductId("");
+      setShowManualForm(false);
+      sileo.success({
+        title: "Added to storefront Instagram feed",
+        description: `Showing under @${manualHandle.replace(/^@/, "")}`,
+      });
+    } finally {
+      setAddingManual(false);
+    }
+  };
+
+  const handleDeletePost = async (postId: string) => {
+    const res = await fetch("/api/admin/meta/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete", postId }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      sileo.error({ title: data.error || "Failed to delete post" });
+      return;
+    }
+    setPosts(data.posts || []);
+    if (activeCommentPost?.id === postId) {
+      setActiveCommentPost(null);
+      setComments([]);
+    }
+    sileo.success({ title: "Instagram post removed" });
   };
 
   const syncLiveMedia = async () => {
@@ -965,18 +1035,136 @@ export function MetaHubClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-              <div className="text-sm text-[var(--ink-muted)]">
-                Pull live Instagram posts from your connected account, inspect likes/comments, and tag posts to storefront products.
+              <div className="text-sm text-[var(--ink-muted)] max-w-md">
+                Pull live Instagram posts from Meta or curate posts from any handle (@ams3d.in, @ams3d.store, @ams3d.shop) to appear above the storefront footer.
               </div>
-              <Button
-                type="button"
-                variant="primary"
-                loading={syncingPosts}
-                onClick={() => void syncLiveMedia()}
-              >
-                Sync Live Instagram Media
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setShowManualForm((v) => !v)}
+                >
+                  <IconPlus size={15} />
+                  <span>{showManualForm ? "Close Form" : "Add Post to Feed"}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  loading={syncingPosts}
+                  onClick={() => void syncLiveMedia()}
+                >
+                  Sync Live Instagram Media
+                </Button>
+              </div>
             </div>
+
+            {showManualForm && (
+              <form
+                onSubmit={handleAddManualPost}
+                className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+              >
+                <div className="font-display font-semibold text-base text-[var(--ink)]">
+                  Add Instagram Post to Pre-Footer Feed
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <Select
+                    label="Instagram Account"
+                    value={manualHandle}
+                    onChange={(e) => setManualHandle(e.target.value)}
+                  >
+                    {[...new Set([igHandle, ...instagramHandles])]
+                      .filter(Boolean)
+                      .map((h) => {
+                        const clean = h.replace(/^@/, "");
+                        return (
+                          <option key={clean} value={clean}>
+                            @{clean}
+                          </option>
+                        );
+                      })}
+                  </Select>
+
+                  <Select
+                    label="Media Type"
+                    value={manualMediaType}
+                    onChange={(e) =>
+                      setManualMediaType(
+                        e.target.value as "IMAGE" | "REELS" | "CAROUSEL_ALBUM"
+                      )
+                    }
+                  >
+                    <option value="IMAGE">Photo Post</option>
+                    <option value="REELS">Reel</option>
+                    <option value="CAROUSEL_ALBUM">Carousel</option>
+                  </Select>
+
+                  <Select
+                    label="Tag Product (optional)"
+                    value={manualProductId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setManualProductId(nextId);
+                      const prod = products.find((p) => p.id === nextId);
+                      if (prod && !manualImageUrl && prod.images[0]?.url) {
+                        setManualImageUrl(prod.images[0].url);
+                      }
+                    }}
+                  >
+                    <option value="">Behind-the-scenes / No product</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.sku})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                <Input
+                  label="Instagram Post / Reel URL (optional)"
+                  type="url"
+                  value={manualPermalink}
+                  onChange={(e) => setManualPermalink(e.target.value)}
+                  placeholder={`https://www.instagram.com/p/... (defaults to @${manualHandle.replace(/^@/, "")})`}
+                />
+
+                <MediaUploader
+                  label="Cover Photo"
+                  accept="image/*"
+                  hint="Upload a photo or paste a URL. Leave blank if you tagged a product above."
+                  value={manualImageUrl}
+                  onChange={setManualImageUrl}
+                />
+
+                <Input
+                  label="Direct Image URL (optional)"
+                  value={manualImageUrl}
+                  onChange={(e) => setManualImageUrl(e.target.value)}
+                  placeholder="/showcase/desk-nameplate.jpg or https://..."
+                />
+
+                <Textarea
+                  label="Short Caption"
+                  rows={2}
+                  value={manualCaption}
+                  onChange={(e) => setManualCaption(e.target.value)}
+                  placeholder="Dual-color desk nameplate printed in Warm Alabaster and Copper Gold..."
+                />
+
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setShowManualForm(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="accent" loading={addingManual}>
+                    Save to Storefront Feed
+                  </Button>
+                </div>
+              </form>
+            )}
 
             {posts.length === 0 ? (
               <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--ink-muted)]">
@@ -1048,25 +1236,32 @@ export function MetaHubClient({
                         </Select>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                          {post.permalink && (
-                            <a
-                              href={post.permalink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+                          <div className="flex flex-wrap items-center gap-2">
+                            {post.permalink && (
+                              <a
+                                href={post.permalink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+                              >
+                                <span>Open on IG</span>
+                                <IconExternalLink size={12} />
+                              </a>
+                            )}
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => void inspectComments(post)}
                             >
-                              <span>Open on IG</span>
-                              <IconExternalLink size={12} />
-                            </a>
-                          )}
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => void inspectComments(post)}
-                          >
-                            Comments ({post.commentsCount})
-                          </Button>
+                              Comments ({post.commentsCount})
+                            </Button>
+                          </div>
+                          <QuickDeleteButton
+                            compact
+                            label="Delete"
+                            onConfirm={() => handleDeletePost(post.id)}
+                          />
                         </div>
                       </div>
                     </div>
