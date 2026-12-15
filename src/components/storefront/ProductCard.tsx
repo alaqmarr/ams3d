@@ -111,9 +111,9 @@ export function ProductCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`View ${product.name} post on Instagram`}
-            className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] bg-black/75 hover:bg-[var(--surface-dark)] text-white text-xs font-medium inline-flex items-center gap-1.5 backdrop-blur-sm border border-white/15"
+            className="ig-pill-dark absolute top-3 right-3 z-10 px-2.5 py-1 rounded-[var(--radius-sm)] text-white text-xs font-medium inline-flex items-center gap-1.5 backdrop-blur-sm"
           >
-            <IconInstagram size={12} />
+            <IconInstagram size={13} colored />
             <span>See on IG</span>
           </a>
         )}

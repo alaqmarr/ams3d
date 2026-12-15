@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 
 interface IconProps {
   className?: string;
@@ -480,20 +480,37 @@ export function IconWhatsApp({ className = "", size = 18 }: IconProps) {
   );
 }
 
-export function IconInstagram({ className = "", size = 18 }: IconProps) {
+export function IconInstagram({
+  className = "",
+  size = 18,
+  colored = false,
+}: IconProps & { colored?: boolean }) {
+  const gradId = useId();
+  const strokeColor = colored ? `url(#${gradId})` : "currentColor";
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
+      stroke={strokeColor}
       strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}
       aria-hidden="true"
     >
+      {colored && (
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#F58529" />
+            <stop offset="42%" stopColor="#DD2A7B" />
+            <stop offset="76%" stopColor="#8134AF" />
+            <stop offset="100%" stopColor="#515BD4" />
+          </linearGradient>
+        </defs>
+      )}
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />

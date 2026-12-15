@@ -450,22 +450,22 @@ export function ProductCustomizerClient({
             href={product.instagramPostUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full px-4 py-3 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--surface)] hover:bg-[var(--surface-dark)] hover:text-white transition-colors duration-150 flex items-center justify-between gap-3 group"
+            className="btn-press ig-pill w-full px-4 py-3 rounded-[var(--radius-md)] text-[var(--ink)] flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--bg)] group-hover:bg-white/10 text-[var(--ink)] group-hover:text-white flex items-center justify-center shrink-0 border border-[var(--border)] group-hover:border-white/15">
-                <IconInstagram size={17} />
+              <span className="ig-icon-badge w-9 h-9 rounded-[var(--radius-sm)] flex items-center justify-center shrink-0">
+                <IconInstagram size={17} colored />
               </span>
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">
                   Featured on Instagram
                 </div>
-                <div className="text-xs text-[var(--ink-muted)] group-hover:text-white/75 truncate">
+                <div className="text-xs text-[var(--ink-muted)] truncate">
                   Watch the finished print reel on Instagram
                 </div>
               </div>
             </div>
-            <IconArrowRight size={16} className="shrink-0" />
+            <IconArrowRight size={16} className="shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--ink)] transition-colors" />
           </a>
         )}
       </div>

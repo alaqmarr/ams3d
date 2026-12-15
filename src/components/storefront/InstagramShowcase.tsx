@@ -147,11 +147,11 @@ export function InstagramShowcase({
                   href={`https://instagram.com/${handle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-press min-h-[40px] px-3.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--accent)] hover:text-[var(--accent)] text-xs font-mono font-semibold text-[var(--ink)] inline-flex items-center gap-2 transition-colors"
+                  className="btn-press ig-pill min-h-[40px] px-3.5 rounded-full text-xs font-mono font-semibold text-[var(--ink)] inline-flex items-center gap-2"
                 >
-                  <IconInstagram size={15} className="text-[var(--accent)]" />
+                  <IconInstagram size={15} colored />
                   <span>@{handle}</span>
-                  <IconExternalLink size={12} className="opacity-65" />
+                  <IconExternalLink size={12} className="text-[var(--ink-muted)]" />
                 </a>
               ))}
             </div>
@@ -319,7 +319,7 @@ export function InstagramShowcase({
             <div className="md:col-span-5 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
                 <span className="inline-flex items-center gap-1.5 text-sm font-mono font-semibold text-[var(--ink)]">
-                  <IconInstagram size={16} className="text-[var(--accent)]" />
+                  <IconInstagram size={16} colored />
                   <span>
                     @{normalizeHandle(activePost.igAccountHandle) || cleanHandles[0] || "ams3d.in"}
                   </span>
@@ -328,10 +328,11 @@ export function InstagramShowcase({
                   href={activePost.permalink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1 py-1.5"
+                  className="btn-press ig-pill min-h-[36px] px-3 rounded-full text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-1.5"
                 >
+                  <IconInstagram size={13} colored />
                   <span>View on Instagram</span>
-                  <IconExternalLink size={12} />
+                  <IconExternalLink size={12} className="text-[var(--ink-muted)]" />
                 </a>
               </div>
 
